@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import type { SVGProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +24,13 @@ type HeroStickyProps = {
 //    cross-fade — they scroll like regular sections while the avatar stays
 //    put and reacts to that scroll instead.
 const FLIP_SPRING = { type: "spring" as const, duration: 2, bounce: 0 };
+const subscribePhone = (onChange: () => void) => {
+  const query = window.matchMedia("(max-width: 809px)");
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const phoneSnapshot = () => window.matchMedia("(max-width: 809px)").matches;
+const serverPhoneSnapshot = () => false;
 
 export function HeroSticky({ headshotUrl, fullName, tagline, bio }: HeroStickyProps) {
   const ref = useRef<HTMLElement>(null);
@@ -38,14 +45,7 @@ export function HeroSticky({ headshotUrl, fullName, tagline, bio }: HeroStickyPr
   // hero title in the first place (unlike tablet/desktop, where a much
   // bigger box needs the grow-from-small treatment below) — so on phone it
   // just starts at its real size.
-  const [isPhone, setIsPhone] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 809px)");
-    setIsPhone(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsPhone(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  const isPhone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
   // Starts small so it can't collide with the centered hero title at scroll
   // 0, grows to its actual (CSS-declared) size — timed to finish only once

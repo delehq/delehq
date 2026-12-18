@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T18:34:34.467267Z",
+  "title": "Design System: Dele portfolio and admin",
+  "extensions": {
+    "colorMeta": {
+      "cream": {
+        "role": "neutral",
+        "displayName": "Warm cream",
+        "tonalRamp": [
+          "oklch(15.00% 0.00621 75.41)",
+          "oklch(26.43% 0.00621 75.41)",
+          "oklch(37.86% 0.00621 75.41)",
+          "oklch(49.29% 0.00621 75.41)",
+          "oklch(60.71% 0.00621 75.41)",
+          "oklch(72.14% 0.00621 75.41)",
+          "oklch(83.57% 0.00621 75.41)",
+          "oklch(95.00% 0.00621 75.41)"
+        ]
+      },
+      "black": {
+        "role": "primary",
+        "displayName": "Shared black",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 0.00)",
+          "oklch(26.43% 0.00000 0.00)",
+          "oklch(37.86% 0.00000 0.00)",
+          "oklch(49.29% 0.00000 0.00)",
+          "oklch(60.71% 0.00000 0.00)",
+          "oklch(72.14% 0.00000 0.00)",
+          "oklch(83.57% 0.00000 0.00)",
+          "oklch(95.00% 0.00000 0.00)"
+        ]
+      },
+      "brand-red": {
+        "role": "primary",
+        "displayName": "Portfolio red",
+        "tonalRamp": [
+          "oklch(15.00% 0.19377 12.52)",
+          "oklch(26.43% 0.19377 12.52)",
+          "oklch(37.86% 0.19377 12.52)",
+          "oklch(49.29% 0.19377 12.52)",
+          "oklch(60.71% 0.19377 12.52)",
+          "oklch(72.14% 0.19377 12.52)",
+          "oklch(83.57% 0.19377 12.52)",
+          "oklch(95.00% 0.19377 12.52)"
+        ]
+      },
+      "admin-shell": {
+        "role": "neutral",
+        "displayName": "Admin shell",
+        "tonalRamp": [
+          "oklch(15.00% 0.00132 106.42)",
+          "oklch(26.43% 0.00132 106.42)",
+          "oklch(37.86% 0.00132 106.42)",
+          "oklch(49.29% 0.00132 106.42)",
+          "oklch(60.71% 0.00132 106.42)",
+          "oklch(72.14% 0.00132 106.42)",
+          "oklch(83.57% 0.00132 106.42)",
+          "oklch(95.00% 0.00132 106.42)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White work area",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 0.00)",
+          "oklch(26.43% 0.00000 0.00)",
+          "oklch(37.86% 0.00000 0.00)",
+          "oklch(49.29% 0.00000 0.00)",
+          "oklch(60.71% 0.00000 0.00)",
+          "oklch(72.14% 0.00000 0.00)",
+          "oklch(83.57% 0.00000 0.00)",
+          "oklch(95.00% 0.00000 0.00)"
+        ]
+      },
+      "bd-ink": {
+        "role": "neutral",
+        "displayName": "Business Development ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.00494 145.40)",
+          "oklch(26.43% 0.00494 145.40)",
+          "oklch(37.86% 0.00494 145.40)",
+          "oklch(49.29% 0.00494 145.40)",
+          "oklch(60.71% 0.00494 145.40)",
+          "oklch(72.14% 0.00494 145.40)",
+          "oklch(83.57% 0.00494 145.40)",
+          "oklch(95.00% 0.00494 145.40)"
+        ]
+      },
+      "bd-muted": {
+        "role": "neutral",
+        "displayName": "Muted supporting text",
+        "tonalRamp": [
+          "oklch(15.00% 0.01473 156.62)",
+          "oklch(26.43% 0.01473 156.62)",
+          "oklch(37.86% 0.01473 156.62)",
+          "oklch(49.29% 0.01473 156.62)",
+          "oklch(60.71% 0.01473 156.62)",
+          "oklch(72.14% 0.01473 156.62)",
+          "oklch(83.57% 0.01473 156.62)",
+          "oklch(95.00% 0.01473 156.62)"
+        ]
+      },
+      "bd-line": {
+        "role": "neutral",
+        "displayName": "Quiet divider",
+        "tonalRamp": [
+          "oklch(15.00% 0.00760 151.88)",
+          "oklch(26.43% 0.00760 151.88)",
+          "oklch(37.86% 0.00760 151.88)",
+          "oklch(49.29% 0.00760 151.88)",
+          "oklch(60.71% 0.00760 151.88)",
+          "oklch(72.14% 0.00760 151.88)",
+          "oklch(83.57% 0.00760 151.88)",
+          "oklch(95.00% 0.00760 151.88)"
+        ]
+      },
+      "bd-green": {
+        "role": "primary",
+        "displayName": "Operational green",
+        "tonalRamp": [
+          "oklch(15.00% 0.07522 163.98)",
+          "oklch(26.43% 0.07522 163.98)",
+          "oklch(37.86% 0.07522 163.98)",
+          "oklch(49.29% 0.07522 163.98)",
+          "oklch(60.71% 0.07522 163.98)",
+          "oklch(72.14% 0.07522 163.98)",
+          "oklch(83.57% 0.07522 163.98)",
+          "oklch(95.00% 0.07522 163.98)"
+        ]
+      },
+      "bd-green-light": {
+        "role": "primary",
+        "displayName": "Pale operational green",
+        "tonalRamp": [
+          "oklch(15.00% 0.01323 159.91)",
+          "oklch(26.43% 0.01323 159.91)",
+          "oklch(37.86% 0.01323 159.91)",
+          "oklch(49.29% 0.01323 159.91)",
+          "oklch(60.71% 0.01323 159.91)",
+          "oklch(72.14% 0.01323 159.91)",
+          "oklch(83.57% 0.01323 159.91)",
+          "oklch(95.00% 0.01323 159.91)"
+        ]
+      },
+      "bd-red": {
+        "role": "secondary",
+        "displayName": "Stop red",
+        "tonalRamp": [
+          "oklch(15.00% 0.15131 25.51)",
+          "oklch(26.43% 0.15131 25.51)",
+          "oklch(37.86% 0.15131 25.51)",
+          "oklch(49.29% 0.15131 25.51)",
+          "oklch(60.71% 0.15131 25.51)",
+          "oklch(72.14% 0.15131 25.51)",
+          "oklch(83.57% 0.15131 25.51)",
+          "oklch(95.00% 0.15131 25.51)"
+        ]
+      },
+      "bd-warning-bg": {
+        "role": "secondary",
+        "displayName": "Warm warning surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.02656 87.85)",
+          "oklch(26.43% 0.02656 87.85)",
+          "oklch(37.86% 0.02656 87.85)",
+          "oklch(49.29% 0.02656 87.85)",
+          "oklch(60.71% 0.02656 87.85)",
+          "oklch(72.14% 0.02656 87.85)",
+          "oklch(83.57% 0.02656 87.85)",
+          "oklch(95.00% 0.02656 87.85)"
+        ]
+      },
+      "bd-warning-ink": {
+        "role": "secondary",
+        "displayName": "Warm warning text",
+        "tonalRamp": [
+          "oklch(15.00% 0.07614 77.21)",
+          "oklch(26.43% 0.07614 77.21)",
+          "oklch(37.86% 0.07614 77.21)",
+          "oklch(49.29% 0.07614 77.21)",
+          "oklch(60.71% 0.07614 77.21)",
+          "oklch(72.14% 0.07614 77.21)",
+          "oklch(83.57% 0.07614 77.21)",
+          "oklch(95.00% 0.07614 77.21)"
+        ]
+      },
+      "bd-danger-bg": {
+        "role": "secondary",
+        "displayName": "Muted danger surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.01633 17.45)",
+          "oklch(26.43% 0.01633 17.45)",
+          "oklch(37.86% 0.01633 17.45)",
+          "oklch(49.29% 0.01633 17.45)",
+          "oklch(60.71% 0.01633 17.45)",
+          "oklch(72.14% 0.01633 17.45)",
+          "oklch(83.57% 0.01633 17.45)",
+          "oklch(95.00% 0.01633 17.45)"
+        ]
+      },
+      "bd-danger-ink": {
+        "role": "secondary",
+        "displayName": "Muted danger text",
+        "tonalRamp": [
+          "oklch(15.00% 0.12875 25.04)",
+          "oklch(26.43% 0.12875 25.04)",
+          "oklch(37.86% 0.12875 25.04)",
+          "oklch(49.29% 0.12875 25.04)",
+          "oklch(60.71% 0.12875 25.04)",
+          "oklch(72.14% 0.12875 25.04)",
+          "oklch(83.57% 0.12875 25.04)",
+          "oklch(95.00% 0.12875 25.04)"
+        ]
+      },
+      "bd-success-bg": {
+        "role": "secondary",
+        "displayName": "Confirmed green surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.01655 156.91)",
+          "oklch(26.43% 0.01655 156.91)",
+          "oklch(37.86% 0.01655 156.91)",
+          "oklch(49.29% 0.01655 156.91)",
+          "oklch(60.71% 0.01655 156.91)",
+          "oklch(72.14% 0.01655 156.91)",
+          "oklch(83.57% 0.01655 156.91)",
+          "oklch(95.00% 0.01655 156.91)"
+        ]
+      },
+      "bd-success-ink": {
+        "role": "secondary",
+        "displayName": "Confirmed green text",
+        "tonalRamp": [
+          "oklch(15.00% 0.07179 157.71)",
+          "oklch(26.43% 0.07179 157.71)",
+          "oklch(37.86% 0.07179 157.71)",
+          "oklch(49.29% 0.07179 157.71)",
+          "oklch(60.71% 0.07179 157.71)",
+          "oklch(72.14% 0.07179 157.71)",
+          "oklch(83.57% 0.07179 157.71)",
+          "oklch(95.00% 0.07179 157.71)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "admin-headline": {
+        "displayName": "Admin headline",
+        "purpose": "Existing admin page titles."
+      },
+      "admin-body": {
+        "displayName": "Admin body",
+        "purpose": "Existing navigation, compact actions and records."
+      },
+      "bd-headline": {
+        "displayName": "Business Development headline",
+        "purpose": "The operational workspace title; fixed at 26px below 580px."
+      },
+      "bd-title": {
+        "displayName": "Business Development title",
+        "purpose": "Working panel headings."
+      },
+      "bd-body": {
+        "displayName": "Business Development body",
+        "purpose": "Base workspace text and inherited field text."
+      },
+      "bd-label": {
+        "displayName": "Business Development label",
+        "purpose": "Visible field labels."
+      },
+      "bd-metric": {
+        "displayName": "Business Development metric",
+        "purpose": "Tabular numeric summaries; responsive overrides remain in the stylesheet."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "bd-control-color",
+        "value": "background-color 0.15s, color 0.15s",
+        "purpose": "Business Development button and link state changes."
+      },
+      {
+        "name": "admin-drawer",
+        "value": "transform 300ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Existing mobile sidebar transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bd-phone-max",
+        "value": "580px"
+      },
+      {
+        "name": "tablet / bd-compact-max",
+        "value": "810px"
+      },
+      {
+        "name": "bd-wide-max",
+        "value": "1200px"
+      },
+      {
+        "name": "desktop",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Admin add action",
+      "kind": "button",
+      "refersTo": "button-admin",
+      "description": "The existing black and cream list-header action. Hover keeps its incumbent fill; native focus remains available.",
+      "html": "<a class=\"ds-admin-button\" href=\"#new\">Add new</a>",
+      "css": ".ds-admin-button{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:inline-block;border-radius:8px;background:var(--color-black,#111111);color:var(--color-cream,#faf7f3);padding:8px 16px;font-size:14px;line-height:1.5;font-weight:500;text-decoration:none}.ds-admin-button:hover{background:var(--color-black,#111111)}.ds-admin-button:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Business Development primary action",
+      "kind": "button",
+      "refersTo": "button-bd-primary",
+      "description": "The scoped green action for deliberate work such as discovery.",
+      "html": "<button class=\"ds-bd-button ds-bd-primary\" type=\"button\">Discover now</button>",
+      "css": ".ds-bd-button{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #cbd2cc;border-radius:7px;background:#fff;color:var(--bd-ink,#171917);font-size:12px;font-weight:600;line-height:1.55;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}.ds-bd-button:focus-visible{outline:2px solid var(--bd-green,#1d5b43);outline-offset:3px}.ds-bd-button:disabled{opacity:.55;cursor:not-allowed}.ds-bd-primary{background:var(--bd-green,#1d5b43);border-color:var(--bd-green,#1d5b43);color:#fff}.ds-bd-primary:hover:not(:disabled){background:#144832}"
+    },
+    {
+      "name": "Business Development secondary action",
+      "kind": "button",
+      "refersTo": "button-bd-secondary",
+      "description": "Compact bordered control for operational actions.",
+      "html": "<button class=\"ds-bd-button\" type=\"button\">Pause agents</button>",
+      "css": ".ds-bd-button{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #cbd2cc;border-radius:7px;background:#fff;color:var(--bd-ink,#171917);font-size:12px;font-weight:600;line-height:1.55;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}.ds-bd-button:focus-visible{outline:2px solid var(--bd-green,#1d5b43);outline-offset:3px}.ds-bd-button:disabled{opacity:.55;cursor:not-allowed}.ds-bd-button:hover:not(:disabled){background:#edf1ed}"
+    },
+    {
+      "name": "Emergency stop action",
+      "kind": "button",
+      "refersTo": "button-bd-stop",
+      "description": "Red text and a fine red border keep the stop action identifiable.",
+      "html": "<button class=\"ds-bd-button ds-bd-stop\" type=\"button\">Emergency stop</button>",
+      "css": ".ds-bd-button{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #cbd2cc;border-radius:7px;background:#fff;color:var(--bd-ink,#171917);font-size:12px;font-weight:600;line-height:1.55;white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}.ds-bd-button:focus-visible{outline:2px solid var(--bd-green,#1d5b43);outline-offset:3px}.ds-bd-button:disabled{opacity:.55;cursor:not-allowed}.ds-bd-stop{color:var(--bd-red,#9a2727);border-color:#e0bcbc}.ds-bd-stop:hover:not(:disabled){background:#faeded}"
+    },
+    {
+      "name": "Business Development field",
+      "kind": "input",
+      "refersTo": "input-bd",
+      "description": "Visible label, native field and scoped green focus outline.",
+      "html": "<label class=\"ds-bd-label\" for=\"ds-opportunity\">Company or opportunity<input class=\"ds-bd-input\" id=\"ds-opportunity\" placeholder=\"Search companies or opportunity titles\" /></label>",
+      "css": ".ds-bd-label{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:550;color:var(--bd-ink,#171917)}.ds-bd-input{font-family:var(--font-archivo-sans,Archivo),sans-serif;width:100%;min-width:0;border:1px solid #c7d0c9;border-radius:6px;padding:9px 10px;font-size:14px;font-weight:400;line-height:1.55;background:#fff;color:var(--bd-ink,#171917);caret-color:var(--bd-green,#1d5b43)}.ds-bd-input::placeholder{color:#68756b}.ds-bd-input:focus-visible{outline:2px solid var(--bd-green,#1d5b43);outline-offset:3px}.ds-bd-input:disabled{opacity:.55}"
+    },
+    {
+      "name": "Admin sidebar navigation",
+      "kind": "nav",
+      "description": "Incumbent neutral sidebar links; the source does not style an active route.",
+      "html": "<nav class=\"ds-sidebar\" aria-label=\"Admin\"><a class=\"ds-sidebar-link\" href=\"#dashboard\">Dashboard</a><a class=\"ds-sidebar-link\" href=\"#business-development\">Business Development</a></nav>",
+      "css": ".ds-sidebar{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:flex;flex-direction:column;gap:4px;padding:16px;background:#fff;width:220px}.ds-sidebar-link{border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;font-weight:500;color:color-mix(in oklab,var(--color-black,#111111) 70%,transparent);text-decoration:none;transition:color .15s,background-color .15s}.ds-sidebar-link:hover{background:color-mix(in oklab,var(--color-black,#111111) 5%,transparent);color:var(--color-black,#111111)}.ds-sidebar-link:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Business Development section navigation",
+      "kind": "nav",
+      "description": "A local scrolling strip with text and a green underline for its current section.",
+      "html": "<nav class=\"ds-bd-tabs\" aria-label=\"Business Development sections\"><button type=\"button\" aria-current=\"page\">Overview</button><button type=\"button\">Lead pipeline</button><button type=\"button\">Conversations</button></nav>",
+      "css": ".ds-bd-tabs{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:flex;gap:23px;border-bottom:1px solid var(--bd-line,#dce1dd);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#a5b5aa transparent}.ds-bd-tabs button{font-family:var(--font-archivo-sans,Archivo),sans-serif;flex-shrink:0;padding:11px 0 13px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--bd-muted,#555e58);font-weight:550;font-size:13px;line-height:1.55;cursor:pointer;transition:background-color .15s,color .15s}.ds-bd-tabs button[aria-current]{color:var(--bd-green,#1d5b43);border-bottom-color:var(--bd-green,#1d5b43)}.ds-bd-tabs button:hover{background:transparent}.ds-bd-tabs button:focus-visible{outline:2px solid var(--bd-green,#1d5b43);outline-offset:3px}"
+    },
+    {
+      "name": "Business Development status badges",
+      "kind": "chip",
+      "refersTo": "badge-bd",
+      "description": "Noninteractive state labels; pending, confirmed and unknown demonstrate the semantic treatments.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">researching</span><span class=\"ds-badge ds-badge-good\">confirmed</span><span class=\"ds-badge ds-badge-bad\">unknown</span></div>",
+      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:8px}.ds-badge{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:inline-flex;background:#f1eee6;color:#6b5427;padding:3px 8px;border-radius:5px;font-size:10px;line-height:1.55;font-weight:600;white-space:nowrap}.ds-badge-good{background:#e6f2ea;color:#22553a}.ds-badge-bad{background:#f8e7e7;color:#902c2c}"
+    },
+    {
+      "name": "Admin dashboard card",
+      "kind": "card",
+      "refersTo": "card-admin",
+      "description": "A flat white linked summary with a quiet border that strengthens on hover.",
+      "html": "<a class=\"ds-admin-card\" href=\"#submissions\"><span>Unread submissions</span><strong>0</strong></a>",
+      "css": ".ds-admin-card{font-family:var(--font-archivo-sans,Archivo),sans-serif;display:flex;flex-direction:column;gap:4px;border:1px solid color-mix(in oklab,var(--color-black,#111111) 10%,transparent);border-radius:16px;background:#fff;color:var(--color-black,#111111);padding:20px;text-decoration:none;transition:border-color .15s}.ds-admin-card span{font-size:13px;line-height:1.5;color:color-mix(in oklab,var(--color-black,#111111) 50%,transparent)}.ds-admin-card strong{font-size:32px;line-height:1.5;font-weight:600}.ds-admin-card:hover{border-color:color-mix(in oklab,var(--color-black,#111111) 20%,transparent)}.ds-admin-card:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Business Development working panel",
+      "kind": "card",
+      "refersTo": "panel-bd",
+      "description": "Flat white working container, preserving the scoped border and denser heading.",
+      "html": "<section class=\"ds-bd-panel\"><h2>Needs your attention</h2><p>Meeting requests, pricing questions and serious failures will appear here.</p></section>",
+      "css": ".ds-bd-panel{font-family:var(--font-archivo-sans,Archivo),sans-serif;background:#fff;border:1px solid var(--bd-line,#dce1dd);border-radius:12px;padding:23px;min-width:0;color:var(--bd-ink,#171917);font-size:14px;line-height:1.55}.ds-bd-panel h2{font-size:18px;font-weight:650;letter-spacing:-.015em;margin:0 0 18px}.ds-bd-panel p{font-size:13px;color:var(--bd-muted,#555e58);max-width:75ch;margin:5px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The existing Dele admin work area",
+    "overview": "This is a descriptive record of the incumbent system, not a new identity. Archivo, dark text, warm cream and the light neutral admin shell establish continuity between the public portfolio and its management tools. White work areas, quiet borders and compact controls keep the admin readable at working density.\n\nBusiness Development extends that shell with restrained operational green, amber and red. Its status treatments communicate the actual state of work; they do not imply that provider accounts, a worker or production communication are ready. The surface-specific composition remains in `.impeccable/business-development.md`.",
+    "keyCharacteristics": [
+      "One inherited Archivo family, with weight and size creating hierarchy.",
+      "White work areas on a light neutral shell, separated by fine borders.",
+      "Compact native controls and readable records, with local scrolling for wide content.",
+      "Text labels alongside operational status color."
+    ],
+    "rules": [
+      {
+        "name": "The Status Text Rule",
+        "body": "Pair status color with a visible state label. A green accent or a recent heartbeat does not establish production readiness.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Extend the inherited Archivo hierarchy before adding another typeface.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do inherit Archivo and the existing light admin shell.",
+      "Do keep scoped Business Development status colors distinct from the global brand accent.",
+      "Do keep visible labels for operating states, unknown facts and disabled or pending work.",
+      "Do use local scrolling for wide tables and section navigation while keeping actions reachable on phones.",
+      "Do preserve the surface contract for Business Development composition and interaction priorities."
+    ],
+    "donts": [
+      "Don't promote the Business Development green palette or overview ordering into a redesign of the public portfolio.",
+      "Don't replace quiet panel borders with decorative shadows or fabricated analytics.",
+      "Don't imply production readiness through color, simulated records or a heartbeat alone.",
+      "Don't add a typeface, raster asset or new visual identity without an explicit design decision."
+    ]
+  }
+}

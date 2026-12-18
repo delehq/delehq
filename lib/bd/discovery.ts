@@ -1,0 +1,444 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import { checked, enqueue, settings, type Store } from "./store";
+import { isTimezone, PermanentError, DeferredError } from "./config";
+import { publicUrl, fetchPermittedJson } from "./network";
+import type { Task, Company, Opportunity, Contact } from "./types";
+import { completeJson } from "./ai";
+
+const Https = z
+  .string()
+  .max(2000)
+  .refine((v) => {
+    try {
+      publicUrl(v);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+export function supportedUsdBudget(value:number|null,quote:string|null) {
+  if(value===null)return true;
+  return [...(quote??"").matchAll(/(?:USD|US\$)\s*(\d[\d,]*(?:\.\d+)?)(?:\s*(k|m)\b)?/gi)].some(match=>Number(match[1].replaceAll(",",""))*(match[2]?.toLowerCase()==="k"?1000:match[2]?.toLowerCase()==="m"?1000000:1)===value);
+}
+export const OpportunityInput = z
+  .object({
+    title: z.string().trim().min(5).max(250),
+    source_url: Https,
+    requirements: z.string().min(20).max(12000),
+    company: z.object({
+      name: z.string().min(2).max(200),
+      website: Https,
+      industry: z.string().max(100).nullable().default(null),
+      country: z
+        .string()
+        .regex(/^[A-Z]{2}$/)
+        .nullable()
+        .default(null),
+      timezone: z.string().refine(isTimezone).nullable().default(null),
+    }),
+    estimated_value_usd: z.number().nonnegative().nullable().default(null),
+    budget_evidence: z.string().max(2000).nullable().default(null),
+    expires_at: z.iso.datetime().nullable().default(null),
+    contact: z
+      .object({
+        name: z.string().max(200).nullable().default(null),
+        role: z.string().max(200).nullable().default(null),
+        email: z
+          .email()
+          .max(250)
+          .transform((v) => v.toLowerCase()),
+        source_url: Https,
+        evidence: z.string().min(10).max(4000),
+        lawful_basis: z.enum(["consent", "business_interest", "inquiry"]),
+      })
+      .nullable()
+      .default(null),
+    evidence: z
+      .array(z.object({ url: Https, excerpt: z.string().min(10).max(5000) }))
+      .min(1)
+      .max(20),
+  })
+  .refine(
+    (v) =>
+      v.estimated_value_usd === null ||
+      Boolean(
+        v.budget_evidence &&
+        supportedUsdBudget(v.estimated_value_usd,v.budget_evidence) &&
+        v.evidence.some((e) => e.excerpt.includes(v.budget_evidence!)),
+      ),
+    "Budget must have an exact supplied evidence quotation",
+  )
+  .refine(
+    (v) =>
+      !v.contact || v.contact.evidence.toLowerCase().includes(v.contact.email),
+    "Contact evidence must contain the public email address",
+  )
+  .refine(
+    v=>!v.contact?.role||v.contact.evidence.toLowerCase().includes(v.contact.role.toLowerCase()),
+    "Decision-maker role must be quoted in contact evidence",
+  );
+export type DiscoveredOpportunity = z.infer<typeof OpportunityInput>;
+export function canonicalUrl(raw: string) {
+  const u = publicUrl(raw);
+  u.hash = "";
+  for (const key of [...u.searchParams.keys()])
+    if (/^(utm_|fbclid|gclid)/i.test(key)) u.searchParams.delete(key);
+  u.searchParams.sort();
+  u.pathname = u.pathname.replace(/\/$/, "") || "/";
+  return u.toString();
+}
+export function opportunityFingerprint(domain: string, title: string) {
+  return createHash("sha256")
+    .update(
+      `${domain.toLowerCase().replace(/^www\./, "")}:${title
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim()}`,
+    )
+    .digest("hex");
+}
+export async function ingestOpportunity(
+  db: Store,
+  input: DiscoveredOpportunity,
+  sourceId?: string,
+) {
+  if (input.expires_at && Date.parse(input.expires_at) <= Date.now())
+    return null;
+  const domain = new URL(input.company.website).hostname
+    .toLowerCase()
+    .replace(/^www\./, "");
+  const fingerprint = opportunityFingerprint(domain, input.title);
+  const duplicate = checked(
+    await db
+      .from("bd_opportunities")
+      .select("id")
+      .or(`fingerprint.eq.${fingerprint}`)
+      .maybeSingle(),
+  );
+  if (duplicate) return duplicate.id;
+  const company = checked(
+    await db
+      .from("bd_companies")
+      .upsert({ name:input.company.name,website:input.company.website,domain,...Object.fromEntries(Object.entries(input.company).filter(([key,value])=>!["name","website"].includes(key)&&value!==null)) }, { onConflict: "domain" })
+      .select()
+      .single(),
+  );
+  let contactId: string | null = null;
+  if (input.contact) {
+    const existing = checked(
+      await db
+        .from("bd_contacts")
+        .select("id,company_id")
+        .eq("email", input.contact.email)
+        .maybeSingle(),
+    );
+    if (existing && existing.company_id !== company.id)
+      throw new PermanentError(
+        "Contact is already associated with a different company",
+      );
+    const contact = checked(
+      await db
+        .from("bd_contacts")
+        .upsert(
+          {
+            ...input.contact,
+            company_id: company.id,
+            verified_at: new Date().toISOString(),
+          },
+          { onConflict: "email" },
+        )
+        .select()
+        .single(),
+    );
+    contactId = contact.id;
+  }
+  const inserted = await db
+    .from("bd_opportunities")
+    .insert({
+      company_id: company.id,
+      contact_id: contactId,
+      source_id: sourceId,
+      source_url: canonicalUrl(input.source_url),
+      fingerprint,
+      title: input.title,
+      requirements: input.requirements,
+      estimated_value_usd: input.estimated_value_usd,
+      evidence: input.evidence,
+      expires_at: input.expires_at,
+    })
+    .select()
+    .single();
+  if (inserted.error?.code === "23505") {
+    const found = checked(
+      await db
+        .from("bd_opportunities")
+        .select("id")
+        .eq("fingerprint", fingerprint)
+        .maybeSingle(),
+    );
+    if (found) return found.id;
+    return checked(
+      await db
+        .from("bd_opportunities")
+        .select("id")
+        .eq("source_url", canonicalUrl(input.source_url))
+        .single(),
+    ).id;
+  }
+  const lead = checked(inserted);
+  await enqueue(
+    db,
+    "research",
+    { opportunity_id: lead.id },
+    `research:${lead.id}`,
+  );
+  return lead.id;
+}
+const SearchResults = z.object({
+  web: z
+    .object({
+      results: z
+        .array(
+          z.object({
+            title: z.string(),
+            url: z.string().url(),
+            description: z.string().default(""),
+            extra_snippets: z.array(z.string()).optional(),
+          }),
+        )
+        .max(50),
+    })
+    .optional(),
+});
+export async function discover(db: Store, sourceId: string, task?: Task) {
+  const source = checked(
+    await db.from("bd_sources").select().eq("id", sourceId).single(),
+  );
+  if (!source.enabled || !source.terms_verified_at)
+    throw new PermanentError(
+      "Source permission and terms have not been verified",
+    );
+  const url = publicUrl(source.url);
+  const isSearch =
+    url.hostname === "api.search.brave.com" &&
+    url.pathname === "/res/v1/web/search";
+  let feed: { opportunities: DiscoveredOpportunity[] };
+  if (isSearch) {
+    if (!process.env.BRAVE_SEARCH_API_KEY || !task)
+      throw new DeferredError(
+        "Brave Search credentials are required for this approved search source",
+        3600000,
+      );
+    const raw = SearchResults.parse(
+      await fetchPermittedJson(source.url, 1000000, {
+        "X-Subscription-Token": process.env.BRAVE_SEARCH_API_KEY,
+      }),
+    );
+    const results = raw.web?.results ?? [];
+    feed = await completeJson(
+      db,
+      task.id,
+      "research",
+      "Extract only genuine currently open software project opportunities from the supplied search results. Return opportunities: [] when none are sufficiently evidenced. Never invent contacts, deadlines, company facts or budgets. Unknown fields must be null. source_url and evidence URLs must be supplied result URLs; evidence excerpts and contact evidence must be exact excerpts. A budget requires an exact budget_evidence quote. Do not treat generic service advertisements, jobs for permanent employees, closed listings or spam as contract opportunities.",
+      { results, services: (await settings(db)).services },
+      z.object({ opportunities: z.array(OpportunityInput).max(10) }),
+    );
+    const corpus = results
+      .map(
+        (r) =>
+          `${r.title}\n${r.description}\n${(r.extra_snippets ?? []).join("\n")}`,
+      )
+      .join("\n");
+    const urls = new Set(results.map((r) => r.url));
+    feed.opportunities = feed.opportunities.filter(
+      (o) =>
+        urls.has(o.source_url) &&
+        o.evidence.every(
+          (e) => urls.has(e.url) && corpus.includes(e.excerpt),
+        ) &&
+        (!o.contact ||
+          (urls.has(o.contact.source_url) &&
+            corpus.includes(o.contact.evidence))),
+    );
+  } else
+    feed = z
+      .object({ opportunities: z.array(OpportunityInput).max(100) })
+      .parse(await fetchPermittedJson(source.url));
+  let count = 0;
+  for (const item of feed.opportunities)
+    if (await ingestOpportunity(db, item, source.id)) count++;
+  checked(
+    await db
+      .from("bd_sources")
+      .update({ last_polled_at: new Date().toISOString(), last_error: null })
+      .eq("id", source.id),
+  );
+  return { processed: count };
+}
+export async function leadContext(db: Store, id: string) {
+  const lead = checked(
+    await db.from("bd_opportunities").select().eq("id", id).single(),
+  );
+  const company = checked(
+    await db.from("bd_companies").select().eq("id", lead.company_id).single(),
+  );
+  const contact = lead.contact_id
+    ? checked(
+        await db
+          .from("bd_contacts")
+          .select()
+          .eq("id", lead.contact_id)
+          .single(),
+      )
+    : null;
+  const research = checked(
+    await db
+      .from("bd_research")
+      .select()
+      .eq("opportunity_id", id)
+      .order("researched_at", { ascending: false })
+      .limit(1),
+  );
+  return { lead, company, contact, research: research?.[0] ?? null };
+}
+export function qualifyLead(
+  lead: Opportunity,
+  company: Company,
+  contact: Contact | null,
+  cfg: import("./config").Settings,
+) {
+  const relevant =
+    /\b(software|backend|api|web (?:app(?:lication)?|development)|mobile (?:app(?:lication)?|development)|business (?:process )?automation|workflow automation|ai integration|cloud (?:infrastructure|migration|architecture)|devops|application (?:development|moderni[sz]ation))\b/i.test(
+      `${lead.title} ${lead.requirements}`,
+    );
+  const accessibleBuyer = Boolean(
+    contact?.role &&
+    /\b(chief|ceo|cto|cio|coo|cfo|vp|vice president|head|director|founder|co-founder|owner|partner|procurement|purchasing|(?:engineering|product|project|program|it|technology|technical) (?:manager|lead))\b/i.test(contact.role),
+  );
+  const breakdown = {
+    relevance: relevant ? 30 : 0,
+    budget:
+      lead.estimated_value_usd !== null &&
+      lead.estimated_value_usd >= cfg.minimum_deal_usd
+        ? 25
+        : 0,
+    credibility:
+      company.website && Array.isArray(lead.evidence) && lead.evidence.length
+        ? 15
+        : 0,
+    accessibility: accessibleBuyer ? 15 : 0,
+    urgency:
+      lead.expires_at && Date.parse(lead.expires_at) > Date.now() ? 5 : 0,
+    technical_fit: relevant ? 10 : 0,
+  };
+  const score = Object.values(breakdown).reduce((a, b) => a + b, 0);
+  const expired = Boolean(
+    lead.expires_at && Date.parse(lead.expires_at) <= Date.now(),
+  );
+  const targetCountry =
+    cfg.target_countries.includes("GLOBAL") ||
+    cfg.target_countries.some((c) => c.toUpperCase() === company.country);
+  const targetIndustry =
+    !cfg.target_industries.length ||
+    Boolean(
+      company.industry &&
+      cfg.target_industries.some((i) =>
+        company.industry!.toLowerCase().includes(i.toLowerCase()),
+      ),
+    );
+  const qualified =
+    relevant &&
+    !expired &&
+    targetCountry &&
+    targetIndustry &&
+    breakdown.budget > 0 &&
+    accessibleBuyer &&
+    score >= cfg.qualification_threshold;
+  return {
+    score,
+    breakdown,
+    qualified,
+    reason: expired
+      ? "Opportunity expired"
+      : !targetCountry || !targetIndustry
+        ? "Company is outside configured targeting"
+        : !relevant
+          ? "Requirements do not match software services"
+          : !breakdown.budget
+            ? "Verified budget below minimum or unknown"
+            : !accessibleBuyer
+              ? "Verified decision-maker or buying-influencer role required"
+              : qualified
+                ? "Evidence meets configured qualification requirements"
+                : "Score below threshold",
+  };
+}
+export async function researchLead(db: Store, task: Task, id: string) {
+  const context = await leadContext(db, id);
+  checked(
+    await db
+      .from("bd_opportunities")
+      .update({ status: "researching" })
+      .eq("id", id),
+  );
+  const schema = z.object({
+    summary: z.string().max(3000),
+    challenges: z.array(z.string().max(500)).max(10),
+    requirements: z.array(z.string().max(500)).max(10),
+    unknowns: z.array(z.string().max(500)).max(10),
+    recommended_service: z.string().max(200),
+    source_urls: z.array(z.string().url()).min(1).max(20),
+  });
+  const report = await completeJson(
+    db,
+    task.id,
+    "research",
+    "Synthesize a research report only from the supplied source evidence. Report unknowns explicitly. Choose a relevant service from configured DeleDev services. Every source_url must be a supplied source URL.",
+    { ...context, services: (await settings(db)).services },
+    schema,
+  );
+  const allowed = new Set([
+    context.lead.source_url,
+    context.company.website,
+    ...(Array.isArray(context.lead.evidence)
+      ? context.lead.evidence.flatMap((e) =>
+          typeof e === "object" && e && "url" in e ? [String(e.url)] : [],
+        )
+      : []),
+  ]);
+  if (report.source_urls.some((u) => !allowed.has(u)))
+    throw new Error("Research output cited an unprovided source");
+  if(!(await settings(db)).services.includes(report.recommended_service))throw new Error("Research recommended an unconfigured service");
+  checked(
+    await db
+      .from("bd_research")
+      .insert({ opportunity_id: id, report, sources: [...allowed] }),
+  );
+  await enqueue(db, "qualify", { opportunity_id: id }, `qualify:${id}`);
+  return { researched: id };
+}
+export async function qualify(db: Store, id: string) {
+  const context = await leadContext(db, id);
+  const result = qualifyLead(
+    context.lead,
+    context.company,
+    context.contact,
+    await settings(db),
+  );
+  checked(
+    await db
+      .from("bd_opportunities")
+      .update({
+        score: result.score,
+        score_breakdown: result.breakdown,
+        qualified_at: result.qualified ? new Date().toISOString() : null,
+        status: result.qualified ? "ready_for_outreach" : "disqualified",
+        qualification_reason: result.reason,
+      })
+      .eq("id", id),
+  );
+  if (result.qualified)
+    await enqueue(db, "outreach", { opportunity_id: id }, `outreach:${id}`);
+  return result;
+}

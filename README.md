@@ -43,6 +43,21 @@ More at **[deledev.com](https://www.deledev.com)** — full write-ups, blog, and
 
 ## About this repository
 
+### Autonomous Business Development
+
+The existing admin now includes `/admin/business-development`: sourced lead discovery, research and qualification, a durable Postgres agent queue, AI provider routing, simulated outreach, inbox/thread memory, follow-ups, calendar coordination and human handoff.
+
+Start with the [architecture assessment](docs/business-development/ASSESSMENT.md), [installation and operations runbook](docs/business-development/RUNBOOK.md) and [validation results](docs/business-development/VALIDATION.md). Apply additive migration `0011_business_development.sql`, grant your existing Auth user a BD owner role, configure provider credentials and run the independent worker. Existing portfolio functionality is preserved.
+
+Default operation is **paused simulation**. No live prospect sending is enabled by this code change. Live operation requires database setup, reviewed sources/providers, OAuth/domain configuration, an independently deployed worker and explicit production activation. See the runbook for operational limits and unimplemented features.
+
+```bash
+npm test                 # isolated Postgres, policies, mocked AI and workflow tests
+npm run test:ui          # browser component tests; local Microsoft Edge required
+npm run typecheck
+npm run bd:worker        # uses configured Supabase; separate process from the dashboard
+```
+
 This repo also hosts the source for [deledev.com](https://www.deledev.com) — a Next.js 16 (App Router) portfolio site with all content managed through Supabase, plus a full admin panel at `/admin` for editing everything without touching code.
 
 ### Stack
@@ -100,4 +115,4 @@ The design uses Clash Grotesk for small decorative "/Label" text. It isn't on Go
 1. Push this repo to GitHub and import it into [Vercel](https://vercel.com/new).
 2. Add the env vars from step 2 in the Vercel project settings (Production + Preview) — plus `NEXT_PUBLIC_SITE_URL` set to your production domain.
 3. In Supabase, set **Auth → URL Configuration → Site URL** to your production domain.
-4. Deploy. No `SUPABASE_SERVICE_ROLE_KEY` is needed anywhere in this app — admin writes ride the signed-in admin's own session, and RLS policies handle authorization.
+4. Deploy. Portfolio admin writes use the signed-in admin's session and RLS. The optional Business Development subsystem additionally requires a **server-only** `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`; follow its runbook before enabling it.

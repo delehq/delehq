@@ -1,0 +1,25 @@
+[Unit]
+Description=DeleDev Business Development worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deledev
+Group=deledev
+WorkingDirectory=/opt/deledev
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/deledev/bd.env
+ExecStart=/usr/bin/node /opt/deledev/node_modules/tsx/dist/cli.mjs /opt/deledev/scripts/bd-worker.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=300
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/deledev
+
+[Install]
+WantedBy=multi-user.target
