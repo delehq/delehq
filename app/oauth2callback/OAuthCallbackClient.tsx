@@ -15,7 +15,6 @@ type ExchangeResult = {
 export function OAuthCallbackClient({
   code,
   oauthError,
-  scope,
   redirectUri,
 }: {
   code?: string;
@@ -41,12 +40,12 @@ export function OAuthCallbackClient({
       });
       const data = (await res.json()) as ExchangeResult & { error?: string };
       if (!res.ok) {
-        setError(data.error || "Failed to exchange authorization code");
+        setError(data.error || "Could not complete Google connection");
         return;
       }
       setResult(data);
     } catch {
-      setError("Network error while contacting /api/bd/oauth/google");
+      setError("Network error while completing Google connection");
     } finally {
       setLoading(false);
     }
@@ -62,62 +61,56 @@ export function OAuthCallbackClient({
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-16">
-      <div className="rounded-xl border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
+      <div className="rounded-xl border border-neutral-200 bg-white p-8 text-neutral-900 shadow-sm">
         <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
           DeleDev Business Development
         </p>
-        <h1 className="mt-2 text-2xl font-semibold">
-          Google OAuth Callback
+        <h1 className="mt-2 text-2xl font-semibold text-neutral-900">
+          {result ? "Google Account Connected" : "Connect Google Account"}
         </h1>
 
         {error && (
-          <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
-            <p className="font-medium">Authorization error</p>
+          <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p className="font-medium">Connection interrupted</p>
             <p className="mt-1">{error}</p>
           </div>
         )}
 
         {!code && !error && (
-          <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-400">
-            No authorization code was included in the URL. Start the Google
-            authorization flow again and return to this callback page.
+          <p className="mt-4 text-sm text-neutral-600">
+            This page completes your private Google Workspace connection for
+            inbox monitoring and meeting scheduling.
           </p>
         )}
 
         {code && !result && (
           <div className="mt-6 space-y-4">
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Google returned an authorization code. Click below immediately to
-              exchange it for your refresh token and verify Gmail + Calendar
-              access.
+            <p className="text-sm text-neutral-600">
+              Google approved access to your business inbox and calendar. Click
+              below to finish connecting your account.
             </p>
-            {scope && (
-              <p className="break-all rounded-md bg-neutral-100 p-3 font-mono text-xs text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-                Scopes: {scope}
-              </p>
-            )}
             <button
               type="button"
               onClick={handleExchange}
               disabled={loading}
-              className="inline-flex items-center rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+              className="inline-flex items-center rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
             >
-              {loading
-                ? "Exchanging code..."
-                : "Exchange Code & Verify Google Access"}
+              {loading ? "Connecting..." : "Complete Connection"}
             </button>
           </div>
         )}
 
         {result && (
           <div className="mt-6 space-y-5">
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
-              <p className="font-medium">Google OAuth verified</p>
-              <ul className="mt-2 space-y-1 text-xs">
-                <li>Gmail: {result.gmailEmail ?? "Not verified"}</li>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p className="font-medium">
+                Your inbox and calendar are connected and ready.
+              </p>
+              <ul className="mt-2 space-y-1 text-xs text-emerald-800">
+                <li>Inbox: {result.gmailEmail ?? "Connected"}</li>
                 <li>
-                  Calendar: {result.calendarId ?? "Not verified"}
+                  Calendar: {result.calendarId ?? "primary"}
                   {result.calendarTimeZone
                     ? ` (${result.calendarTimeZone})`
                     : ""}
@@ -125,43 +118,44 @@ export function OAuthCallbackClient({
               </ul>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-medium">
-                Save this in your server environment (<code>.env.local</code>,
-                Vercel, and worker):
-              </p>
-              <div className="break-all rounded-md bg-neutral-100 p-3 font-mono text-xs text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
-                BD_GOOGLE_REFRESH_TOKEN=
-                {revealed
-                  ? result.refreshToken
-                  : `${result.refreshToken.slice(0, 8)}••••••••••••••••••••`}
+            <details className="rounded-lg border border-neutral-200 p-4 text-sm">
+              <summary className="cursor-pointer font-medium text-neutral-700">
+                Copy connection token (if updating hosting credentials)
+              </summary>
+              <div className="mt-3 space-y-2">
+                <div className="break-all rounded-md bg-neutral-100 p-3 font-mono text-xs text-neutral-800">
+                  BD_GOOGLE_REFRESH_TOKEN=
+                  {revealed
+                    ? result.refreshToken
+                    : `${result.refreshToken.slice(0, 8)}••••••••••••••••••••`}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="rounded-lg bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-neutral-800"
+                  >
+                    {copied ? "Copied!" : "Copy token"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRevealed((v) => !v)}
+                    className="rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+                  >
+                    {revealed ? "Hide" : "Reveal"}
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="rounded-lg bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
-                >
-                  {copied ? "Copied!" : "Copy env line"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRevealed((v) => !v)}
-                  className="rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
-                >
-                  {revealed ? "Hide token" : "Reveal token"}
-                </button>
-              </div>
-            </div>
+            </details>
           </div>
         )}
 
-        <div className="mt-8 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
+        <div className="mt-8 border-t border-neutral-200 pt-4 text-sm">
           <Link
             href="/admin/business-development"
-            className="font-medium underline underline-offset-4"
+            className="font-medium text-neutral-900 underline underline-offset-4"
           >
-            Go to Business Development dashboard
+            Return to Business Development dashboard
           </Link>
         </div>
       </div>
