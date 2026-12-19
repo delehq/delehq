@@ -52,10 +52,15 @@ function eventId(conversationId: string, start: string) {
 }
 export function slotExplicitlySelected(body: string, start: string) {
   const first = body.split(/\n(?:On .+wrote:|>)/)[0].trim();
-  return new RegExp(
-    `^(?:yes|confirm|book)\\s+${start.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[.!]?$`,
-    "i",
-  ).test(first);
+  const candidates = new Set([start]);
+  const parsed = Date.parse(start);
+  if (Number.isFinite(parsed)) candidates.add(new Date(parsed).toISOString());
+  return [...candidates].some((candidate) =>
+    new RegExp(
+      `^(?:yes|confirm|book)\\s+${candidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[.!]?$`,
+      "i",
+    ).test(first),
+  );
 }
 export async function coordinateMeeting(
   db: Store,
