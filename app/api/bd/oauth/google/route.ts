@@ -103,7 +103,7 @@ export async function POST(request: Request) {
           signal: AbortSignal.timeout(10000),
         }).catch(() => null),
         fetch(
-          `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}`,
+          `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events?maxResults=1`,
           {
             headers: authHeaders,
             signal: AbortSignal.timeout(10000),
@@ -116,8 +116,8 @@ export async function POST(request: Request) {
         gmailEmail = profile.emailAddress ?? null;
       }
       if (calRes?.ok) {
-        const cal = (await calRes.json()) as { id?: string; timeZone?: string };
-        resolvedCalendarId = cal.id ?? calendarId;
+        const cal = (await calRes.json()) as { timeZone?: string };
+        resolvedCalendarId = calendarId;
         calendarTimeZone = cal.timeZone ?? null;
       }
     }

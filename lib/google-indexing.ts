@@ -10,11 +10,19 @@ import { JWT } from "google-auth-library";
 // Deliberately does nothing if the credential env var isn't set, and never
 // throws — same pattern as every other "notify on publish" side effect.
 
+function parseServiceAccount(raw: string) {
+  const trimmed = raw.trim();
+  const json = trimmed.startsWith("{")
+    ? trimmed
+    : Buffer.from(trimmed, "base64").toString("utf8");
+  return JSON.parse(json) as { client_email: string; private_key: string };
+}
+
 function getClient(): JWT | null {
   const raw = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
   if (!raw) return null;
 
-  const credentials = JSON.parse(raw) as { client_email: string; private_key: string };
+  const credentials = parseServiceAccount(raw);
   return new JWT({
     email: credentials.client_email,
     key: credentials.private_key,
