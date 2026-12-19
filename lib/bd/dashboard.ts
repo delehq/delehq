@@ -120,7 +120,8 @@ export async function dashboardData(
     workerHealthy: workers.some(
       (w) =>
         w.id !== "retention-maintenance" &&
-        Date.parse(w.heartbeat_at) > Date.now() - 120000,
+        Date.parse(w.heartbeat_at) >
+          Date.now() - (w.id === "scheduled-http" ? 600000 : 120000),
     ),
     activation: {
       productionEnabled: process.env.BD_PRODUCTION_ENABLED === "true",
