@@ -100,7 +100,9 @@ export async function workerTick(
   workerId: string,
   maxTasks = 1,
   execute = executeTask,
+  maxDurationMs?: number,
 ) {
+  const tickStarted = Date.now();
   checked(
     await db.from("bd_workers").upsert({
       id: workerId,
@@ -118,6 +120,12 @@ export async function workerTick(
     await enqueue(db, "calendar_sync", {}, `calendar-sync:${bucket}`);
   let processed = 0;
   for (let n = 0; n < Math.min(10, Math.max(1, maxTasks)); n++) {
+    if (
+      maxDurationMs &&
+      processed > 0 &&
+      Date.now() - tickStarted >= maxDurationMs
+    )
+      break;
     const task = checked(await db.rpc("bd_claim_task", {}))?.[0];
     if (!task) break;
     const started = Date.now();
