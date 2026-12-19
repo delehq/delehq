@@ -311,8 +311,8 @@ export function BusinessDevelopment({
             <CalendarDays size={28} />
             <div>
               <h2>
-                {metrics.meetings_this_week ?? 0} of 1 qualified meetings this
-                week
+                {metrics.meetings_this_week ?? 0} of{" "}
+                {cfg?.weekly_meeting_target ?? 1} qualified meetings this week
               </h2>
               <p>
                 Confirmed calendar attendance and a qualified opportunity are
@@ -1074,6 +1074,7 @@ function SettingsForm({
     const values: Record<string, unknown> = {};
     for (const key of [
       "minimum_deal_usd",
+      "weekly_meeting_target",
       "qualification_threshold",
       "daily_email_limit",
       "warmup_daily_limit",
@@ -1142,6 +1143,17 @@ function SettingsForm({
               name="minimum_deal_usd"
               min="0"
               defaultValue={cfg.minimum_deal_usd}
+              required
+            />
+          </label>
+          <label>
+            Weekly meeting target
+            <input
+              type="number"
+              name="weekly_meeting_target"
+              min="1"
+              max="100"
+              defaultValue={cfg.weekly_meeting_target}
               required
             />
           </label>

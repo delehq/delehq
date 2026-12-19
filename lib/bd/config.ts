@@ -6,6 +6,7 @@ export const SettingsSchema = z
     paused: z.boolean().default(true),
     emergency_stop: z.boolean().default(false),
     minimum_deal_usd: z.number().min(0).max(100000000).default(5000),
+    weekly_meeting_target: z.number().int().min(1).max(100).default(1),
     qualification_threshold: z.number().int().min(1).max(100).default(70),
     daily_email_limit: z.number().int().min(0).max(10000).default(100),
     warmup_daily_limit: z.number().int().min(0).max(10000).default(10),
