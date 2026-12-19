@@ -211,6 +211,18 @@ const SearchResults = z.object({
     })
     .optional(),
 });
+const TavilyResults = z.object({
+  results: z
+    .array(
+      z.object({
+        title: z.string(),
+        url: z.string().url(),
+        content: z.string().default(""),
+      }),
+    )
+    .max(50)
+    .default([]),
+});
 export async function discover(db: Store, sourceId: string, task?: Task) {
   const source = checked(
     await db.from("bd_sources").select().eq("id", sourceId).single(),
@@ -220,22 +232,69 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
       "Source permission and terms have not been verified",
     );
   const url = publicUrl(source.url);
-  const isSearch =
+  const isBrave =
     url.hostname === "api.search.brave.com" &&
     url.pathname === "/res/v1/web/search";
+  const isTavily =
+    url.hostname === "api.tavily.com" && url.pathname === "/search";
   let feed: { opportunities: DiscoveredOpportunity[] };
-  if (isSearch) {
-    if (!process.env.BRAVE_SEARCH_API_KEY || !task)
-      throw new DeferredError(
-        "Brave Search credentials are required for this approved search source",
-        3600000,
+  if (isBrave || isTavily) {
+    let results: Array<{
+      title: string;
+      url: string;
+      description: string;
+      extra_snippets?: string[];
+    }>;
+    if (isBrave) {
+      if (!process.env.BRAVE_SEARCH_API_KEY || !task)
+        throw new DeferredError(
+          "Brave Search credentials are required for this approved search source",
+          3600000,
+        );
+      const raw = SearchResults.parse(
+        await fetchPermittedJson(source.url, 1000000, {
+          "X-Subscription-Token": process.env.BRAVE_SEARCH_API_KEY,
+        }),
       );
-    const raw = SearchResults.parse(
-      await fetchPermittedJson(source.url, 1000000, {
-        "X-Subscription-Token": process.env.BRAVE_SEARCH_API_KEY,
-      }),
-    );
-    const results = raw.web?.results ?? [];
+      results = raw.web?.results ?? [];
+    } else {
+      if (!process.env.TAVILY_API_KEY || !task)
+        throw new DeferredError(
+          "Tavily Search credentials are required for this approved search source",
+          3600000,
+        );
+      const query = url.searchParams.get("q")?.trim();
+      if (!query)
+        throw new PermanentError("Tavily source URL requires a ?q= query");
+      const maxResults = Math.min(
+        20,
+        Math.max(1, Number(url.searchParams.get("max_results") || 10)),
+      );
+      const timeRange = url.searchParams.get("time_range") || "month";
+      const response = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.TAVILY_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          query,
+          max_results: maxResults,
+          search_depth: "basic",
+          time_range: timeRange,
+        }),
+        signal: AbortSignal.timeout(20000),
+        redirect: "error",
+      });
+      if (!response.ok)
+        throw new Error(`Tavily search returned HTTP ${response.status}`);
+      const raw = TavilyResults.parse(await response.json());
+      results = raw.results.map((r) => ({
+        title: r.title,
+        url: r.url,
+        description: r.content,
+      }));
+    }
     feed = await completeJson(
       db,
       task.id,
