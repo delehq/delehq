@@ -223,6 +223,133 @@ const TavilyResults = z.object({
     .max(50)
     .default([]),
 });
+const SOFTWARE_RE =
+  /\b(software|web app|web application|mobile app|api|cloud|devops|artificial intelligence|\bai\b|automation|digital platform|moderni[sz]ation|saas|backend|full[- ]?stack|custom portal)\b/i;
+
+function safeHttps(raw: string | null | undefined, fallback: string): string {
+  if (!raw) return fallback;
+  try {
+    const u = raw.startsWith("http") ? raw : `https://${raw}`;
+    publicUrl(u);
+    return u;
+  } catch {
+    return fallback;
+  }
+}
+
+async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity[]> {
+  const fetchUrl = new URL(sourceUrl.toString());
+  if (!fetchUrl.searchParams.has("stages"))
+    fetchUrl.searchParams.set("stages", "tender");
+  if (!fetchUrl.searchParams.has("limit"))
+    fetchUrl.searchParams.set("limit", "50");
+  if (!fetchUrl.searchParams.has("updatedFrom")) {
+    const weekAgo = new Date(Date.now() - 7 * 86400000)
+      .toISOString()
+      .slice(0, 19) + "Z";
+    fetchUrl.searchParams.set("updatedFrom", weekAgo);
+  }
+  const raw = (await fetchPermittedJson(fetchUrl.toString(), 4000000)) as {
+    releases?: Array<{
+      ocid?: string;
+      id?: string;
+      buyer?: { name?: string };
+      tender?: {
+        title?: string;
+        description?: string;
+        value?: { amount?: number; currency?: string };
+        tenderPeriod?: { endDate?: string };
+        classification?: { id?: string };
+        items?: Array<{ classification?: { id?: string } }>;
+      };
+      parties?: Array<{
+        name?: string;
+        roles?: string[];
+        identifier?: { uri?: string };
+        contactPoint?: { name?: string; email?: string; url?: string };
+      }>;
+    }>;
+  };
+  const out: DiscoveredOpportunity[] = [];
+  for (const rel of raw.releases ?? []) {
+    const title = rel.tender?.title?.trim() ?? "";
+    const desc = rel.tender?.description?.trim() ?? "";
+    const cpvs = [
+      rel.tender?.classification?.id,
+      ...(rel.tender?.items ?? []).map((i) => i.classification?.id),
+    ].filter((c): c is string => Boolean(c));
+    const isSoftware =
+      cpvs.some((c) => c.startsWith("72")) ||
+      SOFTWARE_RE.test(`${title} ${desc}`);
+    if (!isSoftware || title.length < 5) continue;
+
+    const noticeUrl = rel.id
+      ? `https://www.find-tender.service.gov.uk/Notice/${encodeURIComponent(rel.id)}`
+      : `https://www.find-tender.service.gov.uk/Search/Results`;
+    const buyerParty = (rel.parties ?? []).find((p) =>
+      p.roles?.includes("buyer"),
+    );
+    const buyerName = (rel.buyer?.name || buyerParty?.name || "").trim();
+    if (buyerName.length < 2) continue;
+
+    const contactParty = (rel.parties ?? []).find((p) =>
+      Boolean(p.contactPoint?.email),
+    );
+    const email = contactParty?.contactPoint?.email?.trim().toLowerCase();
+    const website = safeHttps(
+      contactParty?.contactPoint?.url || buyerParty?.identifier?.uri,
+      noticeUrl,
+    );
+
+    const val = rel.tender?.value;
+    const isUsd = val?.currency?.toUpperCase() === "USD" && typeof val.amount === "number" && val.amount >= 0;
+    const budgetQuote = isUsd ? `USD ${val.amount}` : null;
+    const requirements = (desc || title).slice(0, 10000);
+    const excerpt = [title, budgetQuote, desc.slice(0, 600)]
+      .filter(Boolean)
+      .join(" — ")
+      .slice(0, 4500);
+
+    const parsed = OpportunityInput.safeParse({
+      title: title.slice(0, 250),
+      source_url: noticeUrl,
+      requirements:
+        requirements.length >= 20
+          ? requirements
+          : `${title} — Public tender requirements published on UK Find a Tender.`,
+      company: {
+        name: buyerName.slice(0, 200),
+        website,
+        industry: "Public Sector",
+        country: "GB",
+        timezone: "Europe/London",
+      },
+      estimated_value_usd: isUsd ? val.amount : null,
+      budget_evidence: budgetQuote,
+      expires_at: rel.tender?.tenderPeriod?.endDate ?? null,
+      contact: email
+        ? {
+            name: contactParty?.contactPoint?.name?.trim().slice(0, 200) || null,
+            role: "Procurement Lead",
+            email,
+            source_url: noticeUrl,
+            evidence: `Procurement Lead: ${email}`,
+            lawful_basis: "business_interest" as const,
+          }
+        : null,
+      evidence: [
+        {
+          url: noticeUrl,
+          excerpt: excerpt.length >= 10 ? excerpt : `${title} (UK Find a Tender)`,
+        },
+      ],
+    });
+    if (parsed.success) out.push(parsed.data);
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
 export async function discover(db: Store, sourceId: string, task?: Task) {
   const source = checked(
     await db.from("bd_sources").select().eq("id", sourceId).single(),
@@ -237,8 +364,13 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
     url.pathname === "/res/v1/web/search";
   const isTavily =
     url.hostname === "api.tavily.com" && url.pathname === "/search";
+  const isUkOcds =
+    url.hostname === "www.find-tender.service.gov.uk" &&
+    url.pathname === "/api/1.0/ocdsReleasePackages";
   let feed: { opportunities: DiscoveredOpportunity[] };
-  if (isBrave || isTavily) {
+  if (isUkOcds) {
+    feed = { opportunities: await fetchUkFindATender(url) };
+  } else if (isBrave || isTavily) {
     let results: Array<{
       title: string;
       url: string;
