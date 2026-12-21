@@ -302,8 +302,18 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
     );
 
     const val = rel.tender?.value;
-    const isUsd = val?.currency?.toUpperCase() === "USD" && typeof val.amount === "number" && val.amount >= 0;
-    const budgetQuote = isUsd ? `USD ${val.amount}` : null;
+    const curr = val?.currency?.toUpperCase();
+    const rate = curr === "USD" ? 1 : curr === "GBP" ? 1.2 : curr === "EUR" ? 1.05 : null;
+    const usdAmount =
+      rate !== null && typeof val?.amount === "number" && val.amount >= 0
+        ? Math.round(val.amount * rate)
+        : null;
+    const budgetQuote =
+      usdAmount !== null
+        ? curr === "USD"
+          ? `USD ${usdAmount}`
+          : `${curr} ${val!.amount} (USD ${usdAmount})`
+        : null;
     const requirements = (desc || title).slice(0, 10000);
     const excerpt = [title, budgetQuote, desc.slice(0, 600)]
       .filter(Boolean)
@@ -324,7 +334,7 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
         country: "GB",
         timezone: "Europe/London",
       },
-      estimated_value_usd: isUsd ? val.amount : null,
+      estimated_value_usd: usdAmount,
       budget_evidence: budgetQuote,
       expires_at: rel.tender?.tenderPeriod?.endDate ?? null,
       contact: email
@@ -427,21 +437,33 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
         description: r.content,
       }));
     }
+    const boundedResults = results.slice(0, 8).map((r) => ({
+      title: r.title.slice(0, 200),
+      url: r.url,
+      description: r.description.slice(0, 800),
+      ...(r.extra_snippets?.length
+        ? {
+            extra_snippets: r.extra_snippets
+              .slice(0, 2)
+              .map((s) => s.slice(0, 400)),
+          }
+        : {}),
+    }));
     feed = await completeJson(
       db,
       task.id,
       "research",
       "Extract only genuine currently open software project opportunities from the supplied search results. Return opportunities: [] when none are sufficiently evidenced. Never invent contacts, deadlines, company facts or budgets. Unknown fields must be null. source_url and evidence URLs must be supplied result URLs; evidence excerpts and contact evidence must be exact excerpts. A budget requires an exact budget_evidence quote. Do not treat generic service advertisements, jobs for permanent employees, closed listings or spam as contract opportunities.",
-      { results, services: (await settings(db)).services },
+      { results: boundedResults, services: (await settings(db)).services },
       z.object({ opportunities: z.array(OpportunityInput).max(10) }),
     );
-    const corpus = results
+    const corpus = boundedResults
       .map(
         (r) =>
           `${r.title}\n${r.description}\n${(r.extra_snippets ?? []).join("\n")}`,
       )
       .join("\n");
-    const urls = new Set(results.map((r) => r.url));
+    const urls = new Set(boundedResults.map((r) => r.url));
     feed.opportunities = feed.opportunities.filter(
       (o) =>
         urls.has(o.source_url) &&

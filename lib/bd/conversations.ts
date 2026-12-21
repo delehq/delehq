@@ -436,11 +436,15 @@ export async function processInbox(
         .eq("provider", event.provider)
         .maybeSingle(),
     );
-    if (!message)
+    if (!message) {
+      const occurredAt = Date.parse(event.occurred_at);
+      if (Number.isFinite(occurredAt) && Date.now() - occurredAt > 600000)
+        return { ignored: "Unmatched non-BD delivery event" };
       throw new DeferredError(
         "Delivery event arrived before its outbound record",
         60000,
       );
+    }
     if (message.status === "sending")
       throw new DeferredError(
         "Delivery event awaits completion of the outbound attempt",

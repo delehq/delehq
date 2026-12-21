@@ -57,7 +57,7 @@ function address(header: string) {
 }
 export async function pollInbox(db: Store, pageToken?: string) {
   const params = new URLSearchParams({
-    q: `newer_than:7d -from:${fromAddress()}`,
+    q: `to:${fromAddress()} newer_than:7d -from:${fromAddress()}`,
     maxResults: "5",
   });
   if (pageToken) params.set("pageToken", pageToken);

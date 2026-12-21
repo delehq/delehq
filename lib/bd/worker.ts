@@ -114,10 +114,30 @@ export async function workerTick(
   const cfg = await settings(db);
   if (cfg.paused || cfg.emergency_stop) return { processed: 0, paused: true };
   const bucket = Math.floor(Date.now() / 300000);
-  if (process.env.BD_GOOGLE_REFRESH_TOKEN)
-    await enqueue(db, "inbox_poll", {}, `inbox-poll:${bucket}`, new Date(), 20);
-  if (process.env.BD_CALENDAR_ID)
-    await enqueue(db, "calendar_sync", {}, `calendar-sync:${bucket}`);
+  if (process.env.BD_GOOGLE_REFRESH_TOKEN) {
+    const existingPoll = checked(
+      await db
+        .from("bd_tasks")
+        .select("id")
+        .eq("kind", "inbox_poll")
+        .in("status", ["pending", "running"])
+        .limit(1),
+    );
+    if (!existingPoll.length)
+      await enqueue(db, "inbox_poll", {}, `inbox-poll:${bucket}`, new Date(), 10);
+  }
+  if (process.env.BD_CALENDAR_ID) {
+    const existingSync = checked(
+      await db
+        .from("bd_tasks")
+        .select("id")
+        .eq("kind", "calendar_sync")
+        .in("status", ["pending", "running"])
+        .limit(1),
+    );
+    if (!existingSync.length)
+      await enqueue(db, "calendar_sync", {}, `calendar-sync:${bucket}`);
+  }
   let processed = 0;
   for (let n = 0; n < Math.min(10, Math.max(1, maxTasks)); n++) {
     if (
