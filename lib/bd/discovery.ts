@@ -589,6 +589,27 @@ export function qualifyLead(
 }
 export async function researchLead(db: Store, task: Task, id: string) {
   const context = await leadContext(db, id);
+  const cfg = await settings(db);
+  const precheck = qualifyLead(
+    context.lead,
+    context.company,
+    context.contact,
+    cfg,
+  );
+  if (!precheck.qualified) {
+    checked(
+      await db
+        .from("bd_opportunities")
+        .update({
+          status: "disqualified",
+          score: precheck.score,
+          score_breakdown: precheck.breakdown,
+          qualification_reason: precheck.reason,
+        })
+        .eq("id", id),
+    );
+    return { skipped_ai: true, qualified: false, reason: precheck.reason };
+  }
   checked(
     await db
       .from("bd_opportunities")
