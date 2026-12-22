@@ -224,7 +224,7 @@ const TavilyResults = z.object({
     .default([]),
 });
 const SOFTWARE_RE =
-  /\b(software|web app|web application|mobile app|api|cloud|devops|artificial intelligence|\bai\b|automation|digital platform|moderni[sz]ation|saas|backend|full[- ]?stack|custom portal)\b/i;
+  /\b(software|web app|web application|mobile app|api|cloud|devops|artificial intelligence|\bai\b|automation|digital platform|moderni[sz]ation|saas|backend|full[- ]?stack|(?:web|customer|client|online|digital|custom) portal)\b/i;
 
 function safeHttps(raw: string | null | undefined, fallback: string): string {
   if (!raw) return fallback;
@@ -292,8 +292,8 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
       ...(rel.tender?.items ?? []).map((i) => i.classification?.id),
     ].filter((c): c is string => Boolean(c));
     const isSoftware =
-      cpvs.some((c) => c.startsWith("72")) ||
-      SOFTWARE_RE.test(`${title} ${desc}`);
+      cpvs.some((c) => c.startsWith("72") || c.startsWith("48")) ||
+      SOFTWARE_RE.test(title);
     if (!isSoftware || title.length < 5) continue;
 
     const noticeUrl = isContractsFinder
