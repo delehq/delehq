@@ -238,16 +238,29 @@ function safeHttps(raw: string | null | undefined, fallback: string): string {
 }
 
 async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity[]> {
+  const isContractsFinder =
+    sourceUrl.hostname === "www.contractsfinder.service.gov.uk";
   const fetchUrl = new URL(sourceUrl.toString());
   if (!fetchUrl.searchParams.has("stages"))
     fetchUrl.searchParams.set("stages", "tender");
-  if (!fetchUrl.searchParams.has("limit"))
-    fetchUrl.searchParams.set("limit", "50");
-  if (!fetchUrl.searchParams.has("updatedFrom")) {
-    const weekAgo = new Date(Date.now() - 7 * 86400000)
-      .toISOString()
-      .slice(0, 19) + "Z";
-    fetchUrl.searchParams.set("updatedFrom", weekAgo);
+  if (isContractsFinder) {
+    if (!fetchUrl.searchParams.has("size"))
+      fetchUrl.searchParams.set("size", "100");
+    if (!fetchUrl.searchParams.has("publishedFrom")) {
+      const twoWeeksAgo = new Date(Date.now() - 14 * 86400000)
+        .toISOString()
+        .slice(0, 19) + "Z";
+      fetchUrl.searchParams.set("publishedFrom", twoWeeksAgo);
+    }
+  } else {
+    if (!fetchUrl.searchParams.has("limit"))
+      fetchUrl.searchParams.set("limit", "50");
+    if (!fetchUrl.searchParams.has("updatedFrom")) {
+      const weekAgo = new Date(Date.now() - 7 * 86400000)
+        .toISOString()
+        .slice(0, 19) + "Z";
+      fetchUrl.searchParams.set("updatedFrom", weekAgo);
+    }
   }
   const raw = (await fetchPermittedJson(fetchUrl.toString(), 4000000)) as {
     releases?: Array<{
@@ -283,9 +296,13 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
       SOFTWARE_RE.test(`${title} ${desc}`);
     if (!isSoftware || title.length < 5) continue;
 
-    const noticeUrl = rel.id
-      ? `https://www.find-tender.service.gov.uk/Notice/${encodeURIComponent(rel.id)}`
-      : `https://www.find-tender.service.gov.uk/Search/Results`;
+    const noticeUrl = isContractsFinder
+      ? rel.id
+        ? `https://www.contractsfinder.service.gov.uk/Notice/${encodeURIComponent(rel.id.split("-")[0])}`
+        : `https://www.contractsfinder.service.gov.uk/Search/Results`
+      : rel.id
+        ? `https://www.find-tender.service.gov.uk/Notice/${encodeURIComponent(rel.id)}`
+        : `https://www.find-tender.service.gov.uk/Search/Results`;
     const buyerParty = (rel.parties ?? []).find((p) =>
       p.roles?.includes("buyer"),
     );
@@ -296,10 +313,20 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
       Boolean(p.contactPoint?.email),
     );
     const email = contactParty?.contactPoint?.email?.trim().toLowerCase();
-    const website = safeHttps(
-      contactParty?.contactPoint?.url || buyerParty?.identifier?.uri,
-      noticeUrl,
-    );
+    const emailDomain = email?.split("@")[1];
+    const isPortalOrFree = (u: string) =>
+      /(?:find-tender\.service\.gov\.uk|publiccontractsscotland\.gov\.uk|contractsfinder\.service\.gov\.uk|sell2wales\.gov\.wales|etendersni\.gov\.uk|gmail\.com|outlook\.com|hotmail\.com|yahoo\.com)/i.test(
+        u,
+      );
+    const rawSite =
+      contactParty?.contactPoint?.url || buyerParty?.identifier?.uri || "";
+    const preferredSite =
+      rawSite && !isPortalOrFree(rawSite)
+        ? rawSite
+        : emailDomain && !isPortalOrFree(emailDomain)
+          ? `https://${emailDomain}`
+          : noticeUrl;
+    const website = safeHttps(preferredSite, noticeUrl);
 
     const val = rel.tender?.value;
     const curr = val?.currency?.toUpperCase();
@@ -375,8 +402,10 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
   const isTavily =
     url.hostname === "api.tavily.com" && url.pathname === "/search";
   const isUkOcds =
-    url.hostname === "www.find-tender.service.gov.uk" &&
-    url.pathname === "/api/1.0/ocdsReleasePackages";
+    (url.hostname === "www.find-tender.service.gov.uk" &&
+      url.pathname === "/api/1.0/ocdsReleasePackages") ||
+    (url.hostname === "www.contractsfinder.service.gov.uk" &&
+      url.pathname === "/Published/Notices/OCDS/Search");
   let feed: { opportunities: DiscoveredOpportunity[] };
   if (isUkOcds) {
     feed = { opportunities: await fetchUkFindATender(url) };
@@ -413,6 +442,14 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
         Math.max(1, Number(url.searchParams.get("max_results") || 10)),
       );
       const timeRange = url.searchParams.get("time_range") || "month";
+      const includeDomains = (url.searchParams.get("include_domains") || "")
+        .split(",")
+        .map((d) => d.trim())
+        .filter(Boolean);
+      const excludeDomains = (url.searchParams.get("exclude_domains") || "")
+        .split(",")
+        .map((d) => d.trim())
+        .filter(Boolean);
       const response = await fetch("https://api.tavily.com/search", {
         method: "POST",
         headers: {
@@ -424,6 +461,8 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
           max_results: maxResults,
           search_depth: "basic",
           time_range: timeRange,
+          ...(includeDomains.length ? { include_domains: includeDomains } : {}),
+          ...(excludeDomains.length ? { exclude_domains: excludeDomains } : {}),
         }),
         signal: AbortSignal.timeout(20000),
         redirect: "error",
@@ -522,7 +561,7 @@ export function qualifyLead(
   cfg: import("./config").Settings,
 ) {
   const relevant =
-    /\b(software|backend|api|web (?:app(?:lication)?|development)|mobile (?:app(?:lication)?|development)|business (?:process )?automation|workflow automation|ai integration|cloud (?:infrastructure|migration|architecture)|devops|application (?:development|moderni[sz]ation))\b/i.test(
+    /\b(software|backend|full[- ]?stack|api|web (?:app(?:lication)?|development|portal)|mobile (?:app(?:lication)?|development)|business (?:process )?automation|workflow automation|ai (?:integration|automation|solution|platform|agent)|artificial intelligence|machine learning|data (?:platform|engineering|pipeline|migration)|cloud[- ]?(?:infrastructure|migration|architecture|hosted|platform)|devops|saas|digital platform|booking system|management system|system integration|(?:application|software|platform) (?:development|moderni[sz]ation|transition|implementation))\b/i.test(
       `${lead.title} ${lead.requirements}`,
     );
   const accessibleBuyer = Boolean(
