@@ -323,6 +323,22 @@
   background: #e6f2ea;
   color: #22553a;
 }
+.bd-info {
+  background: #e6effa;
+  color: #1d4f8a;
+}
+.bd-accent {
+  background: #efe9fb;
+  color: #5a3296;
+}
+.bd-warn {
+  background: #fbf1dc;
+  color: #8a5710;
+}
+.bd-muted {
+  background: #eceef0;
+  color: #525a63;
+}
 .bd-bad {
   background: #f8e7e7;
   color: #902c2c;

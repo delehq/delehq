@@ -67,14 +67,64 @@ const date = (value: string | null | undefined) =>
         timeZone: "Africa/Lagos",
       }).format(new Date(value))
     : "—";
+function badgeTone(value: string) {
+  if (
+    [
+      "confirmed",
+      "meeting_booked",
+      "closed",
+      "succeeded",
+      "delivered",
+      "qualified",
+      "ready_for_outreach",
+    ].includes(value)
+  )
+    return "bd-good";
+  if (
+    [
+      "responded",
+      "negotiating",
+      "meeting_requested",
+      "proposed",
+      "positive",
+    ].includes(value)
+  )
+    return "bd-accent";
+  if (
+    [
+      "contacted",
+      "sent",
+      "running",
+      "researching",
+      "sending",
+      "new",
+      "received",
+    ].includes(value)
+  )
+    return "bd-info";
+  if (
+    ["pending", "retry", "paused", "draft", "simulated", "scheduled"].includes(
+      value,
+    )
+  )
+    return "bd-warn";
+  if (["disqualified", "lost", "cancelled"].includes(value)) return "bd-muted";
+  if (
+    [
+      "dead",
+      "unknown",
+      "bounced",
+      "unsubscribed",
+      "emergency_stop",
+      "failed",
+      "agent_failure",
+    ].includes(value)
+  )
+    return "bd-bad";
+  return "";
+}
 function Badge({ value }: { value: string }) {
-  return (
-    <span
-      className={`bd-badge ${["confirmed", "succeeded", "delivered", "qualified", "ready_for_outreach"].includes(value) ? "bd-good" : ["dead", "unknown", "bounced", "unsubscribed", "emergency_stop"].includes(value) ? "bd-bad" : ""}`}
-    >
-      {label(value)}
-    </span>
-  );
+  return <span className={`bd-badge ${badgeTone(value)}`}>{label(value)}</span>;
 }
 function Empty({
   title,
