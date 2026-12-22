@@ -714,7 +714,7 @@ export function BusinessDevelopment({
                         <strong>
                           {m.direction === "inbound"
                             ? m.sender
-                            : "DeleDev assistant"}
+                            : cfg?.sender_identity || "John Ayodele Miracle (DeleDev)"}
                         </strong>
                         <Badge value={m.status} />
                         <time>{date(m.sent_at || m.created_at)}</time>

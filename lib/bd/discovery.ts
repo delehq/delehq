@@ -312,7 +312,14 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
     const contactParty = (rel.parties ?? []).find((p) =>
       Boolean(p.contactPoint?.email),
     );
-    const email = contactParty?.contactPoint?.email?.trim().toLowerCase();
+    const rawEmail = contactParty?.contactPoint?.email?.trim().toLowerCase();
+    const isHelpdeskEmail =
+      !rawEmail ||
+      /^(?:no-?reply|donotreply|support|helpdesk)@/i.test(rawEmail) ||
+      /(?:multiquote\.com|in-tend\.co\.uk|bravosolution|proactis\.com|delta-esourcing\.com|mytenders\.co\.uk|eu-supply\.com|atamis\.co\.uk)/i.test(
+        rawEmail,
+      );
+    const email = isHelpdeskEmail ? undefined : rawEmail;
     const emailDomain = email?.split("@")[1];
     const isPortalOrFree = (u: string) =>
       /(?:find-tender\.service\.gov\.uk|publiccontractsscotland\.gov\.uk|contractsfinder\.service\.gov\.uk|sell2wales\.gov\.wales|etendersni\.gov\.uk|gmail\.com|outlook\.com|hotmail\.com|yahoo\.com)/i.test(

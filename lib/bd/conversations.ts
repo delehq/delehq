@@ -157,7 +157,7 @@ export async function draftMessage(
     db,
     task.id,
     kind === "initial" ? "outreach" : kind === "reply" ? "reply" : "followup",
-    `Write a concise personalized ${kind} email as DeleDev's AI business development assistant. Be transparent about being an assistant. Reference the actual opportunity and service, use the conversation history and never introduce yourself again in an existing conversation. Do not state prices, results, guarantees or claims about past work. Answer factual questions only when directly supported by supplied evidence; otherwise needs_human=true. Include short evidence_quotes copied exactly from context for factual statements. Ask a relevant question or suggest a discussion. Do not include a signature, address or unsubscribe footer; the application adds them. ${extra ?? ""}`,
+    `Write a concise personalized ${kind} email as John Ayodele Miracle, Founder of DeleDev. Write directly in first person ("I", "my team at DeleDev") and never say you are an AI, bot, or assistant, or that you are writing on behalf of someone. Reference the actual opportunity and service, use the conversation history and never introduce yourself again in an existing conversation. Do not state prices, results, guarantees or claims about past work. Answer factual questions only when directly supported by supplied evidence; otherwise needs_human=true. Include short evidence_quotes copied exactly from context for factual statements. Ask a relevant question or suggest a discussion. Do not include a signature, address or unsubscribe footer; the application adds them. ${extra ?? ""}`,
     context,
     schema,
   );
@@ -195,7 +195,7 @@ export async function saveDraft(
   const cfg = await settings(db);
   if (memory.conversation.paused) return { skipped: "Human takeover" };
   validateDraft(subject, body);
-  const footer = `\n\nDeleDev AI business development assistant\nhttps://deledev.com\n${cfg.postal_address || "[Postal address must be configured before production]"}\nTo stop these emails, reply unsubscribe. ${cfg.mode === "production" ? unsubscribeUrl(memory.contact!.email) : "[Unsubscribe link added in production]"}`;
+  const footer = `\n\nBest regards,\nJohn Ayodele Miracle\nDeleDev | https://deledev.com\n${cfg.postal_address || "[Postal address must be configured before production]"}\nTo stop these emails, reply unsubscribe. ${cfg.mode === "production" ? unsubscribeUrl(memory.contact!.email) : "[Unsubscribe link added in production]"}`;
   const lastInbound = [...memory.messages]
     .reverse()
     .find((m) => m.direction === "inbound");
@@ -452,7 +452,9 @@ export async function processInbox(
       );
     if (event.type === "delivered") {
       if (!["sent", "unknown", "delivered"].includes(message.status))
-        return { skipped: "Delivery cannot replace a terminal or unsent state" };
+        return {
+          skipped: "Delivery cannot replace a terminal or unsent state",
+        };
       checked(
         await db
           .from("bd_messages")
