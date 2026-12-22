@@ -452,9 +452,7 @@ export async function processInbox(
       );
     if (event.type === "delivered") {
       if (!["sent", "unknown", "delivered"].includes(message.status))
-        return {
-          skipped: "Delivery cannot replace a terminal or unsent state",
-        };
+        return { skipped: "Delivery cannot replace a terminal or unsent state" };
       checked(
         await db
           .from("bd_messages")
