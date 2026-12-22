@@ -525,8 +525,18 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
       .object({ opportunities: z.array(OpportunityInput).max(100) })
       .parse(await fetchPermittedJson(source.url));
   let count = 0;
-  for (const item of feed.opportunities)
-    if (await ingestOpportunity(db, item, source.id)) count++;
+  for (const item of feed.opportunities) {
+    try {
+      if (await ingestOpportunity(db, item, source.id)) count++;
+    } catch (error) {
+      if (
+        error instanceof PermanentError &&
+        error.message === "Contact is already associated with a different company"
+      )
+        continue;
+      throw error;
+    }
+  }
   checked(
     await db
       .from("bd_sources")
@@ -687,9 +697,16 @@ export async function researchLead(db: Store, task: Task, id: string) {
         )
       : []),
   ]);
-  if (report.source_urls.some((u) => !allowed.has(u)))
+  const validSources = report.source_urls.filter((u) => allowed.has(u));
+  if (!validSources.length)
     throw new Error("Research output cited an unprovided source");
-  if(!(await settings(db)).services.includes(report.recommended_service))throw new Error("Research recommended an unconfigured service");
+  report.source_urls = validSources;
+  const matchedService = cfg.services.find(
+    (s) => s.toLowerCase() === report.recommended_service.trim().toLowerCase(),
+  );
+  if (!matchedService)
+    throw new Error("Research recommended an unconfigured service");
+  report.recommended_service = matchedService;
   checked(
     await db
       .from("bd_research")

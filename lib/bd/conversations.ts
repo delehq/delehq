@@ -161,9 +161,24 @@ export async function draftMessage(
     context,
     schema,
   );
-  const corpus = JSON.stringify(context);
-  if (result.evidence_quotes.some((q) => !corpus.includes(q)))
-    throw new PermanentError("Draft contains unsupported evidence quotations");
+  const norm = (s: string) =>
+    s
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  const extractStrings = (v: unknown): string[] => {
+    if (typeof v === "string") return [v];
+    if (Array.isArray(v)) return v.flatMap(extractStrings);
+    if (v && typeof v === "object")
+      return Object.values(v).flatMap(extractStrings);
+    return [];
+  };
+  const corpus = norm(extractStrings(context).join(" "));
+  if (result.evidence_quotes.some((q) => !corpus.includes(norm(q))))
+    throw new Error("Draft contains unsupported evidence quotations");
   if (result.needs_human) {
     await stopConversation(
       db,
