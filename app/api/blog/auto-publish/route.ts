@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { pingIndexNow } from "@/lib/indexnow";
@@ -76,8 +77,15 @@ function supabaseAdmin() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
 }
 
+function tokensMatch(provided: string, expected: string) {
+  if (!provided || !expected) return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
 async function fetchCoverImage(imageUrl: string) {
-  const res = await fetch(imageUrl);
+  const res = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`Could not download image_url (${res.status})`);
 
   const contentType = res.headers.get("content-type") ?? "";
@@ -106,7 +114,7 @@ export async function POST(request: Request) {
 
   const authHeader = request.headers.get("authorization") ?? "";
   const providedToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  if (providedToken !== expectedToken) {
+  if (!tokensMatch(providedToken, expectedToken)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -124,6 +132,27 @@ export async function POST(request: Request) {
 
   const { title, slug, summary, body, read_time_minutes, image_url } = parsed.data;
   const supabase = supabaseAdmin();
+
+  // Idempotent duplicate protection: check slug before downloading/uploading any image
+  // so retries or re-submitted queue files never create duplicate posts or orphan media.
+  const { data: existingPost, error: lookupError } = await supabase
+    .from("blog_posts")
+    .select("id, slug, is_published")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (lookupError) {
+    return Response.json({ error: lookupError.message }, { status: 500 });
+  }
+
+  if (existingPost) {
+    return Response.json({
+      success: true,
+      duplicate: true,
+      slug: existingPost.slug,
+      message: "Article with this slug already exists; skipped duplicate publish.",
+    });
+  }
 
   let coverImagePath: string | null = null;
   try {
@@ -152,26 +181,29 @@ export async function POST(request: Request) {
     is_published: true,
   };
 
-  let { error: insertError } = await supabase.from("blog_posts").insert(row);
+  const { error: insertError } = await supabase.from("blog_posts").insert(row);
 
-  // Slug collisions should be rare (the routine is told not to repeat a
-  // covered topic), but the column is unique — retry once with a suffix
-  // rather than failing the whole run over it.
+  // Handle race conditions on the unique slug constraint cleanly without creating
+  // suffixed duplicate posts or leaving an orphaned cover image in Storage.
   if (insertError?.code === "23505") {
-    const fallbackSlug = `${slug}-${Date.now().toString(36)}`;
-    ({ error: insertError } = await supabase
-      .from("blog_posts")
-      .insert({ ...row, slug: fallbackSlug }));
-    if (!insertError) {
-      await afterPublish(fallbackSlug, title, body, coverImagePath);
-      return Response.json({ success: true, slug: fallbackSlug, note: "original slug was taken" });
+    if (coverImagePath) {
+      await supabase.storage.from("media").remove([coverImagePath]).catch(() => {});
     }
+    return Response.json({
+      success: true,
+      duplicate: true,
+      slug,
+      message: "Article with this slug already exists; skipped duplicate publish.",
+    });
   }
 
   if (insertError) {
+    if (coverImagePath) {
+      await supabase.storage.from("media").remove([coverImagePath]).catch(() => {});
+    }
     return Response.json({ error: insertError.message }, { status: 500 });
   }
 
   await afterPublish(slug, title, body, coverImagePath);
-  return Response.json({ success: true, slug });
+  return Response.json({ success: true, duplicate: false, slug });
 }

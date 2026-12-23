@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/bd/*.test.ts",
+    "test": "tsx --test tests/bd/*.test.ts tests/blog-autopublish.test.ts",
     "test:ui": "playwright test",
     "bd:worker": "tsx --env-file-if-exists=.env.local scripts/bd-worker.ts",
     "bd:simulate": "tsx --test tests/bd/*.test.ts"
