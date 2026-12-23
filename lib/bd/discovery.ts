@@ -105,9 +105,15 @@ export async function ingestOpportunity(
 ) {
   if (input.expires_at && Date.parse(input.expires_at) <= Date.now())
     return null;
-  const domain = new URL(input.company.website).hostname
+  const hostDomain = new URL(input.company.website).hostname
     .toLowerCase()
     .replace(/^www\./, "");
+  const domain =
+    hostDomain === "maps.google.com" ||
+    hostDomain === "google.com" ||
+    hostDomain === "openstreetmap.org"
+      ? `${hostDomain}/${createHash("sha256").update(input.company.name.toLowerCase()).digest("hex").slice(0, 12)}`
+      : hostDomain;
   const fingerprint = opportunityFingerprint(domain, input.title);
   const duplicate = checked(
     await db
@@ -223,6 +229,538 @@ const TavilyResults = z.object({
     .max(50)
     .default([]),
 });
+const GooglePlacesResults = z.object({
+  places: z
+    .array(
+      z.object({
+        id: z.string(),
+        displayName: z.object({ text: z.string() }).optional(),
+        formattedAddress: z.string().optional(),
+        websiteUri: z.string().optional(),
+        internationalPhoneNumber: z.string().optional(),
+        rating: z.number().optional(),
+        userRatingCount: z.number().optional(),
+        googleMapsUri: z.string().url().optional(),
+        primaryTypeDisplayName: z.object({ text: z.string() }).optional(),
+      }),
+    )
+    .max(20)
+    .default([]),
+});
+
+async function fetchPublicHtml(target: string, timeoutMs = 8000): Promise<{
+  ok: boolean;
+  status: number;
+  ms: number;
+  text: string;
+} | null> {
+  try {
+    const u = publicUrl(target);
+    const start = Date.now();
+    const res = await fetch(u.toString(), {
+      headers: {
+        "User-Agent": "DeleDevBot/1.0 (+https://www.deledev.com/privacy)",
+        Accept: "text/html,text/plain;q=0.9,*/*;q=0.1",
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: "follow",
+    });
+    const ms = Date.now() - start;
+    const reader = res.body?.getReader();
+    if (!reader) return { ok: res.ok, status: res.status, ms, text: "" };
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      chunks.push(value);
+      if (size >= 200000) {
+        await reader.cancel();
+        break;
+      }
+    }
+    return {
+      ok: res.ok,
+      status: res.status,
+      ms,
+      text: Buffer.concat(chunks).toString("utf8"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function extractPublicEmails(html: string): string[] {
+  const found = new Set<string>();
+  for (const m of html.matchAll(
+    /\b([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,12})\b/gi,
+  )) {
+    const email = m[1].toLowerCase();
+    if (
+      /^(?:no-?reply|donotreply|mailer-daemon|postmaster|abuse|privacy|legal|dpo)@/i.test(
+        email,
+      ) ||
+      /\.(?:png|jpe?g|gif|svg|webp|ico|css|js|woff2?)$/i.test(email) ||
+      /(?:example\.com|sentry\.io|wixpress\.com|wordpress\.org|w3\.org|schema\.org|googleapis\.com|cloudflare\.com)/i.test(
+        email,
+      )
+    )
+      continue;
+    found.add(email);
+  }
+  return [...found];
+}
+
+async function auditPublicSite(rawUrl: string): Promise<{
+  email: string | null;
+  emailSource: string;
+  findings: string[];
+}> {
+  const site = publicUrl(rawUrl);
+  const findings: string[] = [];
+  if (site.protocol === "http:") findings.push("Site runs without HTTPS");
+
+  // Respect robots.txt root disallow before fetching site pages
+  const robots = await fetchPublicHtml(`${site.origin}/robots.txt`, 4000);
+  if (
+    robots?.ok &&
+    /user-agent:\s*\*[\s\S]*?disallow:\s*\/\s*$/im.test(robots.text)
+  ) {
+    return {
+      email: null,
+      emailSource: site.toString(),
+      findings: ["Website disallows automated inspection via robots.txt"],
+    };
+  }
+
+  const home = await fetchPublicHtml(site.toString(), 8000);
+  if (!home || !home.ok) {
+    findings.push(
+      home ? `Website returned HTTP ${home.status}` : "Website unreachable or timed out",
+    );
+    return { email: null, emailSource: site.toString(), findings };
+  }
+  if (home.ms > 3000) findings.push(`Slow page load (${Math.round(home.ms / 100) / 10}s)`);
+  if (!/<meta[^>]+name=["']viewport["']/i.test(home.text))
+    findings.push("Missing mobile viewport configuration");
+  if (!/\b(book online|schedule|client portal|customer portal|live chat|sign in|login)\b/i.test(home.text))
+    findings.push("No online booking, portal, or workflow automation detected");
+
+  const homeEmails = extractPublicEmails(home.text);
+  if (homeEmails.length) {
+    return { email: homeEmails[0], emailSource: site.toString(), findings };
+  }
+
+  // Try /contact once to find a public business email
+  const contactUrl = `${site.origin}/contact`;
+  const contactPage = await fetchPublicHtml(contactUrl, 6000);
+  if (contactPage?.ok) {
+    const contactEmails = extractPublicEmails(contactPage.text);
+    if (contactEmails.length) {
+      return { email: contactEmails[0], emailSource: contactUrl, findings };
+    }
+  }
+  return { email: null, emailSource: site.toString(), findings };
+}
+
+async function lookupNoWebsiteEmail(
+  name: string,
+  address: string,
+): Promise<{ email: string; sourceUrl: string; excerpt: string } | null> {
+  const key = process.env.TAVILY_API_KEY;
+  if (!key) return null;
+  try {
+    const city = address.split(",").slice(-2).join(" ").trim();
+    const res = await fetch("https://api.tavily.com/search", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        query: `"${name}" ${city} email contact`,
+        max_results: 3,
+        search_depth: "basic",
+      }),
+      signal: AbortSignal.timeout(12000),
+      redirect: "error",
+    });
+    if (!res.ok) return null;
+    const raw = TavilyResults.parse(await res.json());
+    for (const r of raw.results) {
+      const emails = extractPublicEmails(r.content);
+      if (emails.length) {
+        return {
+          email: emails[0],
+          sourceUrl: r.url,
+          excerpt: r.content.slice(0, 600),
+        };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function fetchGoogleMapsPlaces(
+  db: Store,
+  sourceId: string,
+  sourceUrl: URL,
+): Promise<DiscoveredOpportunity[]> {
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+  if (!apiKey)
+    throw new DeferredError(
+      "Google Maps Places API key (GOOGLE_MAPS_API_KEY) is required for this source",
+      3600000,
+    );
+  const now = new Date();
+  const monthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+  ).toISOString();
+  const monthlyLimit = 900;
+  const usedRes = await db
+    .from("bd_audit")
+    .select("id", { count: "exact", head: true })
+    .eq("action", "google_maps_call")
+    .gte("created_at", monthStart);
+  if (usedRes.error)
+    throw new Error(`Could not check Google Maps monthly quota: ${usedRes.error.message}`);
+  if ((usedRes.count ?? 0) >= monthlyLimit)
+    throw new DeferredError(
+      `Monthly Google Maps free-tier safety cap (${monthlyLimit}/1000) reached; resuming next month`,
+      86400000,
+    );
+  const query = sourceUrl.searchParams.get("q")?.trim();
+  if (!query)
+    throw new PermanentError("Google Maps source URL requires a ?q= query");
+  const max = Math.min(
+    20,
+    Math.max(1, Number(sourceUrl.searchParams.get("max") || 10)),
+  );
+  const country =
+    sourceUrl.searchParams.get("country")?.toUpperCase().slice(0, 2) || null;
+  const tz = sourceUrl.searchParams.get("tz") || null;
+  const targetUsd = Number(sourceUrl.searchParams.get("target_usd") || 0);
+  const hasTargetUsd = Number.isFinite(targetUsd) && targetUsd >= 1000;
+  const minReviews = Math.max(
+    0,
+    Number(sourceUrl.searchParams.get("min_reviews") || 5),
+  );
+
+  // Record the call before fetching so even failed attempts count conservatively against the 900/month cap.
+  checked(
+    await db.from("bd_audit").insert({
+      actor: "worker",
+      action: "google_maps_call",
+      entity_id: sourceId,
+      detail: { query, max },
+    }),
+  );
+
+  const response = await fetch(
+    "https://places.googleapis.com/v1/places:searchText",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask":
+          "places.id,places.displayName,places.formattedAddress,places.websiteUri,places.internationalPhoneNumber,places.rating,places.userRatingCount,places.googleMapsUri,places.primaryTypeDisplayName",
+      },
+      body: JSON.stringify({ textQuery: query, maxResultCount: max }),
+      signal: AbortSignal.timeout(20000),
+      redirect: "error",
+    },
+  );
+  if (!response.ok)
+    throw new Error(`Google Places API returned HTTP ${response.status}`);
+  const raw = GooglePlacesResults.parse(await response.json());
+  const out: DiscoveredOpportunity[] = [];
+
+  for (const place of raw.places) {
+    const name = place.displayName?.text?.trim() ?? "";
+    if (name.length < 2) continue;
+    const reviews = place.userRatingCount ?? 0;
+    if (reviews < minReviews) continue;
+
+    const mapsUrl =
+      place.googleMapsUri ||
+      `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(place.id)}`;
+    const address = place.formattedAddress || "";
+    const phone = place.internationalPhoneNumber || "None listed";
+    const category = place.primaryTypeDisplayName?.text || "Business";
+    const ratingStr =
+      place.rating !== undefined
+        ? `${place.rating}★ (${reviews} reviews)`
+        : `${reviews} reviews`;
+
+    let email: string | null = null;
+    let emailSource = mapsUrl;
+    let findings: string[] = [];
+    let companyWebsite = mapsUrl;
+
+    if (place.websiteUri) {
+      try {
+        companyWebsite = safeHttps(place.websiteUri, mapsUrl);
+        const audit = await auditPublicSite(companyWebsite);
+        email = audit.email;
+        emailSource = audit.emailSource;
+        findings = audit.findings;
+      } catch {
+        findings = ["Listed website could not be inspected"];
+      }
+    } else {
+      findings = ["No official website listed on Google Maps"];
+      if (reviews >= 10) {
+        const lookup = await lookupNoWebsiteEmail(name, address);
+        if (lookup) {
+          email = lookup.email;
+          emailSource = lookup.sourceUrl;
+        }
+      }
+    }
+
+    const noSiteTag = place.websiteUri ? "" : "[No Website] ";
+    const title = `${noSiteTag}Web Application & Automation Opportunity — ${name} (${category})`.slice(
+      0,
+      250,
+    );
+    const budgetQuote = hasTargetUsd
+      ? `DeleDev target project estimate: USD ${Math.round(targetUsd)}`
+      : null;
+    const requirements = [
+      `Google Maps Business: ${name} (${category}, ${ratingStr}).`,
+      address ? `Address: ${address}.` : null,
+      `Phone: ${phone}.`,
+      place.websiteUri
+        ? `Website: ${companyWebsite}. Audit findings: ${findings.join("; ") || "Custom web application and business automation opportunity"}.`
+        : "No website listed on Google Maps — opportunity for custom web application, online booking/portal, and workflow automation.",
+      budgetQuote,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const parsed = OpportunityInput.safeParse({
+      title,
+      source_url: mapsUrl,
+      requirements,
+      company: {
+        name: name.slice(0, 200),
+        website: companyWebsite,
+        industry: category.slice(0, 100),
+        country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+        timezone: tz && isTimezone(tz) ? tz : null,
+      },
+      estimated_value_usd: hasTargetUsd ? Math.round(targetUsd) : null,
+      budget_evidence: budgetQuote,
+      expires_at: null,
+      contact: email
+        ? {
+            name: null,
+            role: "Owner",
+            email,
+            source_url: safeHttps(emailSource, mapsUrl),
+            evidence: `Owner public business contact: ${email}`,
+            lawful_basis: "business_interest" as const,
+          }
+        : null,
+      evidence: [
+        {
+          url: mapsUrl,
+          excerpt: requirements.slice(0, 4500),
+        },
+      ],
+    });
+    if (parsed.success) out.push(parsed.data);
+  }
+  return out;
+}
+
+const OverpassResults = z.object({
+  elements: z
+    .array(
+      z.object({
+        type: z.enum(["node", "way", "relation"]),
+        id: z.number(),
+        tags: z.record(z.string(), z.string()).optional(),
+      }),
+    )
+    .max(50)
+    .default([]),
+});
+
+async function fetchOpenStreetMap(
+  sourceUrl: URL,
+): Promise<DiscoveredOpportunity[]> {
+  const bbox = sourceUrl.searchParams.get("bbox")?.trim();
+  if (!bbox || !/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(bbox))
+    throw new PermanentError(
+      "OpenStreetMap source URL requires a valid ?bbox=south,west,north,east",
+    );
+  const tag = sourceUrl.searchParams.get("tag")?.trim() || "office";
+  if (!/^[a-z_]{2,30}$/.test(tag))
+    throw new PermanentError("Invalid OpenStreetMap tag");
+  const values = sourceUrl.searchParams.get("values")?.trim() || "";
+  if (values && !/^[a-z0-9_|]{2,150}$/.test(values))
+    throw new PermanentError("Invalid OpenStreetMap tag values");
+  const max = Math.min(
+    15,
+    Math.max(1, Number(sourceUrl.searchParams.get("max") || 10)),
+  );
+  const country =
+    sourceUrl.searchParams.get("country")?.toUpperCase().slice(0, 2) || null;
+  const tz = sourceUrl.searchParams.get("tz") || null;
+  const targetUsd = Number(sourceUrl.searchParams.get("target_usd") || 0);
+  const hasTargetUsd = Number.isFinite(targetUsd) && targetUsd >= 1000;
+
+  const filter = values ? `["${tag}"~"${values}"]` : `["${tag}"]`;
+  const ql = `[out:json][timeout:15];nwr${filter}["name"](${bbox});out center ${max * 2};`;
+
+  const mirrors = [
+    "https://z.overpass-api.de/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+  ];
+  let rawData: unknown = null;
+  let lastStatus = 0;
+  for (const endpoint of mirrors) {
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "User-Agent": "DeleDevBot/1.0 (+https://www.deledev.com/privacy)",
+        },
+        body: `data=${encodeURIComponent(ql)}`,
+        signal: AbortSignal.timeout(18000),
+        redirect: "error",
+      });
+      lastStatus = res.status;
+      if (res.ok) {
+        const json = await res.json();
+        if (json && Array.isArray(json.elements) && json.elements.length > 0) {
+          rawData = json;
+          break;
+        }
+        if (!rawData) rawData = json;
+      }
+    } catch {
+      continue;
+    }
+  }
+  if (!rawData)
+    throw new Error(`OpenStreetMap Overpass unavailable (HTTP ${lastStatus || "timeout"})`);
+
+  const raw = OverpassResults.parse(rawData);
+  const out: DiscoveredOpportunity[] = [];
+  for (const el of raw.elements) {
+    const tags = el.tags ?? {};
+    const name = tags.name?.trim() ?? "";
+    if (name.length < 2) continue;
+    const osmUrl = `https://www.openstreetmap.org/${el.type}/${el.id}`;
+    const rawWebsite = tags.website || tags["contact:website"] || "";
+    const osmEmail = (tags.email || tags["contact:email"] || "")
+      .trim()
+      .toLowerCase();
+    const phone = tags.phone || tags["contact:phone"] || "None listed";
+    const category = tags[tag] || "Business";
+    const address = [
+      tags["addr:housenumber"],
+      tags["addr:street"],
+      tags["addr:city"],
+      tags["addr:postcode"],
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    let email: string | null =
+      osmEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(osmEmail) ? osmEmail : null;
+    let emailSource = osmUrl;
+    let findings: string[] = [];
+    let companyWebsite = osmUrl;
+
+    if (rawWebsite) {
+      try {
+        companyWebsite = safeHttps(rawWebsite, osmUrl);
+        const audit = await auditPublicSite(companyWebsite);
+        if (!email && audit.email) {
+          email = audit.email;
+          emailSource = audit.emailSource;
+        }
+        findings = audit.findings;
+      } catch {
+        findings = ["Listed website could not be inspected"];
+      }
+    } else {
+      findings = ["No website listed on OpenStreetMap"];
+      if (!email) {
+        const lookup = await lookupNoWebsiteEmail(name, address || (country ?? ""));
+        if (lookup) {
+          email = lookup.email;
+          emailSource = lookup.sourceUrl;
+        }
+      }
+    }
+
+    const noSiteTag = rawWebsite ? "" : "[No Website] ";
+    const title = `${noSiteTag}Web Application & Automation Opportunity — ${name} (${category})`.slice(
+      0,
+      250,
+    );
+    const budgetQuote = hasTargetUsd
+      ? `DeleDev target project estimate: USD ${Math.round(targetUsd)}`
+      : null;
+    const requirements = [
+      `OpenStreetMap Business: ${name} (${category}).`,
+      address ? `Address: ${address}.` : null,
+      `Phone: ${phone}.`,
+      rawWebsite
+        ? `Website: ${companyWebsite}. Audit findings: ${findings.join("; ") || "Custom web application and business automation opportunity"}.`
+        : "No website listed on OpenStreetMap — opportunity for custom web application, online booking/portal, and workflow automation.",
+      budgetQuote,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const parsed = OpportunityInput.safeParse({
+      title,
+      source_url: osmUrl,
+      requirements,
+      company: {
+        name: name.slice(0, 200),
+        website: companyWebsite,
+        industry: category.slice(0, 100),
+        country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+        timezone: tz && isTimezone(tz) ? tz : null,
+      },
+      estimated_value_usd: hasTargetUsd ? Math.round(targetUsd) : null,
+      budget_evidence: budgetQuote,
+      expires_at: null,
+      contact: email
+        ? {
+            name: null,
+            role: "Owner",
+            email,
+            source_url: safeHttps(emailSource, osmUrl),
+            evidence: `Owner public business contact: ${email}`,
+            lawful_basis: "business_interest" as const,
+          }
+        : null,
+      evidence: [
+        {
+          url: osmUrl,
+          excerpt: requirements.slice(0, 4500),
+        },
+      ],
+    });
+    if (parsed.success) out.push(parsed.data);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 const SOFTWARE_RE =
   /\b(software|web app|web application|mobile app|api|cloud|devops|artificial intelligence|\bai\b|automation|digital platform|moderni[sz]ation|saas|backend|full[- ]?stack|(?:web|customer|client|online|digital|custom) portal)\b/i;
 
@@ -413,9 +951,18 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
       url.pathname === "/api/1.0/ocdsReleasePackages") ||
     (url.hostname === "www.contractsfinder.service.gov.uk" &&
       url.pathname === "/Published/Notices/OCDS/Search");
+  const isGoogleMaps =
+    url.hostname === "places.googleapis.com" &&
+    url.pathname === "/v1/places:searchText";
+  const isOpenStreetMap =
+    url.hostname === "overpass-api.de" && url.pathname === "/api/interpreter";
   let feed: { opportunities: DiscoveredOpportunity[] };
   if (isUkOcds) {
     feed = { opportunities: await fetchUkFindATender(url) };
+  } else if (isOpenStreetMap) {
+    feed = { opportunities: await fetchOpenStreetMap(url) };
+  } else if (isGoogleMaps) {
+    feed = { opportunities: await fetchGoogleMapsPlaces(db, source.id, url) };
   } else if (isBrave || isTavily) {
     let results: Array<{
       title: string;
