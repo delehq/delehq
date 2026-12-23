@@ -21,6 +21,7 @@ export function Navbar({
   const links: NavLink[] = [
     { href: "/", label: "Home" },
     { href: "/work", label: "Work" },
+    { href: "/#pricing", label: "Pricing" },
     { href: "/about", label: "Resume" },
     ...(showBlog ? [{ href: "/blog", label: "Blog" }] : []),
     { href: "/#contact", label: "Contact" },

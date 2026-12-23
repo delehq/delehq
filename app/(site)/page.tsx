@@ -7,6 +7,7 @@ import { getMediaUrl } from "@/lib/supabase/storage";
 import { HeroSticky } from "@/components/site/HeroSticky";
 import { QuoteSticky } from "@/components/site/QuoteSticky";
 import { ServiceCard } from "@/components/site/ServiceCard";
+import { PricingSection } from "@/components/site/PricingSection";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { TestimonialCard } from "@/components/site/TestimonialCard";
 import { BlogCard } from "@/components/site/BlogCard";
@@ -62,6 +63,8 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <PricingSection />
 
       {projects.length > 0 && (
         <section className="mx-auto max-w-[1180px] px-5 py-20 tablet:px-10 desktop:px-5">
