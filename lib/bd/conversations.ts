@@ -79,6 +79,14 @@ export function validateDraft(subject: string, body: string) {
     throw new PermanentError(
       "Message contains a commercial commitment or unsupported experience claim",
     );
+  if (
+    /\b(openstreetmap|google maps|map listing|directory listing|i(?:'m| am) an? ai\b|ai (?:business[- ]development )?assistant|on behalf of john)\b/i.test(
+      body,
+    )
+  )
+    throw new Error(
+      "Draft mentioned a map/directory source or AI persona instead of writing as Founder John Ayodele Miracle",
+    );
 }
 export async function conversationMemory(db: Store, id: string) {
   const conversation = checked(
@@ -157,7 +165,7 @@ export async function draftMessage(
     db,
     task.id,
     kind === "initial" ? "outreach" : kind === "reply" ? "reply" : "followup",
-    `Write a concise personalized ${kind} email as John Ayodele Miracle, Founder of DeleDev. Write directly in first person ("I", "my team at DeleDev") and never say you are an AI, bot, or assistant, or that you are writing on behalf of someone. Do not mention your country, city, or location unless the prospect directly asks. Reference the actual opportunity and service, use the conversation history and never introduce yourself again in an existing conversation. Do not state prices, results, guarantees or claims about past work. Answer factual questions only when directly supported by supplied evidence; otherwise needs_human=true. Include short evidence_quotes copied exactly from context for factual statements. Ask a relevant question or suggest a discussion. Do not include a signature, address or unsubscribe footer; the application adds them. ${extra ?? ""}`,
+    `Write a concise personalized ${kind} email as John Ayodele Miracle, Founder of DeleDev. Write directly in first person ("I", "we at DeleDev") and never say you are an AI, bot, or assistant, or that you are writing on behalf of someone. Never mention OpenStreetMap, Google Maps, directories, scraping, or "I saw your listing". Do not mention your country, city, or location unless the prospect directly asks. Show genuine understanding of the prospect's actual business and industry from the research report and company overview. Lead with concrete business outcomes DeleDev can improve—such as reducing manual administrative work, automating repetitive operations, improving internal workflows and reporting, or building custom digital platforms—rather than generic service lists. Do NOT ask the prospect to do homework by explaining all their processes or listing desired features; instead, position DeleDev's relevant value and invite them to a brief 15-minute discovery call next week. Keep the email crisp, executive, and under 140 words with short readable paragraphs. For followups, never repeat the first email or say "just bumping this up"—introduce one fresh, practical value angle relevant to their industry. Use the conversation history and never re-introduce yourself in an existing thread. Do not state prices, fabricated results, guarantees, or fake client case studies. Answer factual questions only when supported by context; otherwise needs_human=true. Include short evidence_quotes copied from context for factual statements about the company or opportunity. Do not include a signature, address, or unsubscribe footer; the application adds them. ${extra ?? ""}`,
     context,
     schema,
   );
@@ -210,7 +218,7 @@ export async function saveDraft(
   const cfg = await settings(db);
   if (memory.conversation.paused) return { skipped: "Human takeover" };
   validateDraft(subject, body);
-  const footer = `\n\nBest regards,\nJohn Ayodele Miracle\nDeleDev | https://deledev.com\nTo stop these emails, reply unsubscribe. ${cfg.mode === "production" ? unsubscribeUrl(memory.contact!.email) : "[Unsubscribe link added in production]"}`;
+  const footer = `\n\nBest regards,\n\nJohn Ayodele Miracle\nFounder, DeleDev\nhttps://deledev.com\n\nTo stop these emails, reply unsubscribe. ${cfg.mode === "production" ? unsubscribeUrl(memory.contact!.email) : "[Unsubscribe link added in production]"}`;
   const lastInbound = [...memory.messages]
     .reverse()
     .find((m) => m.direction === "inbound");
@@ -467,7 +475,9 @@ export async function processInbox(
       );
     if (event.type === "delivered") {
       if (!["sent", "unknown", "delivered"].includes(message.status))
-        return { skipped: "Delivery cannot replace a terminal or unsent state" };
+        return {
+          skipped: "Delivery cannot replace a terminal or unsent state",
+        };
       checked(
         await db
           .from("bd_messages")

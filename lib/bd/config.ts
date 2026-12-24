@@ -64,19 +64,19 @@ export const SettingsSchema = z
       .string()
       .max(3000)
       .default(
-        "Introduce DeleDev's relevant service, reference the sourced project requirement and ask one specific question about the project.",
+        "Introduce yourself briefly as John Ayodele Miracle, Founder of DeleDev. Show you understand the prospect's business and highlight 1-2 concrete operational outcomes DeleDev can help improve (reducing manual admin, automating repetitive workflows, internal reporting, or custom platforms). Avoid generic proposals or asking them to list requirements—invite them to a brief 15-minute discovery conversation next week.",
       ),
     template_reply: z
       .string()
       .max(3000)
       .default(
-        "Acknowledge the latest message, answer only from verified context and suggest a useful next step.",
+        "Acknowledge the prospect's latest message directly without re-introducing yourself, answer clearly from verified context, focus on practical value, and suggest a brief 15-minute discovery call as the next step.",
       ),
     template_followup: z
       .string()
       .max(3000)
       .default(
-        "Reconnect with the previous discussion, add a relevant project question and make it easy to decline.",
+        "Follow up with one fresh, practical value angle relevant to the prospect's industry (e.g. automating manual reporting, unifying internal workflows, or modernizing operational software) rather than repeating the first email. Invite them to a quick 15-minute call and make it easy to decline.",
       ),
   })
   .refine(

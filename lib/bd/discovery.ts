@@ -36,6 +36,7 @@ export const OpportunityInput = z
         .nullable()
         .default(null),
       timezone: z.string().refine(isTimezone).nullable().default(null),
+      description: z.string().max(1500).nullable().default(null),
     }),
     estimated_value_usd: z.number().nonnegative().nullable().default(null),
     budget_evidence: z.string().max(2000).nullable().default(null),
@@ -312,10 +313,47 @@ function extractPublicEmails(html: string): string[] {
   return [...found];
 }
 
+function extractBusinessSummary(html: string): string | null {
+  const decode = (s: string) =>
+    s
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = titleMatch ? decode(titleMatch[1]).slice(0, 140) : "";
+  const metaMatch =
+    html.match(
+      /<meta[^>]+(?:name=["']description["']|property=["']og:description["'])[^>]+content=["']([^"']{15,400})["']/i,
+    ) ||
+    html.match(
+      /<meta[^>]+content=["']([^"']{15,400})["'][^>]+(?:name=["']description["']|property=["']og:description["'])/i,
+    );
+  const meta = metaMatch ? decode(metaMatch[1]).slice(0, 320) : "";
+  const stripped = decode(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+      .replace(/<header[\s\S]*?<\/header>/gi, " ")
+      .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  ).slice(0, 500);
+  const combined = [title, meta, stripped]
+    .filter(Boolean)
+    .join(" — ")
+    .slice(0, 1000);
+  return combined.length >= 20 ? combined : null;
+}
+
 async function auditPublicSite(rawUrl: string): Promise<{
   email: string | null;
   emailSource: string;
   findings: string[];
+  summary: string | null;
 }> {
   const site = publicUrl(rawUrl);
   const findings: string[] = [];
@@ -331,6 +369,7 @@ async function auditPublicSite(rawUrl: string): Promise<{
       email: null,
       emailSource: site.toString(),
       findings: ["Website disallows automated inspection via robots.txt"],
+      summary: null,
     };
   }
 
@@ -339,8 +378,9 @@ async function auditPublicSite(rawUrl: string): Promise<{
     findings.push(
       home ? `Website returned HTTP ${home.status}` : "Website unreachable or timed out",
     );
-    return { email: null, emailSource: site.toString(), findings };
+    return { email: null, emailSource: site.toString(), findings, summary: null };
   }
+  const summary = extractBusinessSummary(home.text);
   if (home.ms > 3000) findings.push(`Slow page load (${Math.round(home.ms / 100) / 10}s)`);
   if (!/<meta[^>]+name=["']viewport["']/i.test(home.text))
     findings.push("Missing mobile viewport configuration");
@@ -349,7 +389,7 @@ async function auditPublicSite(rawUrl: string): Promise<{
 
   const homeEmails = extractPublicEmails(home.text);
   if (homeEmails.length) {
-    return { email: homeEmails[0], emailSource: site.toString(), findings };
+    return { email: homeEmails[0], emailSource: site.toString(), findings, summary };
   }
 
   // Try /contact once to find a public business email
@@ -358,10 +398,10 @@ async function auditPublicSite(rawUrl: string): Promise<{
   if (contactPage?.ok) {
     const contactEmails = extractPublicEmails(contactPage.text);
     if (contactEmails.length) {
-      return { email: contactEmails[0], emailSource: contactUrl, findings };
+      return { email: contactEmails[0], emailSource: contactUrl, findings, summary };
     }
   }
-  return { email: null, emailSource: site.toString(), findings };
+  return { email: null, emailSource: site.toString(), findings, summary };
 }
 
 async function lookupNoWebsiteEmail(
@@ -679,6 +719,7 @@ async function fetchOpenStreetMap(
       osmEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(osmEmail) ? osmEmail : null;
     let emailSource = osmUrl;
     let findings: string[] = [];
+    let siteSummary: string | null = null;
     let companyWebsite = osmUrl;
 
     if (rawWebsite) {
@@ -690,11 +731,12 @@ async function fetchOpenStreetMap(
           emailSource = audit.emailSource;
         }
         findings = audit.findings;
+        siteSummary = audit.summary;
       } catch {
         findings = ["Listed website could not be inspected"];
       }
     } else {
-      findings = ["No website listed on OpenStreetMap"];
+      findings = ["No public website found"];
       if (!email) {
         const lookup = await lookupNoWebsiteEmail(name, address || (country ?? ""));
         if (lookup) {
@@ -705,7 +747,7 @@ async function fetchOpenStreetMap(
     }
 
     const noSiteTag = rawWebsite ? "" : "[No Website] ";
-    const title = `${noSiteTag}Web Application & Automation Opportunity — ${name} (${category})`.slice(
+    const title = `${noSiteTag}Software & Workflow Automation Opportunity — ${name} (${category})`.slice(
       0,
       250,
     );
@@ -713,12 +755,13 @@ async function fetchOpenStreetMap(
       ? `DeleDev target project estimate: USD ${Math.round(targetUsd)}`
       : null;
     const requirements = [
-      `OpenStreetMap Business: ${name} (${category}).`,
-      address ? `Address: ${address}.` : null,
+      `Company: ${name} (${category}).`,
+      siteSummary ? `Business overview: ${siteSummary}.` : null,
+      address ? `Location: ${address}.` : null,
       `Phone: ${phone}.`,
       rawWebsite
-        ? `Website: ${companyWebsite}. Audit findings: ${findings.join("; ") || "Custom web application and business automation opportunity"}.`
-        : "No website listed on OpenStreetMap — opportunity for custom web application, online booking/portal, and workflow automation.",
+        ? `Website: ${companyWebsite}. Technical & workflow notes: ${findings.join("; ") || "Custom software, internal workflow automation, and digital platform modernization opportunity"}.`
+        : "No public website detected — opportunity for custom web application, client portal, and workflow automation.",
       budgetQuote,
     ]
       .filter(Boolean)
@@ -734,6 +777,7 @@ async function fetchOpenStreetMap(
         industry: category.slice(0, 100),
         country: country && /^[A-Z]{2}$/.test(country) ? country : null,
         timezone: tz && isTimezone(tz) ? tz : null,
+        description: siteSummary,
       },
       estimated_value_usd: hasTargetUsd ? Math.round(targetUsd) : null,
       budget_evidence: budgetQuote,
@@ -1219,6 +1263,28 @@ export async function researchLead(db: Store, task: Task, id: string) {
       .update({ status: "researching" })
       .eq("id", id),
   );
+  // Research first: if company.description is empty and we have a real business website,
+  // inspect its public homepage so outreach reflects what the company actually does.
+  if (
+    !context.company.description &&
+    context.company.website &&
+    !/(?:openstreetmap\.org|maps\.google\.com|find-tender\.service\.gov\.uk|contractsfinder\.service\.gov\.uk|example\.com)/i.test(
+      context.company.website,
+    )
+  ) {
+    try {
+      const siteAudit = await auditPublicSite(context.company.website);
+      if (siteAudit.summary) {
+        context.company.description = siteAudit.summary;
+        await db
+          .from("bd_companies")
+          .update({ description: siteAudit.summary })
+          .eq("id", context.company.id);
+      }
+    } catch {
+      // Best-effort enrichment; keep going with existing evidence.
+    }
+  }
   const schema = z.object({
     summary: z.string().max(3000),
     challenges: z.array(z.string().max(500)).max(10),
@@ -1231,8 +1297,8 @@ export async function researchLead(db: Store, task: Task, id: string) {
     db,
     task.id,
     "research",
-    "Synthesize a research report only from the supplied source evidence. Report unknowns explicitly. Choose a relevant service from configured DeleDev services. Every source_url must be a supplied source URL.",
-    { ...context, services: (await settings(db)).services },
+    "Synthesize an executive company research report grounded in the supplied company overview, website, industry, and opportunity evidence. Summarize what the company actually does, identify 1 to 3 concrete operational or workflow challenges plausible for their business and industry (such as manual administrative work, fragmented internal workflows, reporting bottlenecks, or custom digital platform needs), and explain how DeleDev's matching service can create measurable operational value. Report unknowns explicitly. Never fabricate past clients, budgets, or contacts. Choose a relevant service from configured DeleDev services. Every source_url must be a supplied source URL.",
+    { ...context, services: cfg.services },
     schema,
   );
   const allowed = new Set([
