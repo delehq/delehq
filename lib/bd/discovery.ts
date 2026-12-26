@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { resolveMx } from "node:dns/promises";
 import { z } from "zod";
 import { checked, enqueue, settings, type Store } from "./store";
 import { isTimezone, PermanentError, DeferredError } from "./config";
@@ -294,23 +295,66 @@ async function fetchPublicHtml(target: string, timeoutMs = 8000): Promise<{
 
 function extractPublicEmails(html: string): string[] {
   const found = new Set<string>();
-  for (const m of html.matchAll(
-    /\b([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,12})\b/gi,
-  )) {
-    const email = m[1].toLowerCase();
+  const isBadEmail = (email: string) => {
+    const [local, domain] = email.split("@");
+    if (!local || !domain || !domain.includes(".")) return true;
+    const tld = domain.split(".").pop() ?? "";
+    // Reject mangled TLDs like ".ukphone" or ".comwww"
+    if (tld.length < 2 || tld.length > 6 || !/^[a-z]+$/.test(tld)) return true;
     if (
-      /^(?:no-?reply|donotreply|mailer-daemon|postmaster|abuse|privacy|legal|dpo)@/i.test(
-        email,
-      ) ||
+      /^(?:no-?reply|donotreply|mailer-daemon|postmaster|abuse|privacy|legal|dpo|firstname|lastname|first|last|firstl|flast|first\.?last|jdoe|john\.?doe|jane\.?doe|yourname|username|example|test|name)$/i.test(
+        local,
+      )
+    )
+      return true;
+    if (
       /\.(?:png|jpe?g|gif|svg|webp|ico|css|js|woff2?)$/i.test(email) ||
       /(?:example\.com|sentry\.io|wixpress\.com|wordpress\.org|w3\.org|schema\.org|googleapis\.com|cloudflare\.com)/i.test(
         email,
       )
     )
-      continue;
-    found.add(email);
+      return true;
+    return false;
+  };
+
+  // 1. Prefer explicit mailto: links (cleanest, never glued to adjacent text)
+  for (const m of html.matchAll(
+    /mailto:([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,6})/gi,
+  )) {
+    const email = m[1].toLowerCase();
+    if (!isBadEmail(email)) found.add(email);
+  }
+
+  // 2. Strip HTML tags into spaces before regex scanning so adjacent tags never glue text onto TLDs
+  const textOnly = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  for (const m of textOnly.matchAll(
+    /\b([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,6})\b/gi,
+  )) {
+    const email = m[1].toLowerCase();
+    if (!isBadEmail(email)) found.add(email);
   }
   return [...found];
+}
+
+async function hasValidMx(email: string): Promise<boolean> {
+  const domain = email.split("@")[1];
+  if (!domain) return false;
+  try {
+    const records = await resolveMx(domain);
+    return records.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function firstDeliverableEmail(emails: string[]): Promise<string | null> {
+  for (const email of emails.slice(0, 5)) {
+    if (await hasValidMx(email)) return email;
+  }
+  return null;
 }
 
 function extractBusinessSummary(html: string): string | null {
@@ -387,18 +431,20 @@ async function auditPublicSite(rawUrl: string): Promise<{
   if (!/\b(book online|schedule|client portal|customer portal|live chat|sign in|login)\b/i.test(home.text))
     findings.push("No online booking, portal, or workflow automation detected");
 
-  const homeEmails = extractPublicEmails(home.text);
-  if (homeEmails.length) {
-    return { email: homeEmails[0], emailSource: site.toString(), findings, summary };
+  const homeEmail = await firstDeliverableEmail(extractPublicEmails(home.text));
+  if (homeEmail) {
+    return { email: homeEmail, emailSource: site.toString(), findings, summary };
   }
 
   // Try /contact once to find a public business email
   const contactUrl = `${site.origin}/contact`;
   const contactPage = await fetchPublicHtml(contactUrl, 6000);
   if (contactPage?.ok) {
-    const contactEmails = extractPublicEmails(contactPage.text);
-    if (contactEmails.length) {
-      return { email: contactEmails[0], emailSource: contactUrl, findings, summary };
+    const contactEmail = await firstDeliverableEmail(
+      extractPublicEmails(contactPage.text),
+    );
+    if (contactEmail) {
+      return { email: contactEmail, emailSource: contactUrl, findings, summary };
     }
   }
   return { email: null, emailSource: site.toString(), findings, summary };
@@ -422,6 +468,20 @@ async function lookupNoWebsiteEmail(
         query: `"${name}" ${city} email contact`,
         max_results: 3,
         search_depth: "basic",
+        exclude_domains: [
+          "rocketreach.co",
+          "zoominfo.com",
+          "apollo.io",
+          "signalhire.com",
+          "lusha.com",
+          "contactout.com",
+          "hunter.io",
+          "leadiq.com",
+          "adapt.io",
+          "skrapp.io",
+          "clearbit.com",
+          "emailformat.com",
+        ],
       }),
       signal: AbortSignal.timeout(12000),
       redirect: "error",
@@ -429,10 +489,12 @@ async function lookupNoWebsiteEmail(
     if (!res.ok) return null;
     const raw = TavilyResults.parse(await res.json());
     for (const r of raw.results) {
-      const emails = extractPublicEmails(r.content);
-      if (emails.length) {
+      const validEmail = await firstDeliverableEmail(
+        extractPublicEmails(r.content),
+      );
+      if (validEmail) {
         return {
-          email: emails[0],
+          email: validEmail,
           sourceUrl: r.url,
           excerpt: r.content.slice(0, 600),
         };
