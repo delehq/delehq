@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
 const GRADIENTS = [
-  "from-black via-black to-red",
-  "from-red via-black to-black",
-  "from-black to-black/70",
-  "from-red/80 via-black to-black",
+  "from-[#222733] via-[#151820] to-[#0b0c0f]",
+  "from-[#1d222c] via-[#13161d] to-[#0b0c0f]",
+  "from-[#262b38] via-[#171a22] to-[#0b0c0f]",
+  "from-[#1f242e] via-[#14171f] to-[#0b0c0f]",
 ];
 
 function hashString(value: string) {
@@ -36,7 +36,7 @@ export function GradientPlaceholder({
       )}
     >
       {label && (
-        <span className="text-[14px] font-medium uppercase tracking-wide text-cream/70">
+        <span className="font-mono-code text-[12px] font-medium tracking-[0.06em] text-cinema-sage uppercase">
           {label}
         </span>
       )}

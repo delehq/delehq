@@ -3,8 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getPublishedProjectsPaged } from "@/lib/data/projects";
 import { ProjectCard } from "@/components/site/ProjectCard";
-import { H1b, Body18, Label } from "@/components/ui/typography";
-import { RevealBlock } from "@/components/ui/RevealBlock";
+import { SectionRule } from "@/components/site/SectionRule";
 
 const PAGE_SIZE = 6;
 
@@ -32,8 +31,6 @@ export async function generateMetadata({
       url: "/work",
       type: "website",
     },
-    // Paginated pages are thin/duplicate variants of page 1 — keep them
-    // crawlable via links but out of the index.
     ...(page > 1 && { robots: { index: false, follow: true } }),
   };
 }
@@ -45,72 +42,73 @@ export default async function WorkPage({
 }) {
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
-  const { items: projects, count } = await getPublishedProjectsPaged(page, PAGE_SIZE);
+  const { items: projects, count } = await getPublishedProjectsPaged(
+    page,
+    PAGE_SIZE,
+  );
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
 
   return (
-    <section className="mx-auto max-w-[1180px] px-5 pt-[180px] pb-20 tablet:px-10 desktop:px-5">
-      <Label className="mb-4 block">
-        /Work{count > 0 && ` · ${count} project${count === 1 ? "" : "s"}`}
-      </Label>
-      <H1b reveal className="max-w-[780px]">
-        My Brightest Creations
-      </H1b>
-      <Body18
-        reveal
-        trigger="mount"
-        className="mt-6 max-w-[460px] text-black/60"
-      >
-        A showcase of my latest projects, highlighting thoughtful engineering,
-        clear systems, and real-world results.
-      </Body18>
+    <section className="mx-auto max-w-[1640px] px-5 pt-32 pb-24 tablet:px-10 tablet:pt-40 desktop:px-12">
+      <SectionRule
+        left="Selected work"
+        right={`${count} published build${count === 1 ? "" : "s"}`}
+        dot
+      />
+
+      <div className="flex flex-col gap-6 desktop:flex-row desktop:items-end desktop:justify-between">
+        <h1 className="max-w-[780px] font-geist text-[clamp(42px,5.6vw,84px)] leading-[1.02] font-normal tracking-[-0.04em] text-white text-balance">
+          Production systems &amp; case studies.
+        </h1>
+        <p className="max-w-[44ch] text-[16px] leading-[1.6] text-white/70">
+          Web applications, mobile platforms, backend APIs, and AI workflows
+          engineered from architecture to cloud deployment.
+        </p>
+      </div>
 
       {projects.length > 0 ? (
-        <RevealBlock
-          trigger="mount"
-          className="mt-16 grid grid-cols-1 gap-5 tablet:grid-cols-2"
-        >
+        <div className="mt-16 grid grid-cols-1 gap-8 tablet:grid-cols-2">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
-        </RevealBlock>
+        </div>
       ) : (
-        <p className="mt-16 text-black/40">Projects coming soon.</p>
+        <p className="mt-16 text-white/60">Projects coming soon.</p>
       )}
 
       {totalPages > 1 && (
-        <div className="mt-16 flex items-center justify-center gap-3">
+        <div className="mt-16 flex items-center justify-center gap-4">
           {page > 1 ? (
             <Link
               href={`/work?page=${page - 1}`}
               aria-label="Previous page"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-black transition-colors hover:bg-black hover:text-cream"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-cinema-sage hover:bg-cinema-sage hover:text-cinema-deep"
             >
               <ArrowLeft size={16} />
             </Link>
           ) : (
             <span
-              aria-hidden
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 text-black/20"
+              aria-hidden="true"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-white/25"
             >
               <ArrowLeft size={16} />
             </span>
           )}
-          <span className="min-w-24 text-center text-[13px] text-black/40">
-            Page {page} of {totalPages}
+          <span className="min-w-28 text-center font-mono-code text-[12px] text-white/65 tabular-nums">
+            PAGE {page} OF {totalPages}
           </span>
           {page < totalPages ? (
             <Link
               href={`/work?page=${page + 1}`}
               aria-label="Next page"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-black transition-colors hover:bg-black hover:text-cream"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-cinema-sage hover:bg-cinema-sage hover:text-cinema-deep"
             >
               <ArrowRight size={16} />
             </Link>
           ) : (
             <span
-              aria-hidden
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 text-black/20"
+              aria-hidden="true"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-white/25"
             >
               <ArrowRight size={16} />
             </span>

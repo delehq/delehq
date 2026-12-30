@@ -49,10 +49,10 @@ export function ImageUploader({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[14px] text-black/60">{label}</label>
+      <label className="text-[13px] font-medium text-white/70">{label}</label>
       <div className="flex items-center gap-4">
         {previewUrl && (
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/14 bg-[#15171c]">
             <Image src={previewUrl} alt="" fill className="object-cover" />
           </div>
         )}
@@ -61,11 +61,11 @@ export function ImageUploader({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="rounded-lg border border-black/15 bg-white px-4 py-2 text-[14px] font-medium text-black transition-colors hover:border-black/40 disabled:opacity-50"
+            className="cursor-pointer rounded-lg border border-white/14 bg-[#1c2028] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:border-white/30 hover:bg-[#242934] disabled:opacity-50"
           >
             {uploading ? "Uploading…" : previewUrl ? "Change image" : "Upload image"}
           </button>
-          {error && <p className="text-[13px] text-red">{error}</p>}
+          {error && <p className="text-[13px] text-[#fda4af]">{error}</p>}
         </div>
       </div>
       <input

@@ -2,23 +2,27 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RollingText } from "@/components/ui/RollingText";
+import { MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Hidden while the hero/bio scroll stage is in view: that section's wide,
-// edge-to-edge editorial layout (large portrait + full-width text columns)
-// needs the space these fixed buttons would otherwise sit on top of. They
-// fade back in once the user scrolls past into Services/Projects/etc.
+// Minimal bottom-right quick-contact trigger matching the reference's
+// circular floating dock. Auto-hides cleanly on the Hero (which already has
+// a bottom-right Start a project CTA), Contact section, and Footer, and sits
+// below the z-40 navigation drawer so it never overlaps open menu links.
 export function FixedCtaButtons({ resumeUrl }: { resumeUrl?: string | null }) {
-  const [hidden, setHidden] = useState(false);
+  void resumeUrl;
+  const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
     const targets = [
       document.getElementById("hero-section"),
-      document.getElementById("bio-section"),
+      document.getElementById("site-footer"),
+      document.getElementById("contact"),
     ].filter((el): el is HTMLElement => el !== null);
 
-    if (targets.length === 0) return;
+    if (targets.length === 0) {
+      return;
+    }
 
     const states = new Map<Element, boolean>();
     const observer = new IntersectionObserver(
@@ -28,7 +32,7 @@ export function FixedCtaButtons({ resumeUrl }: { resumeUrl?: string | null }) {
         }
         setHidden([...states.values()].some(Boolean));
       },
-      { threshold: 0 },
+      { threshold: 0.1 },
     );
 
     for (const target of targets) observer.observe(target);
@@ -36,27 +40,16 @@ export function FixedCtaButtons({ resumeUrl }: { resumeUrl?: string | null }) {
   }, []);
 
   return (
-    <>
-      <a
-        href={resumeUrl ?? "#"}
-        target={resumeUrl ? "_blank" : undefined}
-        rel={resumeUrl ? "noopener noreferrer" : undefined}
-        className={cn(
-          "fixed right-5 bottom-[109px] z-40 hidden w-40 items-center justify-center rounded-lg bg-black py-3 text-center text-[14px] font-medium text-cream shadow-lg transition-opacity duration-300 tablet:flex",
-          hidden && "pointer-events-none opacity-0",
-        )}
-      >
-        <RollingText>Download CV</RollingText>
-      </a>
-      <Link
-        href="/#contact"
-        className={cn(
-          "fixed right-5 bottom-[66px] z-40 hidden w-40 items-center justify-center rounded-lg bg-black py-3 text-center text-[14px] font-medium text-cream shadow-lg transition-opacity duration-300 tablet:flex",
-          hidden && "pointer-events-none opacity-0",
-        )}
-      >
-        <RollingText>Get in Touch</RollingText>
-      </Link>
-    </>
+    <Link
+      href="/#contact"
+      aria-label="Start a project conversation"
+      title="Let's talk"
+      className={cn(
+        "fixed right-5 bottom-6 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#0d0e11]/90 text-cinema-sage backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white hover:text-white tablet:right-8 desktop:right-12",
+        hidden && "pointer-events-none translate-y-3 opacity-0",
+      )}
+    >
+      <MessageSquare size={18} aria-hidden="true" />
+    </Link>
   );
 }

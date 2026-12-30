@@ -14,10 +14,6 @@ type RevealProps = {
   trigger?: "mount" | "inView";
 };
 
-// Direct transcription of the 3-breakpoint (phone/tablet/desktop) type scale
-// from the design audit. `reveal` opts into the word-tokenized RevealText
-// treatment; when reveal is used, `children` must be a plain string.
-
 export function H1({
   children,
   as: Tag = "h1",
@@ -26,7 +22,7 @@ export function H1({
   trigger = "mount",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[46px] tablet:text-[120px] desktop:text-[174px] font-extrabold leading-[0.9] tracking-[-0.02em] text-center",
+    "font-display text-[clamp(40px,9.6vw,152px)] font-bold leading-[0.88] tracking-[-0.03em] text-center",
     className,
   );
   if (reveal && typeof children === "string") {
@@ -53,12 +49,12 @@ export function H1b({
   trigger = "mount",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[52px] tablet:text-[62px] desktop:text-[72px] font-bold leading-[1] tracking-[-0.02em] text-left text-balance",
+    "font-geist text-[clamp(40px,5.2vw,76px)] font-normal leading-[1.04] tracking-[-0.04em] text-left text-balance",
     className,
   );
   if (reveal && typeof children === "string") {
     return (
-      <RevealText as={Tag} className={classes} splitBy="char" trigger={trigger}>
+      <RevealText as={Tag} className={classes} splitBy="word" trigger={trigger}>
         {children}
       </RevealText>
     );
@@ -74,7 +70,7 @@ export function H2({
   trigger = "inView",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[46px] tablet:text-[62px] desktop:text-[76px] font-semibold leading-[1] tracking-[-0.02em]",
+    "font-geist text-[clamp(36px,4.6vw,74px)] font-normal leading-[1.06] tracking-[-0.04em] text-balance",
     className,
   );
   if (reveal && typeof children === "string") {
@@ -95,7 +91,7 @@ export function H2b({
   trigger = "inView",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[48px] tablet:text-[58px] desktop:text-[68px] font-semibold leading-[1]",
+    "font-geist text-[clamp(32px,3.8vw,60px)] font-normal leading-[1.08] tracking-[-0.04em] text-balance",
     className,
   );
   if (reveal && typeof children === "string") {
@@ -116,7 +112,7 @@ export function H2c({
   trigger = "inView",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[32px] tablet:text-[42px] desktop:text-[52px] font-semibold leading-[1.2]",
+    "font-geist text-[clamp(26px,2.8vw,42px)] font-medium leading-[1.15] tracking-[-0.03em] text-balance",
     className,
   );
   if (reveal && typeof children === "string") {
@@ -133,7 +129,7 @@ export function H3({ children, as: Tag = "h3", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[28px] tablet:text-[30px] desktop:text-[32px] font-medium leading-[1.2]",
+        "font-geist text-[clamp(24px,2.2vw,32px)] font-medium leading-[1.18] tracking-[-0.03em]",
         className,
       )}
     >
@@ -146,7 +142,7 @@ export function H4({ children, as: Tag = "h4", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[22px] tablet:text-[24px] desktop:text-[26px] font-medium leading-[1.2]",
+        "font-geist text-[clamp(20px,1.8vw,26px)] font-medium leading-[1.2] tracking-[-0.025em]",
         className,
       )}
     >
@@ -159,7 +155,7 @@ export function H5({ children, as: Tag = "h5", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[20px] tablet:text-[22px] desktop:text-[24px] font-semibold leading-[1.2] tracking-[-0.04em]",
+        "font-geist text-[clamp(18px,1.5vw,22px)] font-medium leading-[1.25] tracking-[-0.02em]",
         className,
       )}
     >
@@ -172,7 +168,7 @@ export function H6({ children, as: Tag = "h6", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[18px] tablet:text-[20px] desktop:text-[22px] font-semibold leading-[1.2] tracking-[-0.04em]",
+        "font-geist text-[17px] tablet:text-[19px] font-medium leading-[1.3] tracking-[-0.02em]",
         className,
       )}
     >
@@ -189,7 +185,7 @@ export function Body18({
   trigger = "inView",
 }: BaseProps & RevealProps) {
   const classes = cn(
-    "text-[18px] font-normal leading-[1.4] tracking-[-0.04em]",
+    "font-geist text-[17px] tablet:text-[18px] font-normal leading-[1.55] tracking-[-0.01em]",
     className,
   );
   if (reveal && typeof children === "string") {
@@ -212,7 +208,7 @@ export function Body16({ children, as: Tag = "p", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[16px] font-normal leading-[1.4] tracking-[-0.04em]",
+        "font-geist text-[15px] tablet:text-[16px] font-normal leading-[1.55] tracking-[-0.01em]",
         className,
       )}
     >
@@ -225,7 +221,7 @@ export function Body16Light({ children, as: Tag = "p", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[16px] font-light leading-[1.4] tracking-[-0.04em]",
+        "font-geist text-[15px] tablet:text-[16px] font-light leading-[1.55]",
         className,
       )}
     >
@@ -238,7 +234,7 @@ export function Title22({ children, as: Tag = "p", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[22px] font-semibold leading-[1.4] tracking-[-0.04em]",
+        "font-geist text-[20px] tablet:text-[22px] font-medium leading-[1.4] tracking-[-0.02em]",
         className,
       )}
     >
@@ -251,7 +247,7 @@ export function Body44({ children, as: Tag = "p", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "text-[40px] tablet:text-[42px] desktop:text-[44px] font-normal leading-[1.2] tracking-[-0.02em]",
+        "font-geist text-[clamp(28px,3.2vw,44px)] font-normal leading-[1.2] tracking-[-0.03em]",
         className,
       )}
     >
@@ -260,12 +256,11 @@ export function Body44({ children, as: Tag = "p", className }: BaseProps) {
   );
 }
 
-// Small decorative "/Label" text (Clash Grotesk in the source design).
 export function Label({ children, as: Tag = "span", className }: BaseProps) {
   return (
     <Tag
       className={cn(
-        "font-clash text-[20px] font-normal leading-[1.2] tracking-[-0.02em] text-black/50",
+        "font-mono-code text-[12px] font-medium leading-[1.2] tracking-[0.06em] uppercase text-white/65",
         className,
       )}
     >

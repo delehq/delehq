@@ -6,6 +6,9 @@ import { FormButton } from "@/components/ui/FormButton";
 import { PRICING_SELECT_EVENT } from "@/components/site/PricingSection";
 import { submitContactForm } from "@/lib/actions/contact.actions";
 import type { ContactFormState } from "@/lib/validation/contact";
+import { cn } from "@/lib/utils";
+
+export const CONTACT_PRESET_EVENT = "deledev:contact-preset";
 
 const initialState: ContactFormState = undefined;
 
@@ -15,7 +18,16 @@ type SelectedTier = {
   timeline: string;
 };
 
-export function ContactForm() {
+type ContactPreset = {
+  need: string;
+  budget: string;
+};
+
+export function ContactForm({
+  tone = "pale",
+}: {
+  tone?: "pale" | "dark";
+}) {
   const [state, action, pending] = useActionState(submitContactForm, initialState);
   const [selectedTier, setSelectedTier] = useState<SelectedTier | null>(null);
   const [message, setMessage] = useState("");
@@ -27,29 +39,67 @@ export function ContactForm() {
       setSelectedTier(detail);
       const prefix = `Interested in: ${detail.name} (${detail.price}, ${detail.timeline})\n\nProject details: `;
       setMessage((prev) => {
-        if (!prev.trim() || prev.startsWith("Interested in:")) return prefix;
+        if (!prev.trim() || prev.startsWith("Interested in:") || prev.startsWith("Hi Ayodele,")) {
+          return prefix;
+        }
         return `${prefix}${prev}`;
       });
     }
+
+    function onPreset(event: Event) {
+      const detail = (event as CustomEvent<ContactPreset>).detail;
+      if (!detail?.need) return;
+      const budgetPart = detail.budget ? ` (${detail.budget})` : "";
+      const draft = `Hi Ayodele, I'm looking to build ${detail.need}${budgetPart}.\n\nHere are a few details on our goals and timeline: `;
+      setMessage((prev) => {
+        if (!prev.trim() || prev.startsWith("Hi Ayodele,") || prev.startsWith("Interested in:")) {
+          return draft;
+        }
+        return `${draft}\n${prev}`;
+      });
+    }
+
     window.addEventListener(PRICING_SELECT_EVENT, onSelectTier);
-    return () => window.removeEventListener(PRICING_SELECT_EVENT, onSelectTier);
+    window.addEventListener(CONTACT_PRESET_EVENT, onPreset);
+    return () => {
+      window.removeEventListener(PRICING_SELECT_EVENT, onSelectTier);
+      window.removeEventListener(CONTACT_PRESET_EVENT, onPreset);
+    };
   }, []);
+
+  const isPale = tone === "pale";
 
   if (state?.success) {
     return (
-      <div className="flex h-[456px] flex-col items-center justify-center gap-2 rounded-2xl bg-black p-8 text-center text-cream">
-        <p className="text-[18px] font-medium">Message sent — thanks!</p>
-        <p className="text-[14px] text-cream/70">I&apos;ll get back to you soon.</p>
+      <div
+        className={cn(
+          "flex min-h-[380px] flex-col items-center justify-center gap-2 rounded-2xl p-8 text-center",
+          isPale
+            ? "bg-cinema-deep text-white"
+            : "border border-white/14 bg-cinema-surface text-white",
+        )}
+      >
+        <p className="font-geist text-[22px] font-medium">
+          Message sent — thanks!
+        </p>
+        <p className="text-[15px] text-white/75">
+          I&apos;ll review your brief and follow up promptly.
+        </p>
       </div>
     );
   }
 
   return (
-    <form action={action} className="flex flex-col gap-5 rounded-2xl bg-black p-5">
-      {/* Honeypot: invisible to real visitors, but naive spam bots fill in
-          every field they find. Any value here means it's a bot — see
-          lib/actions/contact.actions.ts, which silently drops the submission
-          without erroring so the bot has no signal to adapt to. */}
+    <form
+      action={action}
+      className={cn(
+        "flex flex-col gap-4 rounded-2xl p-6 tablet:p-7",
+        isPale
+          ? "bg-cinema-deep text-white"
+          : "border border-white/14 bg-cinema-surface text-white",
+      )}
+    >
+      {/* Honeypot */}
       <input
         type="text"
         name="company"
@@ -59,10 +109,12 @@ export function ContactForm() {
         className="absolute h-0 w-0 opacity-0"
         style={{ left: "-9999px" }}
       />
+
       {selectedTier && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-cream/20 bg-cream/8 px-3.5 py-2.5 text-[14px] text-cream">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-cinema-sage/40 bg-cinema-sage/15 px-3.5 py-2.5 text-[13px] text-white">
           <span className="tabular-nums">
-            Selected: <strong>{selectedTier.name}</strong> ({selectedTier.price})
+            Selected scope: <strong>{selectedTier.name}</strong> (
+            {selectedTier.price})
           </span>
           <button
             type="button"
@@ -73,48 +125,63 @@ export function ContactForm() {
               );
             }}
             aria-label="Clear selected package"
-            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-cream/75 transition-colors hover:bg-cream/15 hover:text-cream"
+            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X size={14} />
           </button>
         </div>
       )}
-      <Field
-        id="name"
-        name="name"
-        label="Name"
-        error={state?.errors?.name?.[0]}
-      />
-      <Field
-        id="email"
-        name="email"
-        label="Email"
-        type="email"
-        error={state?.errors?.email?.[0]}
-      />
+
+      <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
+        <Field
+          id="name"
+          name="name"
+          label="Your name"
+          placeholder="Alex Rivera"
+          autoComplete="name"
+          error={state?.errors?.name?.[0]}
+        />
+        <Field
+          id="email"
+          name="email"
+          label="Work email"
+          type="email"
+          placeholder="alex@company.com"
+          autoComplete="email"
+          error={state?.errors?.email?.[0]}
+        />
+      </div>
+
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="message" className="text-[14px] text-cream/75">
-          Message
+        <label
+          htmlFor="message"
+          className="font-mono-code text-[11px] tracking-[0.05em] text-white/75 uppercase"
+        >
+          Project brief
         </label>
         <textarea
           id="message"
           name="message"
           required
-          rows={4}
+          rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="resize-none rounded-lg border border-cream/20 bg-transparent px-4 py-3 text-cream outline-none focus:border-cream/55"
+          placeholder="Tell me what you're building, key integrations, and target launch window..."
+          className="resize-none rounded-lg border border-white/18 bg-white/[0.04] px-4 py-3 text-[15px] text-white placeholder:text-white/45 outline-none transition-colors focus:border-cinema-mint"
         />
         {state?.errors?.message && (
-          <p className="text-[13px] text-red">{state.errors.message[0]}</p>
+          <p className="text-[13px] text-[#ff8aa1]">
+            {state.errors.message[0]}
+          </p>
         )}
       </div>
+
       <FormButton
         type="submit"
         state={pending ? "loading" : "default"}
-        className="bg-cream text-black hover:bg-cream/90"
+        className="mt-1 h-[48px] cursor-pointer rounded-[9px] bg-cinema-sage text-[14px] font-semibold text-cinema-deep hover:bg-white"
       >
-        Send message
+        Send project brief
       </FormButton>
     </form>
   );
@@ -124,28 +191,37 @@ function Field({
   id,
   name,
   label,
+  placeholder,
   type = "text",
+  autoComplete,
   error,
 }: {
   id: string;
   name: string;
   label: string;
+  placeholder: string;
   type?: string;
+  autoComplete?: string;
   error?: string;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[14px] text-cream/75">
+      <label
+        htmlFor={id}
+        className="font-mono-code text-[11px] tracking-[0.05em] text-white/75 uppercase"
+      >
         {label}
       </label>
       <input
         id={id}
         name={name}
         type={type}
+        autoComplete={autoComplete}
         required
-        className="rounded-lg border border-cream/20 bg-transparent px-4 py-3 text-cream outline-none focus:border-cream/55"
+        placeholder={placeholder}
+        className="rounded-lg border border-white/18 bg-white/[0.04] px-4 py-3 text-[15px] text-white placeholder:text-white/45 outline-none transition-colors focus:border-cinema-mint"
       />
-      {error && <p className="text-[13px] text-red">{error}</p>}
+      {error && <p className="text-[13px] text-[#ff8aa1]">{error}</p>}
     </div>
   );
 }

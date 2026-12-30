@@ -1,0 +1,1210 @@
+export type BragMetric = {
+  value: string;
+  label: string;
+  context: string;
+};
+
+export type BragInlineList = {
+  title: string;
+  items: string[];
+};
+
+export type BragPanel = {
+  label: string;
+  items: string[];
+};
+
+export type BragSection = {
+  id: string;
+  index: string;
+  title: string;
+  paragraphs: string[];
+  flowSteps?: string[];
+  inlineList?: BragInlineList;
+  panel?: BragPanel;
+};
+
+export type BragTopic = {
+  slug: string;
+  index: string;
+  title: string;
+  shortSummary: string;
+  seoDescription: string;
+  readTimeMinutes: number;
+  tags: string[];
+  metrics: BragMetric[];
+  sections: BragSection[];
+  stack: string[];
+  updatedAt: string;
+};
+
+export type BragProject = {
+  slug: string;
+  index: string;
+  name: string;
+  subtitle: string;
+  domain: "SaaS" | "FinTech" | "AI & Automation" | "Infrastructure" | "Healthcare";
+  role: string;
+  timeline: string;
+  year: number;
+  description: string;
+  seoDescription: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  caseStudySlug?: string;
+  highlights: string[];
+  topics: BragTopic[];
+  updatedAt: string;
+};
+
+export const BRAG_SHEET_SUMMARY_METRICS: BragMetric[] = [
+  {
+    value: "+30%",
+    label: "Session duration lift",
+    context: "Personalized discovery ranking at Sonaroid Energy",
+  },
+  {
+    value: "-20%",
+    label: "Churn reduction",
+    context: "ML-powered recommendations shipped at ToksNet Africa",
+  },
+  {
+    value: "-25%",
+    label: "Deployment time cut",
+    context: "Monolith-to-microservices migration on Docker & Kubernetes",
+  },
+  {
+    value: "5+",
+    label: "Production systems",
+    context: "Multi-tenant SaaS, FinTech ledgers, AI ops & cloud platforms",
+  },
+];
+
+export const BRAG_PROJECTS: BragProject[] = [
+  {
+    slug: "appointless",
+    index: "01",
+    name: "Appointless",
+    subtitle: "Multi-Tenant Booking, Storefront & Marketplace SaaS",
+    domain: "SaaS",
+    role: "Full Stack Engineer (End-to-End Owner)",
+    timeline: "2026",
+    year: 2026,
+    description:
+      "Multi-tenant SaaS platform that turns a service professional's catalog into a branded booking website, online storefront, and marketplace checkout. Designed and built end-to-end across the Next.js storefront and provider dashboard, NestJS GraphQL/PostgreSQL API, Redis worker fleet, and server-enforced staff admin console.",
+    seoDescription:
+      "Engineering brag sheet for Appointless: multi-tenant subdomain & custom-domain routing, same-origin BFF proxy security, timezone-aware booking locks, marketplace payments ledger, and Redis worker infrastructure.",
+    liveUrl: "https://appointless.com/",
+    caseStudySlug: "appointless",
+    highlights: [
+      "Path, subdomain, and verified custom-domain tenant routing",
+      "Server-verified timezone availability engine preventing double bookings",
+      "Marketplace checkout ledger isolated from provider SaaS subscriptions",
+      "Same-origin Next.js BFF proxy with route allowlisting & cookie refresh",
+    ],
+    updatedAt: "2026-11-15",
+    topics: [
+      {
+        slug: "multi-tenancy-and-bff",
+        index: "01",
+        title: "Multi-Tenant Routing & Same-Origin BFF Security",
+        shortSummary:
+          "Tenant resolution across /book/slug, subdomains, and verified custom domains paired with an allowlisted Next.js Backend-for-Frontend proxy.",
+        seoDescription:
+          "How Appointless resolves multi-tenant storefronts across paths, subdomains, and verified custom domains while isolating API credentials behind a same-origin Next.js BFF proxy.",
+        readTimeMinutes: 6,
+        tags: ["Multi-Tenancy", "BFF Proxy", "Next.js", "Edge Security"],
+        updatedAt: "2026-11-15",
+        metrics: [
+          {
+            value: "3 Modes",
+            label: "Tenant routing",
+            context: "Path (/book/slug), wildcard subdomain, and verified custom domain",
+          },
+          {
+            value: "0 Exposed",
+            label: "Browser API tokens",
+            context: "Tokens stay in HTTP-only cookies behind same-origin proxy",
+          },
+          {
+            value: "3 Themes",
+            label: "Branded storefront engine",
+            context: "Classic, Modern, and Elegant themes with dynamic OG cards",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Every service professional on Appointless expects a public booking site that feels like their own brand—without needing to deploy code or manage SSL certificates. At the same time, the provider dashboard and internal staff console communicate with a privileged NestJS GraphQL and REST backend that must never leak session tokens or internal endpoints to browser JavaScript.",
+              "This architecture solves both problems together: deterministic multi-tenant routing at the edge for public storefronts, paired with a strict same-origin Backend-for-Frontend (`BFF`) layer in Next.js that mediates every authenticated mutation and query.",
+            ],
+            flowSteps: [
+              "Incoming Host / Path",
+              "Tenant Resolver",
+              "Theme & OG Hydration",
+              "Same-Origin BFF Proxy",
+              "Allowlist & Origin Check",
+              "NestJS + PostgreSQL",
+            ],
+          },
+          {
+            id: "tenant-resolution",
+            index: "01",
+            title: "Path, Subdomain & Custom-Domain Resolution",
+            paragraphs: [
+              "A single storefront rendering pipeline serves three addressing schemes: path-based URLs (`/book/:slug`), platform subdomains (`:slug.appointless.com`), and provider-owned custom domains (`bookings.brand.com`). Incoming requests normalize the `Host` header, strip ports, and map custom domains only after DNS ownership verification is persisted in PostgreSQL.",
+              "Downstream data loaders always receive a canonical `tenantId` rather than trusting client-supplied slugs or headers. Every database query in the booking and storefront layers scopes reads and writes to that resolved tenant boundary.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Canonical tenant identity is resolved once per request before entering storefront loaders, eliminating cross-tenant parameter tampering.",
+                "Custom domains remain inactive until explicit verification succeeds, preventing domain hijacking or dangling host records.",
+                "Each storefront dynamically generates tenant-branded Open Graph images so shared booking links carry the professional's identity and palette.",
+                "Three structured themes (`Classic`, `Modern`, `Elegant`) share one semantic token contract so new templates require zero backend schema changes.",
+              ],
+            },
+          },
+          {
+            id: "same-origin-bff",
+            index: "02",
+            title: "Same-Origin BFF Proxy & Route Allowlisting",
+            paragraphs: [
+              "Instead of exposing the upstream NestJS API directly to client bundles with bearer tokens in `localStorage`, browser requests hit a same-origin Next.js proxy boundary. The proxy validates the request origin, matches the destination against an explicit route allowlist, and attaches credentials strictly on the server side.",
+              "When an access token nears expiry or returns `401`, the proxy executes a single server-side session cookie refresh and transparently retries the upstream call before returning to the browser.",
+            ],
+            inlineList: {
+              title: "BFF SECURITY BOUNDARY ENFORCES:",
+              items: [
+                "`Origin` / `Referer` validation on state-changing requests to neutralize cross-site request forgery.",
+                "Explicit route allowlist rejecting arbitrary path traversal or undocumented internal admin paths.",
+                "HTTP-only, `SameSite` session cookies keeping raw auth tokens unreadable from client scripts.",
+                "Centralized cookie refresh flow eliminating duplicate refresh storms across concurrent UI queries.",
+              ],
+            },
+            panel: {
+              label: "KEY COMPONENTS",
+              items: [
+                "`Next.js Route Proxy`: Same-origin gateway validating origin headers, allowlisted upstream paths, and cookie transport.",
+                "`Session Refresh Coordinator`: Rotates expired access cookies server-side and forwards refreshed `Set-Cookie` headers cleanly.",
+                "`Cloudflare OpenNext Runtime`: Runs edge-adjacent rendering and proxy logic with predictable cold-start latency.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Appointless ships one unified Next.js codebase powering custom-domain booking storefronts, the provider dashboard, and authenticated API transport without leaking upstream topology or tokens into client code.",
+              "Because tenant identity and auth boundaries are enforced uniformly at the server layer, adding new storefront features—such as the integrated online product shop—inherited full multi-tenant isolation and CSRF protection out of the box.",
+            ],
+          },
+        ],
+        stack: [
+          "Next.js",
+          "TypeScript",
+          "NestJS",
+          "GraphQL",
+          "PostgreSQL",
+          "Prisma",
+          "Cloudflare OpenNext",
+          "HTTP-Only Sessions",
+        ],
+      },
+      {
+        slug: "booking-engine-and-marketplace-payments",
+        index: "02",
+        title: "Timezone-Aware Booking Engine & Marketplace Payments Ledger",
+        shortSummary:
+          "Server-authoritative slot calculation preventing double bookings, coupled with signed marketplace payment webhooks and an isolated ledger.",
+        seoDescription:
+          "Deep dive into Appointless's timezone-aware booking availability engine, server-rechecked slot locks, signed payment webhooks, fee/commission calculation, and ledger isolation.",
+        readTimeMinutes: 7,
+        tags: ["Scheduling", "Payments Ledger", "Webhooks", "PostgreSQL"],
+        updatedAt: "2026-11-15",
+        metrics: [
+          {
+            value: "Server-Locked",
+            label: "Availability verification",
+            context: "End times & overlaps recomputed server-side on every booking",
+          },
+          {
+            value: "2 Ledgers",
+            label: "Financial isolation",
+            context: "Marketplace client payments separated from SaaS subscriptions",
+          },
+          {
+            value: "Idempotent",
+            label: "Signed webhook retries",
+            context: "Cryptographically verified payment events with safe replay",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Scheduling platforms fail in two subtle ways: timezone drift that exposes ghost slots across daylight-saving or international boundaries, and race conditions where two clients submit the same slot milliseconds apart. Marketplace payments add a third risk—mixing client checkout funds, platform commissions, and the professional's own SaaS subscription billing.",
+              "Appointless treats both scheduling and money movement as server-authoritative state machines backed by PostgreSQL invariants.",
+            ],
+          },
+          {
+            id: "availability-engine",
+            index: "01",
+            title: "Timezone-Aware Availability & Server-Computed End Times",
+            paragraphs: [
+              "Providers configure recurring weekly working hours, buffer windows, and explicit blocked dates in their local IANA timezone. Available slots are projected dynamically from those rules minus existing confirmed or held bookings.",
+              "At checkout time, the client submits only the selected service IDs and start timestamp. The server independently reloads service durations, computes the authoritative `endAt` timestamp, and re-verifies zero overlap against the provider's schedule before committing the reservation.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Never trust client-submitted appointment end times or price totals—both are recomputed from canonical service records on the server.",
+                "Store canonical timestamps in UTC alongside the provider's IANA timezone so recurring rules survive DST transitions cleanly.",
+                "Re-check blocked dates, weekly schedule bounds, and concurrent bookings atomically inside the write path to prevent double-booking races.",
+              ],
+            },
+          },
+          {
+            id: "marketplace-ledger",
+            index: "02",
+            title: "Marketplace Checkout, Signed Webhooks & Commission Accounting",
+            paragraphs: [
+              "Client bookings and online shop orders flow through a dedicated marketplace checkout pipeline. Each payment record decomposes gross charge, gateway processing fees, platform commission, and net provider settlement into explicit ledger entries rather than a single mutable balance column.",
+              "Webhook handlers verify cryptographic signatures before parsing payloads and apply idempotent state transitions so retried or out-of-order gateway deliveries never double-credit settlements or duplicate order confirmations.",
+            ],
+            inlineList: {
+              title: "SEPARATION OF FINANCIAL DOMAINS:",
+              items: [
+                "`Marketplace Ledger`: Tracks client booking payments, product orders, fees, commissions, and settlement status.",
+                "`Subscription Billing`: Tracks the service professional's recurring Appointless plan independently.",
+                "`Webhook Processor`: Verifies signatures, deduplicates delivery IDs, and routes retries safely.",
+              ],
+            },
+            panel: {
+              label: "TRADEOFFS & GUARANTEES",
+              items: [
+                "Keeping marketplace payments separate from provider SaaS billing ensures a subscription renewal issue never freezes client booking settlements or corrupts reconciliation.",
+                "Order management for physical/digital shop items shares the same signed webhook and ledger primitives as appointment payments.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Service professionals can accept paid appointments and sell products from one storefront with confidence that double bookings, tampered durations, and duplicate payment webhooks are blocked at the data layer.",
+            ],
+          },
+        ],
+        stack: [
+          "NestJS",
+          "PostgreSQL",
+          "Prisma",
+          "GraphQL",
+          "Signed Webhooks",
+          "Payment Ledger",
+          "TypeScript",
+        ],
+      },
+      {
+        slug: "queues-rbac-and-edge-delivery",
+        index: "03",
+        title: "Redis Workers, Server-Enforced RBAC & Edge Deployment",
+        shortSummary:
+          "Asynchronous Redis notification queues, a separate staff admin console with server-side RBAC and audit logs, and full CI testing.",
+        seoDescription:
+          "How Appointless decouples notifications into Redis-backed workers, enforces role-based access control and audit logging across a dedicated staff console, and ships with Vitest, Jest, Playwright, and Docker.",
+        readTimeMinutes: 5,
+        tags: ["Redis Queues", "RBAC", "Audit Logs", "Playwright", "Docker"],
+        updatedAt: "2026-11-15",
+        metrics: [
+          {
+            value: "Async",
+            label: "Redis worker fleet",
+            context: "Email & in-app notifications decoupled from request latency",
+          },
+          {
+            value: "Server RBAC",
+            label: "Admin enforcement",
+            context: "Moderation, settlements & team roles audited on every mutation",
+          },
+          {
+            value: "3 Test Layers",
+            label: "Automated quality gate",
+            context: "Vitest, Jest, and Playwright E2E coverage across core flows",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "A multi-tenant marketplace needs two operational capabilities beyond the customer UI: fast, non-blocking notifications when bookings or orders occur, and a secure internal staff console to handle onboarding, website moderation, settlements, and platform analytics without relying on frontend-only permission checks.",
+            ],
+          },
+          {
+            id: "redis-workers",
+            index: "01",
+            title: "Redis-Backed Queues & Notification Workers",
+            paragraphs: [
+              "Booking confirmations, schedule updates, and order receipts are enqueued onto Redis-backed job queues rather than dispatched synchronously inside GraphQL resolvers. A dedicated worker process drains queues with bounded retries so slow SMTP/email APIs never stall checkout responses.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Decoupled transactional booking commits from notification delivery so transient email failures never roll back valid bookings.",
+                "Unified email and in-app notification payloads under typed job schemas for consistent retries and observability.",
+              ],
+            },
+          },
+          {
+            id: "staff-rbac",
+            index: "02",
+            title: "Dedicated Staff Console, Server RBAC & Audit Logging",
+            paragraphs: [
+              "Internal operations live in a dedicated admin console covering user onboarding, storefront moderation, settlement oversight, content publishing, and team access management. Every sensitive resolver validates role permissions on the server and writes an immutable audit log entry recording actor, action, target entity, and timestamp.",
+            ],
+            panel: {
+              label: "VERIFICATION & DEPLOYMENT",
+              items: [
+                "Automated unit, integration, and end-to-end verification using Vitest, Jest, and Playwright.",
+                "Containerized local development stack via Docker so PostgreSQL, Redis, API, and workers boot identically across machines.",
+                "Frontend deployed on Cloudflare via OpenNext for low-latency global delivery.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Operational tasks—settlement reviews, storefront moderation, and notification retries—run predictably with clear audit trails, while customer booking flows stay fast and resilient under load.",
+            ],
+          },
+        ],
+        stack: [
+          "Redis",
+          "NestJS Workers",
+          "Server RBAC",
+          "Audit Logs",
+          "Vitest",
+          "Jest",
+          "Playwright",
+          "Docker",
+          "Cloudflare",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sonaroid",
+    index: "02",
+    name: "Sonaroid Energy",
+    subtitle: "African Energy Market Intelligence & FinTech Subscription Platform",
+    domain: "FinTech",
+    role: "Lead Backend Engineer",
+    timeline: "Jan 2026 – Present",
+    year: 2026,
+    description:
+      "Lead backend architecture for Africa's energy market intelligence platform—serving near-real-time industry news, verified datasets, reports, and interactive infographics to investors and enterprise teams. Built the NestJS/TypeScript core, multi-currency billing & FX-rate locking engine, contributor earnings/payout state machine, and a discovery recommendation engine that lifted session duration by 30%.",
+    seoDescription:
+      "Engineering brag sheet for Sonaroid Energy: multi-currency subscription billing with VAT and FX-rate locking, Paystack/Flutterwave auto-renewal, creator earnings ledger & withdrawal state machine, and a +30% session-lift recommendation engine.",
+    liveUrl: "https://sonaroid.io/",
+    caseStudySlug: "sonaroid",
+    highlights: [
+      "+30% average session duration from personalized discovery engine",
+      "Multi-currency subscriptions with location pricing, VAT & FX locking",
+      "Dual-gateway Paystack & Flutterwave auto-renewal via saved authorizations",
+      "Auditable NEW → PROCESSING → APPROVED → PAID_OUT creator payout workflow",
+    ],
+    updatedAt: "2026-10-20",
+    topics: [
+      {
+        slug: "multi-currency-billing-and-fx-locking",
+        index: "01",
+        title: "Multi-Currency Subscriptions, VAT & FX-Rate Locking",
+        shortSummary:
+          "Location-aware pricing, VAT computation, FX-rate locking against volatility, and saved-card auto-renewal across Paystack and Flutterwave.",
+        seoDescription:
+          "Architecture of Sonaroid's multi-currency subscription billing platform in NestJS and TypeScript: regional pricing, VAT computation, FX-rate locking, and Paystack/Flutterwave auto-renewal.",
+        readTimeMinutes: 7,
+        tags: ["FinTech", "Multi-Currency", "Paystack", "Flutterwave", "NestJS"],
+        updatedAt: "2026-10-20",
+        metrics: [
+          {
+            value: "3 Tiers",
+            label: "Entitlement matrix",
+            context: "Free, Premium & Enterprise quotas, downloads, and ad-free rules",
+          },
+          {
+            value: "2 Gateways",
+            label: "Payment redundancy",
+            context: "Paystack & Flutterwave with saved card authorization renewals",
+          },
+          {
+            value: "FX-Locked",
+            label: "Volatility protection",
+            context: "Quoted exchange rates locked per checkout & billing cycle",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Sonaroid serves analysts, energy executives, and institutional investors across multiple African and international jurisdictions. Billing subscribers in emerging and international markets introduces three real engineering hazards: regional tax/VAT variance, exchange-rate swings between quote and settlement, and payment gateway reliability across local vs. international cards.",
+              "I architected a NestJS and TypeScript subscription platform that abstracts gateway specifics behind a clean billing domain while enforcing strict tier entitlements across web and React Native clients.",
+            ],
+            flowSteps: [
+              "Geo & Plan Quote",
+              "VAT + FX Rate Lock",
+              "Gateway Routing (Paystack / Flutterwave)",
+              "Saved Auth Token",
+              "Entitlement Activation",
+            ],
+          },
+          {
+            id: "pricing-fx-vat",
+            index: "01",
+            title: "Location-Based Pricing, VAT Computation & FX-Rate Locking",
+            paragraphs: [
+              "When a user initiates an upgrade or renewal, the billing engine resolves regional pricing rules, computes applicable VAT as a separate line item, and creates a short-lived FX rate lock anchored to the checkout session. Downstream settlement reconciles against the locked quote rather than live spot rates, eliminating discrepancies when a webhook settles minutes later.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Persist base currency, display currency, locked FX rate, and VAT breakdown on every invoice record for clean financial auditing.",
+                "Lock exchange rates at quote creation with bounded TTLs so neither the customer nor the business absorbs unexpected FX drift mid-checkout.",
+                "Enforce plan entitlements (view limits, dataset download quotas, ad-free access, Enterprise Workspace access) centrally on every resource endpoint.",
+              ],
+            },
+          },
+          {
+            id: "dual-gateway-renewal",
+            index: "02",
+            title: "Dual-Gateway Auto-Renewal (Paystack & Flutterwave)",
+            paragraphs: [
+              "Both Paystack and Flutterwave are integrated behind a unified payment adapter interface. On initial card payment, reusable card authorization tokens are stored securely (never raw PAN/CVV data) to power scheduled recurring renewals, upgrades, and grace-period retries.",
+              "Companion React Native screens consume the exact same REST/GraphQL subscription and payment endpoints so mobile and web billing states stay strictly consistent.",
+            ],
+            panel: {
+              label: "KEY COMPONENTS",
+              items: [
+                "`BillingQuoteService`: Resolves geo-tier pricing, VAT rules, and time-bounded FX locks.",
+                "`PaymentGatewayAdapter`: Normalizes checkout initialization, webhook verification, and saved-card charge calls across Paystack and Flutterwave.",
+                "`EntitlementGuard`: Evaluates active tier, quota counters, and Enterprise Workspace flags on every protected API call.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Sonaroid operates resilient multi-currency recurring billing across web and React Native without coupling core subscription logic to a single regional processor—making expansion into new territories a configuration change rather than a rewrite.",
+            ],
+          },
+        ],
+        stack: [
+          "NestJS",
+          "TypeScript",
+          "Paystack",
+          "Flutterwave",
+          "FX Rate Locking",
+          "VAT Engine",
+          "React Native",
+          "REST & GraphQL",
+        ],
+      },
+      {
+        slug: "contributor-earnings-ledger-and-payouts",
+        index: "02",
+        title: "Creator Earnings Ledger & Auditable Withdrawal State Machine",
+        shortSummary:
+          "Per-event payout multiplier accounting, available-balance ledgering, and a strict NEW → PROCESSING → APPROVED → PAID_OUT withdrawal workflow.",
+        seoDescription:
+          "How Sonaroid's contributor marketplace computes creator earnings with per-event payout multipliers and executes auditable withdrawals through a strict 4-state payout workflow.",
+        readTimeMinutes: 6,
+        tags: ["Earnings Ledger", "State Machine", "Payouts", "Auditability"],
+        updatedAt: "2026-10-20",
+        metrics: [
+          {
+            value: "4 States",
+            label: "Withdrawal state machine",
+            context: "NEW → PROCESSING → APPROVED → PAID_OUT with audit trail",
+          },
+          {
+            value: "Per-Event",
+            label: "Multiplier accounting",
+            context: "Dataset & report consumption translated into ledger entries",
+          },
+          {
+            value: "Zero Drift",
+            label: "Available-balance math",
+            context: "Holds & payouts derived cleanly from immutable ledger lines",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Sonaroid's contributor marketplace lets industry analysts publish verified energy datasets and reports and earn revenue based on platform engagement. Paying real money out to contributors demands accounting rigor: an editable `balance` integer on a user row inevitably drifts under concurrent withdrawals, reversals, or multiplier updates.",
+            ],
+            flowSteps: [
+              "Verified Consumption Event",
+              "Multiplier Calculation",
+              "Ledger Credit Entry",
+              "NEW",
+              "PROCESSING",
+              "APPROVED",
+              "PAID_OUT",
+            ],
+          },
+          {
+            id: "earnings-ledger",
+            index: "01",
+            title: "Per-Event Payout Multipliers & Available-Balance Accounting",
+            paragraphs: [
+              "Qualifying consumption events on published datasets and reports generate append-only earnings ledger records annotated with the active payout multiplier at event time. A contributor's `availableBalance` is derived by netting settled earnings credits against pending withdrawal holds and completed payouts.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Snapshot the payout multiplier directly onto each ledger record so future rate adjustments never retroactively corrupt historical earnings.",
+                "Distinguish earned, pending-hold, and paid-out states so a contributor cannot submit overlapping withdrawal requests against the same funds.",
+              ],
+            },
+          },
+          {
+            id: "withdrawal-state-machine",
+            index: "02",
+            title: "Auditable Withdrawal State Machine",
+            paragraphs: [
+              "Withdrawal requests advance strictly along `NEW → PROCESSING → APPROVED → PAID_OUT` (with explicit rejection/release paths returning held funds to `availableBalance`). Every transition validates the current state, checks admin/reviewer role authorization, and records an immutable audit timestamp and actor ID.",
+            ],
+            inlineList: {
+              title: "WITHDRAWAL LIFECYCLE GUARANTEES:",
+              items: [
+                "`NEW`: Validates minimum threshold and reserves funds from available balance.",
+                "`PROCESSING`: Locks payout record for compliance/finance verification, blocking duplicate processing.",
+                "`APPROVED`: Records reviewer sign-off and dispatches settlement instruction.",
+                "`PAID_OUT`: Seals transaction with external settlement reference and triggers contributor receipt.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Finance reviewers and contributors share one transparent, reconstructible ledger where every naira or dollar earned and paid out traces back to specific verified content events and approval actors.",
+            ],
+          },
+        ],
+        stack: [
+          "NestJS",
+          "TypeScript",
+          "Append-Only Ledger",
+          "State Machine",
+          "RBAC",
+          "React Native",
+        ],
+      },
+      {
+        slug: "recommendation-engine-and-entitlements",
+        index: "03",
+        title: "Discovery Recommendation Engine (+30% Session Lift) & Entitlements",
+        shortSummary:
+          "Netflix/Instagram-inspired ranking pipeline personalizing news, datasets, and reports alongside unified search and role-based access control.",
+        seoDescription:
+          "How Sonaroid's personalized recommendation algorithm increased average session duration by 30% across news, verified datasets, and industry reports with strict entitlement enforcement.",
+        readTimeMinutes: 5,
+        tags: ["Recommendations", "Personalization", "Search", "RBAC"],
+        updatedAt: "2026-10-20",
+        metrics: [
+          {
+            value: "+30%",
+            label: "Average session duration",
+            context: "Measured lift after deploying personalized discovery feeds",
+          },
+          {
+            value: "4 Types",
+            label: "Unified resource index",
+            context: "News, verified datasets, industry reports & infographics",
+          },
+          {
+            value: "3 Roles",
+            label: "Access control matrix",
+            context: "Consumers, contributors & admins with audit trails",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Energy analysts visit Sonaroid for specific subsectors—upstream oil & gas, renewables, power grids, or regional policy—and quickly bounce if feeds surface chronological noise. I designed a discovery ranking layer inspired by Netflix and Instagram's multi-signal feeds that surfaces high-relevance datasets, news, and reports while respecting each user's subscription entitlements.",
+            ],
+          },
+          {
+            id: "ranking-pipeline",
+            index: "01",
+            title: "Multi-Signal Personalization & Unified Resource Search",
+            paragraphs: [
+              "The recommendation pipeline combines explicit user interests, recent reading and download interactions, topic affinity, and content freshness to score candidate items across all four content types. Unified search shares the same taxonomy and indexing metadata so users can pivot effortlessly from discovery feeds into deep keyword filtering.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Blend recency decay with user-topic affinity so breaking energy market news surfaces promptly without drowning out evergreen high-value datasets.",
+                "Filter candidate sets through subscription and role entitlement rules before returning payloads so preview boundaries stay leak-proof.",
+                "Serve Enterprise Workspace feeds through the same verified dataset pipeline so bespoke enterprise analytics inherit content verification and access auditing.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Deploying the personalized discovery engine increased average user session duration by 30%, turning single-article visits into multi-resource research sessions across news, datasets, and downloadable reports.",
+            ],
+          },
+        ],
+        stack: [
+          "NestJS",
+          "TypeScript",
+          "Recommendation Engine",
+          "Unified Search",
+          "Enterprise Workspace",
+          "Access Auditing",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "deledev-ai-ops",
+    index: "03",
+    name: "DeleDev AI Operations Platform",
+    subtitle: "Autonomous Multi-Agent Business Development & Blog Publishing",
+    domain: "AI & Automation",
+    role: "Creator & Systems Architect",
+    timeline: "2026",
+    year: 2026,
+    description:
+      "Production multi-agent business development and content operations platform embedded directly into DeleDev. Coordinates seven specialized AI agents (discovery, research, qualification, outreach, conversation, scheduling, and briefing) with conservative AI budget reservations, fail-closed rate limits, cryptographic webhook verification, human takeover, emergency kill-switch, and a GitHub Actions blog autopublishing pipeline.",
+    seoDescription:
+      "Engineering brag sheet for the DeleDev AI Operations Platform: 7 durable autonomous agents, conservative AI budget reservations, fail-closed outbound caps, HMAC-signed webhooks, human-in-the-loop takeover, and GitHub Actions blog publishing.",
+    liveUrl: "https://www.deledev.com/",
+    repoUrl: "https://github.com/delehq/delehq",
+    highlights: [
+      "7 durable lease-based autonomous agents with pause/stop semantics",
+      "Fail-closed AI cost reservation & rolling outbound domain sending caps",
+      "Signed Resend/inbox webhooks with atomic draft invalidation & takeover",
+      "43 automated unit/integration tests + 6 Playwright UI contract tests",
+    ],
+    updatedAt: "2026-12-30",
+    topics: [
+      {
+        slug: "autonomous-bd-engine-and-safety-guards",
+        index: "01",
+        title: "Autonomous BD Engine, Budget Guards & Human Takeover",
+        shortSummary:
+          "7 lease-based agents with conservative AI cost reservations, fail-closed rate limits, signed inbox webhooks, and transactional emergency stop.",
+        seoDescription:
+          "How DeleDev engineered a safe autonomous business development system with 7 specialized agents, PostgreSQL-enforced budget reservations, idempotent outbound reservations, human takeover, and an emergency stop.",
+        readTimeMinutes: 7,
+        tags: ["AI Agents", "Safety Invariants", "PostgreSQL RPC", "Webhooks"],
+        updatedAt: "2026-12-30",
+        metrics: [
+          {
+            value: "7 Agents",
+            label: "Specialized pipeline",
+            context: "Discovery → Research → Qualify → Outreach → Reply → Calendar → Brief",
+          },
+          {
+            value: "43 Tests",
+            label: "Safety & logic suite",
+            context: "Verifying budget caps, emergency stop, webhooks & idempotency",
+          },
+          {
+            value: "Fail-Closed",
+            label: "Spend & send limits",
+            context: "Zero AI calls or outbound sends without atomic DB reservation",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Autonomous outreach agents can fail expensively: runaway LLM token spend, duplicate emails sent after worker retries, hallucinated pricing commitments, or emails continuing after a prospect opts out. I engineered DeleDev's Business Development subsystem so safety invariants live inside PostgreSQL transactions and strict schema validators—not just prompt instructions.",
+            ],
+            flowSteps: [
+              "Lease Job (Pause-Aware)",
+              "Reserve AI Cost",
+              "Strict JSON Validation",
+              "Policy & Boundary Check",
+              "Reserve Outbound Slot",
+              "Send / Reconcile",
+            ],
+          },
+          {
+            id: "durable-agents-and-budgets",
+            index: "01",
+            title: "Durable Lease Queue & Conservative AI Budget Reservations",
+            paragraphs: [
+              "Seven registered agents run on an idempotent, lease-based job queue in PostgreSQL. Before any LLM provider call executes, a database RPC reserves conservative worst-case spend (all input tokens plus maximum output tokens) against the monthly AI budget and per-day request cap. If a provider fails, the router falls back cleanly across configured free/reviewed providers with identical conversation context.",
+              "If budgets are exhausted, work queues safely without calling external APIs rather than fabricating success.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "JSON response validation rejects truncated completions, refusals, schema mismatches, and missing token usage metadata.",
+                "Simulation mode cannot invoke real outbound email or calendar providers even when production credentials exist in environment variables.",
+                "Interrupted sends are quarantined rather than blindly retried, preventing duplicate prospect emails even after worker lease expiry.",
+              ],
+            },
+          },
+          {
+            id: "webhooks-takeover-emergency",
+            index: "02",
+            title: "Signed Webhooks, Human Takeover & Transactional Emergency Stop",
+            paragraphs: [
+              "Inbound replies and Resend delivery events pass through cryptographic signature verification and replay-window validation before touching conversation state. Ingesting a new prospect reply atomically invalidates stale pending drafts and queues a contextual response—or immediately pauses automation and notifies the owner if the prospect asks a human-only decision question (pricing commitments, legal terms, or unsubscribe).",
+              "An emergency stop cancels pending outbound communication atomically and cannot be accidentally cleared by a stale settings save.",
+            ],
+            inlineList: {
+              title: "HARD BOUNDARIES ENFORCED IN CODE:",
+              items: [
+                "`Unsubscribe`: Survives retries, permanently suppresses the contact, and cancels all pending follow-ups.",
+                "`Calendar Reconciliation`: Only real provider-accepted invitations on qualified leads count toward weekly meeting KPIs.",
+                "`SSRF Protection`: Private-network and malformed URLs are rejected before any discovery source fetch executes.",
+                "`RLS & Auth`: Private BD tables and privileged RPCs reject ordinary authenticated users.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "DeleDev runs a real, auditable autonomous business development console verified by 43 automated unit/integration tests and 6 Playwright browser contract tests across desktop and mobile viewports—combining AI leverage with deterministic financial and communication guardrails.",
+            ],
+          },
+        ],
+        stack: [
+          "Next.js",
+          "TypeScript",
+          "PostgreSQL RPC",
+          "Supabase RLS",
+          "Resend",
+          "Google Calendar API",
+          "Playwright",
+          "Node Test Runner",
+        ],
+      },
+      {
+        slug: "automated-blog-publishing-pipeline",
+        index: "02",
+        title: "Idempotent Blog Auto-Publishing & Multi-Channel Indexing Pipeline",
+        shortSummary:
+          "GitHub Actions queue delivery to an authenticated Next.js publishing API with slug idempotency, Supabase media ingestion, and automatic SEO indexing.",
+        seoDescription:
+          "Architecture of DeleDev's GitHub Actions blog autopublishing pipeline: least-privilege workflows, secret-safe validation, Supabase Storage media ingestion, slug deduplication, and IndexNow/Google indexing.",
+        readTimeMinutes: 5,
+        tags: ["GitHub Actions", "SEO Indexing", "Idempotency", "Next.js API"],
+        updatedAt: "2026-12-28",
+        metrics: [
+          {
+            value: "Idempotent",
+            label: "Slug deduplication",
+            context: "Retries & duplicate commits never create duplicate blog posts",
+          },
+          {
+            value: "Zero Leaks",
+            label: "Secret hygiene",
+            context: "Bearer token read only from GitHub Secrets, never logged",
+          },
+          {
+            value: "Multi-Sink",
+            label: "Auto-distribution",
+            context: "Supabase Storage + IndexNow + Google Indexing + Dev.to/CoderLegion",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Publishing technical writing shouldn't require manual dashboard copying, image re-uploading, and remembering to ping search engines. I built a Git-backed queue in `.autopublish/` processed by a least-privilege GitHub Actions workflow that submits validated JSON payloads to DeleDev's authenticated `/api/blog/auto-publish` endpoint.",
+            ],
+          },
+          {
+            id: "queue-and-idempotency",
+            index: "01",
+            title: "Queue Lifecycle, Slug Protection & Failure Isolation",
+            paragraphs: [
+              "Each queued JSON file is schema-validated locally before any network request fires. On successful publish (or an idempotent `already_published` response from the API), the workflow archives the file into `.autopublish/published/` and records commit metadata without triggering an infinite workflow loop. Malformed JSON or HTTP errors fail loudly while keeping failed files intact for troubleshooting and safe retries.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Concurrency group (`cancel-in-progress: false`) serializes publishing runs so rapid pushes never race on the same slug.",
+                "Backend downloads remote cover images, uploads them into Supabase `media` storage, inserts the post record, and fans out to IndexNow, Google Indexing, and cross-posting connectors.",
+                "Covered by dedicated automated tests verifying YAML permissions, schema validation, multi-article batching, duplicate prevention, and secret-free error output.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Dropping a JSON article into `.autopublish/` and pushing to `master` reliably publishes the article with hosted cover media, fresh sitemap/RSS inclusion, and automated search-engine indexing—with zero duplicated records on retries.",
+            ],
+          },
+        ],
+        stack: [
+          "GitHub Actions",
+          "Next.js API Routes",
+          "Supabase Storage",
+          "IndexNow",
+          "Google Indexing API",
+          "TypeScript",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "toksnet-africa",
+    index: "04",
+    name: "ToksNet Africa",
+    subtitle: "Microservices Platform Migration, ML Recommendations & AI Security",
+    domain: "Infrastructure",
+    role: "Software Engineer",
+    timeline: "Jun 2024 – Dec 2025",
+    year: 2025,
+    description:
+      "Led core architecture and platform engineering initiatives at ToksNet Africa: migrating a production monolith into containerized Kubernetes microservices (+15% performance, -25% deployment time), shipping an ML recommendation engine (+10% engagement, -20% churn), and leading a team of 3 engineers implementing AI-driven security protocols (-15% vulnerabilities).",
+    seoDescription:
+      "Engineering brag sheet for ToksNet Africa: monolith-to-microservices migration on Docker & Kubernetes (+15% performance, -25% deploy time), ML recommendations (-20% churn), and AI security hardening (-15% vulnerabilities).",
+    highlights: [
+      "+15% system performance & -25% deployment time via Kubernetes microservices",
+      "+10% user engagement & -20% churn within 6 months via ML recommendations",
+      "-15% security vulnerabilities leading a 3-developer security initiative",
+      "End-to-end ownership of cloud infrastructure, CI/CD & release automation",
+    ],
+    updatedAt: "2025-12-01",
+    topics: [
+      {
+        slug: "monolith-to-microservices-kubernetes",
+        index: "01",
+        title: "Monolith-to-Microservices Migration on Docker & Kubernetes",
+        shortSummary:
+          "Decomposing a tightly coupled monolith into independently deployable services on Docker and Kubernetes, improving performance 15% and cutting deploy time 25%.",
+        seoDescription:
+          "How I led ToksNet Africa's migration from a monolith to Docker and Kubernetes microservices, improving runtime performance by 15% and reducing deployment time by 25%.",
+        readTimeMinutes: 6,
+        tags: ["Microservices", "Kubernetes", "Docker", "CI/CD"],
+        updatedAt: "2025-12-01",
+        metrics: [
+          {
+            value: "+15%",
+            label: "Performance gain",
+            context: "Independent scaling & hot-path isolation across services",
+          },
+          {
+            value: "-25%",
+            label: "Deployment time",
+            context: "Decoupled CI/CD pipelines & smaller container artifacts",
+          },
+          {
+            value: "Zero-Downtime",
+            label: "Incremental cutover",
+            context: "Strangler-style service extraction with automated rollbacks",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "As feature velocity grew at ToksNet Africa, the monolithic codebase became a release bottleneck: small UI or recommendation updates required full-application rebuilds, and CPU-heavy workloads contended with interactive user traffic. I led the migration into modular microservices orchestrated on Docker and Kubernetes while owning CI/CD and release reliability.",
+            ],
+          },
+          {
+            id: "decomposition-strategy",
+            index: "01",
+            title: "Domain Decomposition & Containerized Orchestration",
+            paragraphs: [
+              "Instead of a risky big-bang rewrite, high-churn and compute-intensive domains were carved out incrementally behind stable internal contracts. Each service shipped with its own lightweight Docker image, Kubernetes deployment manifests, health probes, and resource bounds.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Prioritized extracting high-contention workloads first so horizontal autoscaling immediately relieved pressure on core request paths.",
+                "Standardized health checks (`liveness` and `readiness` probes) and automated CI/CD release pipelines to eliminate manual server steps.",
+                "Enforced clean service boundaries to prevent distributed-monolith coupling across deployments.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "The migration improved overall platform performance by 15% and reduced deployment turnaround time by 25%, allowing teams to ship independent services safely without coordinating whole-monolith release windows.",
+            ],
+          },
+        ],
+        stack: [
+          "Docker",
+          "Kubernetes",
+          "Microservices",
+          "CI/CD",
+          "Node.js",
+          "Cloud Infrastructure",
+        ],
+      },
+      {
+        slug: "ml-recommendations-and-ai-security",
+        index: "02",
+        title: "ML Recommendation Engine (-20% Churn) & AI Security Hardening",
+        shortSummary:
+          "Spearheading an ML recommendation engine that boosted engagement 10% and cut churn 20%, plus leading 3 engineers to reduce vulnerabilities 15%.",
+        seoDescription:
+          "Shipping an ML recommendation engine (+10% engagement, -20% churn in 6 months) and leading 3 developers on AI-driven security protocols (-15% vulnerabilities) at ToksNet Africa.",
+        readTimeMinutes: 5,
+        tags: ["Machine Learning", "Retention", "Security Leadership", "AI"],
+        updatedAt: "2025-12-01",
+        metrics: [
+          {
+            value: "-20%",
+            label: "Churn reduction",
+            context: "Measured over 6 months post-recommendation launch",
+          },
+          {
+            value: "+10%",
+            label: "Engagement lift",
+            context: "Higher repeat interactions from personalized content",
+          },
+          {
+            value: "-15%",
+            label: "Vulnerabilities reduced",
+            context: "Leading 3 engineers on AI-assisted security protocols",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Retention and platform trust were twin priorities at ToksNet Africa. I spearheaded the ML-powered recommendation engine from data pipeline through production serving, and led a 3-developer initiative introducing AI-assisted security checks and hardened operational protocols across the engineering lifecycle.",
+            ],
+          },
+          {
+            id: "ml-retention",
+            index: "01",
+            title: "ML-Powered Recommendations & Retention Loop",
+            paragraphs: [
+              "By turning historical user interactions into structured preference signals served with low latency alongside core application APIs, the recommendation engine surfaced relevant content before users disengaged—lifting engagement by 10% and cutting churn by 20% within six months.",
+            ],
+          },
+          {
+            id: "ai-security-leadership",
+            index: "02",
+            title: "Leading 3 Engineers on AI-Driven Security Protocols",
+            paragraphs: [
+              "I led a team of three developers to embed automated vulnerability scanning, anomaly detection, and stricter secure-coding gates directly into pull requests and release workflows. Security shifted left from reactive patching to continuous prevention, cutting measured vulnerabilities by 15%.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Paired automated AI-assisted security checks with clear human review checklists so alerts stayed actionable instead of creating alert fatigue.",
+                "Integrated security gates directly into CI/CD pipelines so regressions were caught before production promotion.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "Delivered measurable product and security outcomes in parallel: +10% engagement, -20% churn over six months, and a 15% reduction in security vulnerabilities across production services.",
+            ],
+          },
+        ],
+        stack: [
+          "ML Recommendations",
+          "AI Security Protocols",
+          "CI/CD Security Gates",
+          "Team Leadership",
+          "Python",
+          "Node.js",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "aedion",
+    index: "05",
+    name: "AEDION Healthcare",
+    subtitle: "Secure Healthcare Backend & OpenAI Clinical Integration",
+    domain: "Healthcare",
+    role: "Lead Backend Engineer",
+    timeline: "2025",
+    year: 2025,
+    description:
+      "Led backend architecture, cloud engineering, and DevOps for AEDION—a secure, scalable healthcare platform integrating OpenAI capabilities with strict data-handling boundaries and production cloud reliability.",
+    seoDescription:
+      "Engineering brag sheet for AEDION Healthcare: secure healthcare backend architecture, OpenAI integration boundaries, cloud engineering, and DevOps delivery.",
+    liveUrl: "https://aedion.ai",
+    caseStudySlug: "aedion",
+    highlights: [
+      "Security-first backend architecture for sensitive healthcare workflows",
+      "Controlled OpenAI integration layer with schema validation & timeouts",
+      "Production cloud infrastructure & automated DevOps delivery",
+    ],
+    updatedAt: "2025-11-01",
+    topics: [
+      {
+        slug: "healthcare-backend-and-openai-integration",
+        index: "01",
+        title: "Secure Healthcare Backend Architecture & OpenAI Integration",
+        shortSummary:
+          "Security-first backend design, mediated OpenAI API orchestration, and hardened cloud DevOps for healthcare workloads.",
+        seoDescription:
+          "Backend architecture, controlled OpenAI integration, and cloud DevOps practices engineered for AEDION's healthcare platform.",
+        readTimeMinutes: 5,
+        tags: ["Healthcare", "OpenAI", "Cloud DevOps", "Backend Security"],
+        updatedAt: "2025-11-01",
+        metrics: [
+          {
+            value: "Server-Mediated",
+            label: "OpenAI gateway",
+            context: "Prompts, rate limits & outputs validated behind backend boundary",
+          },
+          {
+            value: "Least-Privilege",
+            label: "Cloud posture",
+            context: "Scoped IAM roles, encrypted transport & segmented environments",
+          },
+          {
+            value: "Automated",
+            label: "CI/CD delivery",
+            context: "Repeatable cloud deployments with environment isolation",
+          },
+        ],
+        sections: [
+          {
+            id: "overview",
+            index: "OVERVIEW",
+            title: "System Scope",
+            paragraphs: [
+              "Healthcare products leave zero margin for sloppy API key exposure, unvalidated AI outputs, or ad-hoc cloud deployments. As Lead Backend Engineer on AEDION, I owned the backend service architecture, OpenAI integration boundary, and cloud DevOps pipeline from design through production.",
+            ],
+          },
+          {
+            id: "ai-boundary-and-cloud",
+            index: "01",
+            title: "Controlled OpenAI Orchestration & Cloud Hardening",
+            paragraphs: [
+              "All OpenAI interactions run exclusively through server-side orchestration services that sanitize inputs, enforce strict timeout and retry budgets, validate response structure, and prevent sensitive metadata from leaking into logs. Cloud infrastructure follows least-privilege access policies with clean environment separation between staging and production.",
+            ],
+            panel: {
+              label: "KEY ENGINEERING DECISIONS",
+              items: [
+                "Centralized all OpenAI calls behind typed backend adapters with deterministic timeouts and graceful fallback responses.",
+                "Separated secrets management, staging/production environments, and automated CI/CD checks to guarantee reproducible cloud releases.",
+              ],
+            },
+          },
+          {
+            id: "outcome",
+            index: "OUTCOME",
+            title: "Architectural Outcome",
+            paragraphs: [
+              "AEDION launched on a maintainable, security-conscious backend foundation capable of evolving AI-assisted healthcare workflows safely as usage scales.",
+            ],
+          },
+        ],
+        stack: [
+          "Node.js",
+          "TypeScript",
+          "OpenAI API",
+          "AWS / Cloud",
+          "Docker",
+          "CI/CD",
+          "Security Engineering",
+        ],
+      },
+    ],
+  },
+];
+
+export function getAllBragProjects(): BragProject[] {
+  return BRAG_PROJECTS;
+}
+
+export function getBragProject(projectSlug: string): BragProject | undefined {
+  return BRAG_PROJECTS.find((p) => p.slug === projectSlug);
+}
+
+export function getBragTopic(
+  projectSlug: string,
+  topicSlug: string,
+): { project: BragProject; topic: BragTopic } | undefined {
+  const project = getBragProject(projectSlug);
+  if (!project) return undefined;
+  const topic = project.topics.find((t) => t.slug === topicSlug);
+  if (!topic) return undefined;
+  return { project, topic };
+}
+
+export function getAdjacentBragTopics(projectSlug: string, topicSlug: string) {
+  const flat = BRAG_PROJECTS.flatMap((project) =>
+    project.topics.map((topic) => ({ project, topic })),
+  );
+  const idx = flat.findIndex(
+    (entry) =>
+      entry.project.slug === projectSlug && entry.topic.slug === topicSlug,
+  );
+  if (idx === -1) return { prev: null, next: null };
+  return {
+    prev: idx > 0 ? flat[idx - 1] : null,
+    next: idx < flat.length - 1 ? flat[idx + 1] : null,
+  };
+}
+
+export function getAllBragTopicParams(): Array<{
+  project: string;
+  topic: string;
+}> {
+  return BRAG_PROJECTS.flatMap((project) =>
+    project.topics.map((topic) => ({
+      project: project.slug,
+      topic: topic.slug,
+    })),
+  );
+}
+
+export function getTotalBragTopicCount(): number {
+  return BRAG_PROJECTS.reduce((sum, p) => sum + p.topics.length, 0);
+}

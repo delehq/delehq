@@ -12,28 +12,37 @@ export default async function AdminBlogPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
       <AdminListHeader title="Blog" newHref="/admin/blog/new" />
-      <div className="flex flex-col divide-y divide-black/10 rounded-2xl border border-black/10 bg-white">
+      <div className="flex flex-col divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#15171c]">
         {(items ?? []).map((item) => (
-          <div key={item.id} className="flex items-center justify-between gap-4 px-5 py-4">
+          <div
+            key={item.id}
+            className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-white/[0.025]"
+          >
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium">
+              <p className="truncate text-[15px] font-medium text-white">
                 {item.title}
                 {!item.is_published && (
-                  <span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-[11px] text-black/50">
+                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/65">
                     Draft
                   </span>
                 )}
               </p>
-              <p className="truncate text-[13px] text-black/50">/{item.slug}</p>
+              <p className="truncate text-[13px] text-white/55">/{item.slug}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-3">
-              <Link href={`/admin/blog/${item.id}`} className="text-[13px] underline">
+            <div className="flex shrink-0 items-center gap-4">
+              <Link
+                href={`/admin/blog/${item.id}`}
+                className="text-[13px] text-[#d6dce6] underline underline-offset-4 hover:text-white"
+              >
                 Edit
               </Link>
               <DeleteForm action={deleteBlogPost.bind(null, item.id)}>
-                <button type="submit" className="text-[13px] text-red">
+                <button
+                  type="submit"
+                  className="cursor-pointer text-[13px] text-[#fda4af] hover:underline"
+                >
                   Delete
                 </button>
               </DeleteForm>
@@ -41,7 +50,7 @@ export default async function AdminBlogPage() {
           </div>
         ))}
         {(items ?? []).length === 0 && (
-          <p className="px-5 py-8 text-center text-black/40">No posts yet.</p>
+          <p className="px-5 py-8 text-center text-white/45">No posts yet.</p>
         )}
       </div>
     </div>

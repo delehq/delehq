@@ -1,53 +1,56 @@
 ---
 name: Dele portfolio and admin
-description: The incumbent Archivo and neutral admin system, extended for Business Development operations.
+description: Unified Obsidian & Brushed Titanium dark developer system for the DeleDev portfolio, admin dashboard, and Business Development operations.
 colors:
-  cream: "#faf7f3"
-  black: "#111111"
+  obsidian-canvas: "#0d0e11"
+  obsidian-sidebar: "#12141a"
+  carbon-surface: "#15171c"
+  gunmetal-band: "#1c2028"
+  titanium-contact: "#14161c"
+  elevated-surface: "#222630"
+  platinum-accent: "#d6dce6"
+  silver-highlight: "#e2e8f0"
+  primary-ink: "#f4f6fa"
+  muted-ink: "#9ea6b4"
+  bd-line: "rgba(255, 255, 255, 0.1)"
+  bd-green: "#34d399"
+  bd-green-surface: "rgba(52, 211, 153, 0.12)"
+  bd-warning-bg: "rgba(251, 191, 36, 0.12)"
+  bd-warning-ink: "#fcd34d"
+  bd-danger-bg: "rgba(248, 113, 113, 0.14)"
+  bd-danger-ink: "#fca5a5"
+  bd-success-bg: "rgba(52, 211, 153, 0.14)"
+  bd-success-ink: "#6ee7b7"
   brand-red: "#eb4d6d"
-  admin-shell: "#f5f5f4"
-  white: "#fff"
-  bd-ink: "#171917"
-  bd-muted: "#555e58"
-  bd-line: "#dce1dd"
-  bd-green: "#1d5b43"
-  bd-green-light: "#e9f3ed"
-  bd-red: "#9a2727"
-  bd-warning-bg: "#f5edda"
-  bd-warning-ink: "#624512"
-  bd-danger-bg: "#f8e9e9"
-  bd-danger-ink: "#802222"
-  bd-success-bg: "#e6f2ea"
-  bd-success-ink: "#22553a"
 typography:
   admin-headline:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "28px"
     fontWeight: 600
   admin-body:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "14px"
   bd-headline:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "clamp(25px, 2.4vw, 34px)"
     fontWeight: 650
     lineHeight: 1.2
     letterSpacing: "-0.035em"
   bd-title:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "18px"
     fontWeight: 650
     letterSpacing: "-0.015em"
   bd-body:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "14px"
     lineHeight: 1.55
   bd-label:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "12px"
     fontWeight: 550
   bd-metric:
-    fontFamily: "Archivo, sans-serif"
+    fontFamily: "Geist, Archivo, sans-serif"
     fontSize: "23px"
     fontWeight: 600
     letterSpacing: "-0.025em"
@@ -68,28 +71,28 @@ spacing:
   main-tablet: "32px"
 components:
   button-admin:
-    backgroundColor: "{colors.black}"
-    textColor: "{colors.cream}"
+    backgroundColor: "{colors.platinum-accent}"
+    textColor: "{colors.obsidian-canvas}"
     rounded: "{rounded.control}"
     padding: "8px 16px"
   button-bd-primary:
-    backgroundColor: "{colors.bd-green}"
-    textColor: "{colors.white}"
+    backgroundColor: "{colors.platinum-accent}"
+    textColor: "{colors.obsidian-canvas}"
     rounded: "{rounded.action}"
     padding: "8px 13px"
   button-bd-secondary:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.bd-ink}"
+    backgroundColor: "{colors.gunmetal-band}"
+    textColor: "{colors.primary-ink}"
     rounded: "{rounded.action}"
     padding: "8px 13px"
   button-bd-stop:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.bd-red}"
+    backgroundColor: "{colors.bd-danger-bg}"
+    textColor: "{colors.bd-danger-ink}"
     rounded: "{rounded.action}"
     padding: "8px 13px"
   input-bd:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.bd-ink}"
+    backgroundColor: "{colors.obsidian-canvas}"
+    textColor: "{colors.primary-ink}"
     rounded: "{rounded.field}"
     padding: "9px 10px"
     typography: "{typography.bd-body}"
@@ -97,12 +100,12 @@ components:
     rounded: "{rounded.badge}"
     padding: "3px 8px"
   card-admin:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.carbon-surface}"
     rounded: "{rounded.admin-panel}"
     padding: "{spacing.admin-panel}"
   panel-bd:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.bd-ink}"
+    backgroundColor: "{colors.carbon-surface}"
+    textColor: "{colors.primary-ink}"
     rounded: "{rounded.panel}"
     padding: "{spacing.bd-panel}"
 ---
@@ -111,20 +114,20 @@ components:
 
 ## Overview
 
-**Creative North Star: "The existing Dele admin work area"**
+**Creative North Star: "Obsidian & Brushed Titanium"**
 
-This is a descriptive record of the incumbent system, not a new identity. Archivo, dark text, warm cream and the light neutral admin shell establish continuity between the public portfolio and its management tools. White work areas, quiet borders and compact controls keep the admin readable at working density.
+Both the public DeleDev portfolio (`app/(site)/**`, scoped under `.cinema-shell`) and the protected Admin Dashboard & Business Development workspace (`app/admin/**`, scoped under `.admin-shell`) share the same dark developer Obsidian & Brushed Titanium visual system (`#0d0e11` pitch matte obsidian canvas, `#15171c` dark carbon work surfaces, `#1c2028` brushed gunmetal-titanium panels/controls, `#d6dce6` brushed platinum primary actions with `#0d0e11` ink, and `#f4f6fa` crisp light typography).
 
-Business Development extends that shell with restrained operational green, amber and red. Its status treatments communicate the actual state of work; they do not imply that provider accounts, a worker or production communication are ready. The surface-specific composition remains in `.impeccable/business-development.md`.
+Business Development preserves its exact layout, responsive breakpoints, and operational status clarity in dark mode using high-contrast translucent status pills and banners (emerald for confirmed/ready, amber for paused/simulation/held, soft rose/red for stopped/errors/emergency actions). Status treatments communicate the actual state of work; they do not imply that provider accounts, a worker or production communication are ready.
 
 **Key Characteristics:**
 
-- One inherited Archivo family, with weight and size creating hierarchy.
-- White work areas on a light neutral shell, separated by fine borders.
-- Compact native controls and readable records, with local scrolling for wide content.
+- Unified `Geist` + `Geist Mono` + `Unbounded` (display) typography across the public site and admin workspace.
+- Pitch obsidian ground (`#0d0e11`) with dark carbon work panels (`#15171c`), hairline `rgba(255,255,255,0.10)` borders, and platinum primary controls (`#d6dce6` fill with `#0d0e11` ink).
+- Compact native controls and readable records, with local scrolling for wide tables and section navigation.
 - Text labels alongside operational status color.
 
-Scope: shared tokens come from `app/globals.css` and `app/layout.tsx`; admin patterns come from the protected layout, sidebar, fields, dashboard and list header. The Business Development component and stylesheet own the scoped extension. This is not an exhaustive audit of public portfolio page compositions.
+Scope: shared tokens come from `app/globals.css` and `app/layout.tsx`. The public portfolio (`app/(site)/**` and `components/site/**`) runs in `.cinema-shell` with full-viewport stacking project showcases, a 3D isometric engineering architecture diagram, a top-right scroll-spy floating nav + drawer, animated 4-step wireframe contact wizard, and a dark obsidian-steel starry horizon footer. The admin workspace (`app/admin/**` and `components/admin/**`) runs in `.admin-shell` with a sticky `#12141a` sidebar (with active route highlight and live-site shortcut), dark carbon CRUD panels/editors, and the scoped Obsidian & Brushed Titanium Business Development CSS (`business-development.css`).
 
 ## Colors
 

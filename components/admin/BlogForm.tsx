@@ -103,7 +103,7 @@ export function BlogForm({
           />
           <input type="hidden" name="published_at" defaultValue={defaults?.published_at ?? ""} />
           {(defaults?.devto_url || defaults?.coderlegion_url) && (
-            <p className="text-[13px] text-black/50">
+            <p className="text-[13px] text-white/60">
               Cross-posted to{" "}
               {[
                 defaults?.devto_url && { label: "dev.to", url: defaults.devto_url },
@@ -117,7 +117,7 @@ export function BlogForm({
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline underline-offset-2"
+                        className="text-[#d6dce6] underline underline-offset-2 hover:text-white"
                       >
                         {link.label}
                       </a>
@@ -136,7 +136,7 @@ export function BlogForm({
         </form>
         {deleteAction && (
           <DeleteForm action={deleteAction}>
-            <button type="submit" className="text-[14px] text-red">
+            <button type="submit" className="cursor-pointer text-[14px] text-[#fda4af] hover:underline">
               Delete post
             </button>
           </DeleteForm>
@@ -144,18 +144,18 @@ export function BlogForm({
       </div>
 
       <div className="w-full max-w-[420px] shrink-0 desktop:sticky desktop:top-8 desktop:max-h-[calc(100vh-4rem)] desktop:overflow-y-auto">
-        <p className="mb-3 text-[13px] font-medium text-black/50">Live preview</p>
-        <div className="rounded-2xl border border-black/10 bg-white p-5">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl">
+        <p className="mb-3 text-[13px] font-medium text-white/55">Live preview</p>
+        <div className="rounded-2xl border border-white/12 bg-[#15171c] p-5">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10">
             {coverUrl ? (
               <Image src={coverUrl} alt="" fill className="object-cover" />
             ) : (
               <GradientPlaceholder seed={title || "preview"} />
             )}
           </div>
-          <h2 className="mt-4 text-[20px] font-semibold text-black">{title || "Post title"}</h2>
-          <p className="mt-2 text-[14px] text-black/60">{summary || "Post summary"}</p>
-          <div className="mt-6 border-t border-black/10 pt-6">
+          <h2 className="mt-4 text-[20px] font-semibold text-white">{title || "Post title"}</h2>
+          <p className="mt-2 text-[14px] text-white/65">{summary || "Post summary"}</p>
+          <div className="mt-6 border-t border-white/12 pt-6">
             <MarkdownContent content={body || "Post body will render here…"} />
           </div>
         </div>

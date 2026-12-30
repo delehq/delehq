@@ -60,7 +60,7 @@ export default async function EditProjectPage({ params }: PageProps) {
         <AdminSubmitButton>Save changes</AdminSubmitButton>
       </form>
       <DeleteForm action={deleteWithId}>
-        <button type="submit" className="text-[14px] text-red">
+        <button type="submit" className="cursor-pointer text-[14px] text-[#fda4af] hover:underline">
           Delete project
         </button>
       </DeleteForm>

@@ -47,13 +47,13 @@ export function FileUploader({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[14px] text-black/60">{label}</label>
+      <label className="text-[13px] font-medium text-white/70">{label}</label>
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="rounded-lg border border-black/15 bg-white px-4 py-2 text-[14px] font-medium text-black transition-colors hover:border-black/40 disabled:opacity-50"
+          className="cursor-pointer rounded-lg border border-white/14 bg-[#1c2028] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:border-white/30 hover:bg-[#242934] disabled:opacity-50"
         >
           {uploading ? "Uploading…" : previewUrl ? "Change file" : "Upload file"}
         </button>
@@ -62,14 +62,20 @@ export function FileUploader({
             href={previewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="truncate text-[13px] text-black underline underline-offset-2"
+            className="truncate text-[13px] text-[#d6dce6] underline underline-offset-4 hover:text-white"
           >
             {path.split("/").pop()}
           </a>
         )}
       </div>
-      {error && <p className="text-[13px] text-red">{error}</p>}
-      <input ref={inputRef} type="file" accept={accept} onChange={handleChange} className="sr-only" />
+      {error && <p className="text-[13px] text-[#fda4af]">{error}</p>}
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        onChange={handleChange}
+        className="sr-only"
+      />
       <input type="hidden" name={name} value={path} />
     </div>
   );

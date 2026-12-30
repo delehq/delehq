@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowUpRight, Check } from "lucide-react";
-import { H2, H4, Body16, Body18 } from "@/components/ui/typography";
-import { RevealBlock } from "@/components/ui/RevealBlock";
-import { SPRING_LIST, listStagger } from "@/lib/motion/presets";
+import { SectionRule } from "@/components/site/SectionRule";
+import { RollingText } from "@/components/ui/RollingText";
+import { cn } from "@/lib/utils";
 
 export const PRICING_SELECT_EVENT = "deledev:select-pricing";
 
@@ -89,80 +89,74 @@ export function PricingSection() {
     }
     window.setTimeout(() => {
       document.getElementById("name")?.focus({ preventScroll: true });
-    }, 450);
+    }, 650);
   }
 
   return (
     <section
       id="pricing"
       aria-label="Pricing"
-      className="mx-auto max-w-[1180px] px-5 py-20 tablet:px-10 desktop:px-5"
+      className="scroll-mt-24 bg-cinema-ink text-white"
     >
-      <div className="mb-12 flex flex-col gap-4 tablet:flex-row tablet:items-end tablet:justify-between">
-        <H2 reveal trigger="inView">
-          Pricing
-        </H2>
-        <Body18 className="max-w-[46ch] text-black/70">
-          Transparent project engagements starting at $5,000. Final scope,
-          milestones, and pricing are confirmed after technical discovery.
-        </Body18>
-      </div>
+      <div className="mx-auto max-w-[1640px] px-5 py-20 tablet:px-10 tablet:py-28 desktop:px-12 desktop:py-32">
+        <SectionRule left="Pricing" right="Transparent scope" dot />
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-[1fr_1.12fr_1fr]">
-        {PRICING_TIERS.map((tier, i) => {
-          const featured = Boolean(tier.featured);
-          return (
-            <RevealBlock
-              key={tier.id}
-              y={18}
-              transition={{ ...SPRING_LIST, delay: listStagger(i) }}
-              className="h-full"
-            >
+        <div className="mb-14 flex flex-col gap-5 desktop:flex-row desktop:items-end desktop:justify-between">
+          <h2 className="font-geist text-[clamp(36px,4.5vw,68px)] leading-[1.04] font-normal tracking-[-0.04em] text-white">
+            Engagements built for outcomes.
+          </h2>
+          <p className="max-w-[46ch] text-[16px] leading-[1.6] text-white/70">
+            Transparent project engagements starting at $5,000. Final scope,
+            milestones, and pricing are confirmed after technical discovery.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 desktop:grid-cols-[1fr_1.12fr_1fr]">
+          {PRICING_TIERS.map((tier) => {
+            const featured = Boolean(tier.featured);
+
+            return (
               <article
-                className={`flex h-full flex-col justify-between rounded-2xl p-6 tablet:p-8 ${
+                key={tier.id}
+                className={cn(
+                  "flex h-full flex-col justify-between rounded-2xl p-6 text-white tablet:p-8",
                   featured
-                    ? "bg-black text-cream"
-                    : "border border-black/15 bg-cream text-black"
-                }`}
+                    ? "border border-cinema-sage/45 bg-[#1d212b]"
+                    : "border border-white/12 bg-cinema-surface",
+                )}
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
-                    <H4 as="h3" className={featured ? "text-cream" : "text-black"}>
+                    <h3 className="font-geist text-[24px] leading-[1.15] font-medium tracking-[-0.03em] text-white">
                       {tier.name}
-                    </H4>
+                    </h3>
                     <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-medium tabular-nums ${
+                      className={cn(
+                        "shrink-0 rounded-full px-3 py-1 font-mono-code text-[11px] font-medium tabular-nums",
                         featured
-                          ? "bg-cream/12 text-cream"
-                          : "bg-black/6 text-black/75"
-                      }`}
+                          ? "bg-cinema-sage/18 text-cinema-sage"
+                          : "bg-white/10 text-white/80",
+                      )}
                     >
                       {tier.timeline}
                     </span>
                   </div>
 
                   <div
-                    className={`mt-6 border-b pb-6 ${
-                      featured ? "border-cream/15" : "border-black/10"
-                    }`}
+                    className={cn(
+                      "mt-6 border-b pb-6",
+                      featured ? "border-white/18" : "border-white/12",
+                    )}
                   >
-                    <p
-                      className={`text-[12px] font-medium ${
-                        featured ? "text-cream/70" : "text-black/65"
-                      }`}
-                    >
+                    <p className="font-mono-code text-[11px] tracking-[0.05em] text-white/65 uppercase">
                       {tier.priceNote}
                     </p>
-                    <p className="mt-1 font-archivo text-[34px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                    <p className="mt-1.5 font-geist text-[40px] leading-none font-medium tracking-[-0.04em] text-white tabular-nums">
                       {tier.price}
                     </p>
-                    <Body16
-                      className={`mt-4 max-w-[42ch] ${
-                        featured ? "text-cream/80" : "text-black/70"
-                      }`}
-                    >
+                    <p className="mt-4 max-w-[42ch] text-[15px] leading-[1.55] text-white/75">
                       {tier.summary}
-                    </Body16>
+                    </p>
                   </div>
 
                   <ul className="mt-6 space-y-3">
@@ -174,13 +168,12 @@ export function PricingSection() {
                         <Check
                           size={16}
                           aria-hidden="true"
-                          className={`mt-1 shrink-0 ${
-                            featured ? "text-red" : "text-black"
-                          }`}
+                          className={cn(
+                            "mt-0.5 shrink-0",
+                            featured ? "text-white" : "text-cinema-sage",
+                          )}
                         />
-                        <span className={featured ? "text-cream/90" : "text-black/85"}>
-                          {item}
-                        </span>
+                        <span className="text-white/85">{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -190,34 +183,35 @@ export function PricingSection() {
                   <button
                     type="button"
                     onClick={() => selectTier(tier)}
-                    className={`group inline-flex w-full cursor-pointer items-center justify-between rounded-xl px-5 py-3.5 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    className={cn(
+                      "group inline-flex h-[48px] w-full cursor-pointer items-center justify-between rounded-[9px] px-5 text-[14px] font-semibold transition-colors",
                       featured
-                        ? "bg-cream text-black hover:bg-cream/90 focus-visible:outline-cream"
-                        : "bg-black text-cream hover:bg-black/88 focus-visible:outline-black"
-                    }`}
+                        ? "bg-cinema-sage text-cinema-deep hover:bg-white"
+                        : "border border-white/18 bg-white/[0.06] text-white hover:border-cinema-sage hover:bg-cinema-sage hover:text-cinema-deep",
+                    )}
                   >
-                    <span>{tier.cta}</span>
+                    <RollingText>{tier.cta}</RollingText>
                     <ArrowUpRight
-                      size={17}
+                      size={16}
                       aria-hidden="true"
                       className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
                   </button>
                 </div>
               </article>
-            </RevealBlock>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
 
-      <div className="mt-8 flex flex-col gap-2 border-t border-black/10 pt-6 text-[14px] text-black/70 tablet:flex-row tablet:items-center tablet:justify-between">
-        <p>
-          Every engagement begins with a free 30-minute technical discovery call
-          and a written milestone proposal.
-        </p>
-        <p className="tabular-nums text-black/65">
-          All estimates in USD · Milestone-based billing
-        </p>
+        <div className="mt-8 flex flex-col gap-2 border-t border-white/12 pt-6 text-[14px] text-white/70 tablet:flex-row tablet:items-center tablet:justify-between">
+          <p>
+            Every engagement begins with a free 30-minute technical discovery
+            call and a written milestone proposal.
+          </p>
+          <p className="font-mono-code text-[12px] text-white/65 tabular-nums">
+            ALL ESTIMATES IN USD · MILESTONE-BASED BILLING
+          </p>
+        </div>
       </div>
     </section>
   );

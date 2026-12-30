@@ -7,14 +7,22 @@ type ToolbarAction = {
   label: string;
   title: string;
   className?: string;
-  run: (value: string, start: number, end: number) => { next: string; cursor: number };
+  run: (
+    value: string,
+    start: number,
+    end: number,
+  ) => { next: string; cursor: number };
 };
 
 function wrapSelection(before: string, after = before): ToolbarAction["run"] {
   return (value, start, end) => {
     const selected = value.slice(start, end);
-    const next = value.slice(0, start) + before + selected + after + value.slice(end);
-    return { next, cursor: start + before.length + selected.length + after.length };
+    const next =
+      value.slice(0, start) + before + selected + after + value.slice(end);
+    return {
+      next,
+      cursor: start + before.length + selected.length + after.length,
+    };
   };
 }
 
@@ -38,10 +46,10 @@ const BUTTONS: ToolbarAction[] = [
   { label: "I", title: "Italic", className: "italic", run: wrapSelection("_") },
   { label: "H2", title: "Heading", run: prefixLines("## ") },
   { label: "H3", title: "Subheading", run: prefixLines("### ") },
-  { label: "❝", title: "Quote", run: prefixLines("> ") },
-  { label: "•", title: "Bullet list", run: prefixLines("- ") },
-  { label: "1.", title: "Numbered list", run: prefixLines("1. ") },
-  { label: "🔗", title: "Link", run: wrapSelection("[", "](https://)") },
+  { label: "Quote", title: "Quote", run: prefixLines("> ") },
+  { label: "UL", title: "Bullet list", run: prefixLines("- ") },
+  { label: "OL", title: "Numbered list", run: prefixLines("1. ") },
+  { label: "Link", title: "Link", run: wrapSelection("[", "](https://)") },
 ];
 
 export function MarkdownEditor({
@@ -81,8 +89,8 @@ export function MarkdownEditor({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[14px] text-black/60">{label}</label>
-      <div className="flex flex-wrap gap-1 rounded-t-lg border border-b-0 border-black/15 bg-black/[0.03] p-1.5">
+      <label className="text-[13px] font-medium text-white/70">{label}</label>
+      <div className="flex flex-wrap gap-1 rounded-t-lg border border-b-0 border-white/14 bg-[#1c2028] p-1.5">
         {BUTTONS.map((action) => (
           <button
             key={action.title}
@@ -91,7 +99,7 @@ export function MarkdownEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => runAction(action)}
             className={cn(
-              "flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-[13px] text-black/70 hover:bg-black/10",
+              "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded px-2 text-[12px] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
               action.className,
             )}
           >
@@ -106,7 +114,7 @@ export function MarkdownEditor({
         rows={rows}
         value={value}
         onChange={(e) => update(e.target.value)}
-        className="rounded-b-lg border border-black/15 bg-white px-4 py-2.5 text-[15px] outline-none focus:border-black/40"
+        className="rounded-b-lg border border-white/14 bg-[#15171c] px-4 py-2.5 text-[15px] text-white outline-none transition-colors focus:border-[#d6dce6]"
       />
     </div>
   );

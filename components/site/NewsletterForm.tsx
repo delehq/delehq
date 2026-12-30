@@ -8,15 +8,20 @@ import type { NewsletterFormState } from "@/lib/validation/newsletter";
 const initialState: NewsletterFormState = undefined;
 
 export function NewsletterForm() {
-  const [state, action, pending] = useActionState(submitNewsletterSignup, initialState);
+  const [state, action, pending] = useActionState(
+    submitNewsletterSignup,
+    initialState,
+  );
 
   if (state?.success) {
     return (
-      <div className="rounded-2xl bg-black p-6 text-center text-cream">
-        <p className="text-[16px] font-medium">
-          {state.alreadySubscribed ? "You're already on the list!" : "You're in — thanks!"}
+      <div className="rounded-2xl border border-cinema-sage/35 bg-cinema-surface p-6 text-center text-white">
+        <p className="font-geist text-[17px] font-medium">
+          {state.alreadySubscribed
+            ? "You're already on the list!"
+            : "You're in — thanks!"}
         </p>
-        <p className="mt-1 text-[13px] text-cream/60">
+        <p className="mt-1 text-[14px] text-white/70">
           {state.alreadySubscribed
             ? "That email is already subscribed."
             : "Check your inbox to confirm your subscription."}
@@ -28,10 +33,9 @@ export function NewsletterForm() {
   return (
     <form
       action={action}
-      className="flex flex-col gap-4 rounded-2xl bg-black p-6 tablet:flex-row tablet:items-end tablet:gap-3"
+      className="flex flex-col gap-4 rounded-2xl border border-white/14 bg-cinema-surface p-6 tablet:flex-row tablet:items-end tablet:gap-3"
     >
-      {/* Honeypot — same pattern as ContactForm. Real visitors never see or
-          fill this in; see lib/actions/newsletter.actions.ts. */}
+      {/* Honeypot */}
       <input
         type="text"
         name="company"
@@ -41,24 +45,30 @@ export function NewsletterForm() {
         className="absolute h-0 w-0 opacity-0"
         style={{ left: "-9999px" }}
       />
-      <div className="flex flex-1 flex-col gap-1.5">
-        <label htmlFor="newsletter-email" className="text-[14px] font-medium text-cream">
-          Get new posts in your inbox
+      <div className="flex flex-1 flex-col gap-2">
+        <label
+          htmlFor="newsletter-email"
+          className="font-mono-code text-[11px] tracking-[0.06em] text-cinema-sage uppercase"
+        >
+          Get new engineering articles in your inbox
         </label>
         <input
           id="newsletter-email"
           name="email"
           type="email"
-          placeholder="you@example.com"
+          autoComplete="email"
+          placeholder="you@company.com"
           required
-          className="rounded-lg border border-cream/15 bg-transparent px-4 py-3 text-cream outline-none focus:border-cream/40"
+          className="rounded-lg border border-white/18 bg-white/[0.04] px-4 py-3 text-[15px] text-white placeholder:text-white/45 outline-none transition-colors focus:border-cinema-mint"
         />
-        {state?.error && <p className="text-[13px] text-red">{state.error}</p>}
+        {state?.error && (
+          <p className="text-[13px] text-[#ff8aa1]">{state.error}</p>
+        )}
       </div>
       <FormButton
         type="submit"
         state={pending ? "loading" : "default"}
-        className="bg-cream text-black hover:bg-cream/90"
+        className="h-[48px] cursor-pointer rounded-[9px] bg-cinema-sage px-6 text-[14px] font-semibold text-cinema-deep hover:bg-white"
       >
         Subscribe
       </FormButton>

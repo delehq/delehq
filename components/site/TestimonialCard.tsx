@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Body16, H6 } from "@/components/ui/typography";
 import { getMediaUrl } from "@/lib/supabase/storage";
 
 type Testimonial = {
@@ -26,31 +25,45 @@ export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       onMouseLeave={() => canFlip && setFlipped(false)}
     >
       <motion.div
-        className="relative h-full w-full rounded-2xl bg-black [transform-style:preserve-3d]"
+        className="relative h-full w-full rounded-2xl border border-white/12 bg-cinema-surface [transform-style:preserve-3d]"
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: "spring", duration: 0.6, bounce: 0.15 }}
       >
         <div className="absolute inset-0 flex flex-col justify-between p-6 [backface-visibility:hidden]">
-          <Body16 className="text-cream/80">{testimonial.quote}</Body16>
-          <div className="flex items-center gap-3">
+          <div>
+            <span
+              aria-hidden="true"
+              className="block font-display text-[28px] leading-none text-cinema-sage"
+            >
+              &ldquo;
+            </span>
+            <p className="mt-2 text-[15px] leading-[1.6] text-white/85">
+              {testimonial.quote}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 border-t border-white/10 pt-4">
             {avatarUrl && (
-              <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/15">
                 <Image src={avatarUrl} alt="" fill className="object-cover" />
               </div>
             )}
-            <div>
-              <H6 as="p" className="text-cream">
+            <div className="min-w-0">
+              <p className="truncate font-geist text-[15px] font-medium text-white">
                 {testimonial.author_name}
-              </H6>
+              </p>
               {testimonial.author_role && (
-                <Body16 className="text-cream/50">{testimonial.author_role}</Body16>
+                <p className="truncate font-mono-code text-[11px] text-white/60">
+                  {testimonial.author_role}
+                </p>
               )}
             </div>
           </div>
         </div>
         {canFlip && (
-          <div className="absolute inset-0 flex flex-col justify-center p-6 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <Body16 className="text-cream/80">{testimonial.back_content}</Body16>
+          <div className="absolute inset-0 flex flex-col justify-center rounded-2xl bg-[#1c2028] p-6 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <p className="text-[15px] leading-[1.6] text-white/90">
+              {testimonial.back_content}
+            </p>
           </div>
         )}
       </motion.div>

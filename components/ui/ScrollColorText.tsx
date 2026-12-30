@@ -8,16 +8,64 @@ type ScrollColorTextProps = {
   progress: MotionValue<number>;
   range: [number, number];
   className?: string;
+  fromColor?: string;
+  toColor?: string;
+  highlightColor?: string;
+  highlights?: string[];
 };
 
-// Per-word scroll-scrubbed color fill: each word ramps from a pale start
-// color to full dark as `progress` sweeps across `range`, staggered by word
-// index so the sentence fills left-to-right like a reading guide, tied
-// directly to scroll position (not a one-shot reveal — it scrubs both ways).
-export function ScrollColorText({ text, progress, range, className }: ScrollColorTextProps) {
+function computeHighlightedIndices(words: string[], highlights: string[]): Set<number> {
+  const highlighted = new Set<number>();
+  if (highlights.length === 0) return highlighted;
+
+  const normalizedWords = words.map((w) =>
+    w.toLowerCase().replace(/^[^a-z0-9+$]+|[^a-z0-9+$]+$/g, ""),
+  );
+
+  for (const phrase of highlights) {
+    const phraseWords = phrase
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => w.replace(/^[^a-z0-9+$]+|[^a-z0-9+$]+$/g, ""))
+      .filter(Boolean);
+    if (phraseWords.length === 0) continue;
+
+    for (let i = 0; i <= normalizedWords.length - phraseWords.length; i++) {
+      let match = true;
+      for (let j = 0; j < phraseWords.length; j++) {
+        if (normalizedWords[i + j] !== phraseWords[j]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) {
+        for (let j = 0; j < phraseWords.length; j++) {
+          highlighted.add(i + j);
+        }
+      }
+    }
+  }
+
+  return highlighted;
+}
+
+// Per-word scroll-scrubbed illumination: each word transitions smoothly from
+// dim ink to full luminance (or electric mint for highlighted phrases) tied
+// directly to scroll position.
+export function ScrollColorText({
+  text,
+  progress,
+  range,
+  className,
+  fromColor = "rgba(255,255,255,0.22)",
+  toColor = "rgba(255,255,255,0.92)",
+  highlightColor = "#ffffff",
+  highlights = [],
+}: ScrollColorTextProps) {
   const words = text.split(" ");
   const [start, end] = range;
   const span = end - start;
+  const highlighted = computeHighlightedIndices(words, highlights);
 
   return (
     <p className={className}>
@@ -26,11 +74,13 @@ export function ScrollColorText({ text, progress, range, className }: ScrollColo
         const wordEnd = start + (span * (i + 1)) / words.length;
         return (
           <Word
-            key={i}
+            key={`${word}-${i}`}
             word={word}
             isLast={i === words.length - 1}
             progress={progress}
             range={[wordStart, wordEnd]}
+            fromColor={fromColor}
+            toColor={highlighted.has(i) ? highlightColor : toColor}
           />
         );
       })}
@@ -43,13 +93,17 @@ function Word({
   isLast,
   progress,
   range,
+  fromColor,
+  toColor,
 }: {
   word: string;
   isLast: boolean;
   progress: MotionValue<number>;
   range: [number, number];
+  fromColor: string;
+  toColor: string;
 }) {
-  const color = useTransform(progress, range, ["rgba(17,17,17,0.15)", "rgba(17,17,17,1)"]);
+  const color = useTransform(progress, range, [fromColor, toColor]);
   return (
     <motion.span style={{ color }}>
       {word}

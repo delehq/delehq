@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Unbounded } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
 import { getProfile } from "@/lib/data/profile";
 import { getMediaUrl } from "@/lib/supabase/storage";
@@ -8,6 +8,22 @@ import "./globals.css";
 const archivo = Archivo({
   variable: "--font-archivo-sans",
   subsets: ["latin"],
+});
+
+const geist = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const unbounded = Unbounded({
+  variable: "--font-unbounded-display",
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "800"],
 });
 
 const title = "Ayodele John — Software Engineer";
@@ -298,7 +314,10 @@ export default async function RootLayout({
   const jsonLd = await buildJsonLd();
 
   return (
-    <html lang="en" className={`${archivo.variable}`}>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${geist.variable} ${geistMono.variable} ${unbounded.variable}`}
+    >
       <body className="bg-cream text-black font-archivo antialiased">
         <script
           type="application/ld+json"

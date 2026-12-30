@@ -1,25 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Fixed 3-tier breakpoints from the design audit (mobile-first: unprefixed = phone) */
+  /* Fixed 3-tier breakpoints (mobile-first: unprefixed = phone) */
   --breakpoint-tablet: 810px;
   --breakpoint-desktop: 1280px;
 
-  /* Color tokens. Opacity variants (cream/50, black/10, etc.) come for free
-     via Tailwind's built-in color-mix opacity modifiers — no need to define
-     separate tokens per alpha value. */
+  /* Shared & Admin color tokens (preserved for /admin/**) */
   --color-cream: #faf7f3;
   --color-black: #111111;
   --color-red: #eb4d6d;
 
-  --font-archivo: var(--font-archivo-sans), sans-serif;
+  /* Public Cinematic palette tokens — DeleDev Obsidian & Brushed Titanium */
+  --color-cinema-ink: #0d0e11;
+  --color-cinema-surface: #15171c;
+  --color-cinema-elevated: #222630;
+  --color-cinema-sage: #d6dce6;
+  --color-cinema-mint: #e2e8f0;
+  --color-cinema-pale: #14161c;
+  --color-cinema-deep: #0d0e11;
+  --color-cinema-earth: #1c2028;
+  --color-cinema-stone: #e5e9f0;
 
-  /* Clash Grotesk (used sparingly for "/Label" style slash text) isn't on
-     Google Fonts. It's free for commercial use via fontshare.com/@indian-type-foundry —
-     download the woff2 files, drop them in public/fonts/, and add an
-     @font-face block here + swap this fallback for the real family name.
-     Until then this falls back to Archivo, which is close enough in spirit. */
-  --font-clash: var(--font-archivo-sans), sans-serif;
+  /* Font families */
+  --font-archivo: var(--font-archivo-sans), sans-serif;
+  --font-clash: var(--font-geist-sans), sans-serif;
+  --font-geist: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono-code: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-unbounded-display), var(--font-geist-sans), sans-serif;
 }
 
 @layer base {
@@ -30,5 +37,172 @@
   body {
     background-color: var(--color-cream);
     color: var(--color-black);
+  }
+}
+
+/* Public Cinematic Shell — scoped so /admin keeps its light neutral workspace */
+.cinema-shell {
+  background-color: var(--color-cinema-ink);
+  color: #ffffff;
+  font-family: var(--font-geist);
+  caret-color: var(--color-cinema-mint);
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+.cinema-shell ::selection {
+  background-color: var(--color-cinema-mint);
+  color: var(--color-cinema-deep);
+}
+
+.cinema-shell a,
+.cinema-shell button {
+  text-underline-offset: 4px;
+}
+
+.cinema-shell :focus-visible {
+  outline: 2px solid var(--color-cinema-mint);
+  outline-offset: 3px;
+}
+
+.cinema-sage :focus-visible,
+.cinema-pale :focus-visible {
+  outline: 2px solid var(--color-cinema-mint);
+  outline-offset: 3px;
+}
+
+/* Scoped dark scrollbar when viewing the public cinematic site or dark admin */
+html:has(.cinema-shell),
+html:has(.admin-shell) {
+  background-color: var(--color-cinema-ink);
+  color-scheme: dark;
+  scrollbar-color: rgba(214, 220, 230, 0.35) #0d0e11;
+  scrollbar-width: thin;
+}
+
+html:has(.cinema-shell) body,
+html:has(.admin-shell) body {
+  background-color: var(--color-cinema-ink);
+  color: #f4f6fa;
+}
+
+.admin-shell {
+  font-family: var(--font-geist);
+  caret-color: var(--color-cinema-mint);
+}
+
+.admin-shell ::selection {
+  background-color: var(--color-cinema-sage);
+  color: var(--color-cinema-deep);
+}
+
+/* Infinite marquee keyframes */
+@keyframes cinema-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cinema-marquee-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cinema-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cinema-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.cinema-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: cinema-marquee-reverse 42s linear infinite;
+  will-change: transform;
+}
+
+.cinema-marquee-wrap:hover .cinema-marquee-track,
+.cinema-marquee-wrap:hover .cinema-marquee-track-reverse {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-marquee-track,
+  .cinema-marquee-track-reverse {
+    animation: none;
+  }
+}
+
+/* Bold SVG stroke-draw entrance & hover replay for Tools architectural grid */
+@keyframes tool-stroke-enter {
+  from {
+    stroke-dashoffset: 1.08;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tool-stroke-hover {
+  0% {
+    stroke-dashoffset: 1.08;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tool-glyph-svg path,
+.tool-glyph-svg circle,
+.tool-glyph-svg rect,
+.tool-glyph-svg ellipse,
+.tool-glyph-svg polygon,
+.tool-glyph-svg polyline,
+.tool-glyph-svg line {
+  stroke-dasharray: 1.08;
+  stroke-dashoffset: 1.08;
+}
+
+.tool-tile-visible .tool-glyph-svg path,
+.tool-tile-visible .tool-glyph-svg circle,
+.tool-tile-visible .tool-glyph-svg rect,
+.tool-tile-visible .tool-glyph-svg ellipse,
+.tool-tile-visible .tool-glyph-svg polygon,
+.tool-tile-visible .tool-glyph-svg polyline,
+.tool-tile-visible .tool-glyph-svg line {
+  animation: tool-stroke-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--draw-delay, 0ms);
+}
+
+.tool-tile:hover .tool-glyph-svg path,
+.tool-tile:hover .tool-glyph-svg circle,
+.tool-tile:hover .tool-glyph-svg rect,
+.tool-tile:hover .tool-glyph-svg ellipse,
+.tool-tile:hover .tool-glyph-svg polygon,
+.tool-tile:hover .tool-glyph-svg polyline,
+.tool-tile:hover .tool-glyph-svg line {
+  animation: tool-stroke-hover 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-glyph-svg path,
+  .tool-glyph-svg circle,
+  .tool-glyph-svg rect,
+  .tool-glyph-svg ellipse,
+  .tool-glyph-svg polygon,
+  .tool-glyph-svg polyline,
+  .tool-glyph-svg line {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
   }
 }

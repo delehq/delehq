@@ -10,9 +10,11 @@ export default async function ProtectedAdminLayout({
   await requireAdminSession();
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#f5f5f4] text-black tablet:flex-row">
+    <div className="admin-shell flex h-screen flex-col overflow-hidden bg-[#0d0e11] text-[#f4f6fa] tablet:flex-row">
       <AdminSidebar />
-      <main className="flex-1 overflow-x-hidden overflow-y-auto p-5 tablet:p-8">{children}</main>
+      <main className="flex-1 overflow-x-hidden overflow-y-auto p-5 tablet:p-8">
+        {children}
+      </main>
     </div>
   );
 }

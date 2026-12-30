@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getPostBySlug, getRelatedPosts } from "@/lib/data/blog";
 import { getProfile } from "@/lib/data/profile";
 import { getMediaUrl } from "@/lib/supabase/storage";
@@ -10,7 +11,7 @@ import { BlogCard } from "@/components/site/BlogCard";
 import { BlogSidebar } from "@/components/site/BlogSidebar";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
 import { MarkdownContent } from "@/components/site/MarkdownContent";
-import { H1b, H5, Body16, Body18, Label } from "@/components/ui/typography";
+import { SectionRule } from "@/components/site/SectionRule";
 import { SITE_URL } from "@/lib/constants";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -56,7 +57,12 @@ export default async function BlogDetailPage({ params }: PageProps) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Blog", item: `${SITE_URL}/blog` },
-      { "@type": "ListItem", position: 2, name: post.title, item: `${SITE_URL}/blog/${post.slug}` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: post.title,
+        item: `${SITE_URL}/blog/${post.slug}`,
+      },
     ],
   };
 
@@ -75,52 +81,63 @@ export default async function BlogDetailPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       {faqJsonLd && (
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       )}
-      <section className="mx-auto max-w-[1080px] px-5 pt-[160px] pb-20 tablet:px-10 desktop:px-5">
-        <div className="flex flex-col gap-10 desktop:flex-row desktop:items-start">
+
+      <article className="mx-auto max-w-[1440px] px-5 pt-28 pb-24 tablet:px-10 tablet:pt-36 desktop:px-12">
+        <Link
+          href="/blog"
+          className="mb-10 inline-flex h-[40px] items-center gap-2 rounded-[8px] border border-white/15 bg-cinema-surface px-4 text-[13px] font-medium text-white transition-colors hover:border-cinema-sage hover:text-cinema-mint"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>All articles</span>
+        </Link>
+
+        <div className="flex flex-col gap-12 desktop:flex-row desktop:items-start">
           <div className="min-w-0 flex-1">
-            {post.category && (
-              <Label className="mb-3 block text-black/50">/{post.category}</Label>
-            )}
-            <H1b reveal className="max-w-[800px] text-balance">
+            <h1 className="max-w-[880px] font-geist text-[clamp(34px,4.6vw,64px)] leading-[1.06] font-normal tracking-[-0.04em] text-white text-balance">
               {post.title}
-            </H1b>
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-black/40">
-              {date && <Body16>{date}</Body16>}
+            </h1>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 font-mono-code text-[12px] tracking-[0.04em] text-white/60 uppercase tabular-nums">
+              {post.category && (
+                <span className="text-cinema-sage">{post.category}</span>
+              )}
+              {post.category && date && <span aria-hidden="true">·</span>}
+              {date && <span>{date}</span>}
               {post.read_time_minutes && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <Body16>{post.read_time_minutes} min read</Body16>
+                  <span>{post.read_time_minutes} min read</span>
                 </>
               )}
             </div>
-            <Body18
-              reveal
-              trigger="mount"
-              className="mt-6 max-w-[800px] text-black/60"
-            >
+
+            <p className="mt-6 max-w-[66ch] text-[19px] leading-[1.55] text-white/75">
               {post.summary}
-            </Body18>
+            </p>
 
             <Link
               href="/about"
-              className="mt-6 flex w-fit items-center gap-3 rounded-full border border-black/10 py-1.5 pr-4 pl-1.5 transition-colors hover:border-black/25"
+              className="mt-6 inline-flex items-center gap-3 rounded-full border border-white/14 bg-cinema-surface py-1.5 pr-4 pl-1.5 transition-colors hover:border-cinema-sage"
             >
-              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-black/5">
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white/10">
                 {authorHeadshotUrl ? (
                   <Image
                     src={authorHeadshotUrl}
@@ -132,22 +149,22 @@ export default async function BlogDetailPage({ params }: PageProps) {
                 ) : null}
               </span>
               <span className="flex flex-col">
-                <span className="text-[13px] font-medium text-black">
+                <span className="text-[13px] font-medium text-white">
                   {profile?.full_name ?? "Ayodele John"}
                 </span>
-                <span className="text-[12px] text-black/50">
+                <span className="text-[12px] text-white/60">
                   {profile?.tagline ?? "Software Engineer"}
                 </span>
               </span>
             </Link>
 
-            <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-3xl">
+            <div className="relative mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/14 bg-cinema-surface">
               {imageUrl ? (
                 <Image
                   src={imageUrl}
                   alt={post.title}
                   fill
-                  sizes="(min-width: 1280px) 780px, 100vw"
+                  sizes="(min-width: 1280px) 900px, 100vw"
                   className="object-cover"
                   priority
                 />
@@ -156,37 +173,43 @@ export default async function BlogDetailPage({ params }: PageProps) {
               )}
             </div>
 
-            <div className="mt-16">
+            <div className="mt-14">
               <MarkdownContent content={post.body} />
             </div>
 
             {faqs.length > 0 && (
-              <div className="mt-16 border-t border-black/10 pt-10">
-                <Label className="mb-6 block">/Frequently Asked Questions</Label>
-                <div className="flex flex-col gap-6">
+              <div className="mt-16 border-t border-white/14 pt-10">
+                <h2 className="mb-6 font-geist text-[28px] font-medium tracking-[-0.03em] text-white">
+                  Frequently Asked Questions
+                </h2>
+                <div className="divide-y divide-white/12 border-y border-white/12">
                   {faqs.map((faq) => (
-                    <div key={faq.question}>
-                      <H5 as="h3">{faq.question}</H5>
-                      <Body16 className="mt-2 text-black/60">{faq.answer}</Body16>
+                    <div key={faq.question} className="py-5">
+                      <h3 className="font-geist text-[19px] font-medium text-white">
+                        {faq.question}
+                      </h3>
+                      <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.65] text-white/75">
+                        {faq.answer}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="mt-16">
+            <div className="mt-16 max-w-[680px]">
               <NewsletterForm />
             </div>
           </div>
 
           <BlogSidebar contactEmail={profile?.contact_email ?? null} />
         </div>
-      </section>
+      </article>
 
       {related.length > 0 && (
-        <section className="mx-auto max-w-[1080px] px-5 pb-20 tablet:px-10 desktop:px-5">
-          <Label className="mb-6 block">/More Articles</Label>
-          <div className="grid grid-cols-1 gap-5 tablet:grid-cols-3">
+        <section className="mx-auto max-w-[1440px] px-5 pb-24 tablet:px-10 desktop:px-12">
+          <SectionRule left="More articles" right="Keep reading" dot />
+          <div className="grid grid-cols-1 gap-6 tablet:grid-cols-3">
             {related.map((p) => (
               <BlogCard key={p.id} post={p} />
             ))}
@@ -220,7 +243,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       ...(post.published_at && { publishedTime: post.published_at }),
       modifiedTime: post.updated_at,
-      ...(imageUrl && { images: [{ url: imageUrl, width: 1200, height: 630, alt: post.title }] }),
+      ...(imageUrl && {
+        images: [{ url: imageUrl, width: 1200, height: 630, alt: post.title }],
+      }),
     },
     twitter: {
       card: "summary_large_image",

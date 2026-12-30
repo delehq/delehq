@@ -97,7 +97,7 @@ export function TestimonialForm({
         </form>
         {deleteAction && (
           <DeleteForm action={deleteAction}>
-            <button type="submit" className="text-[14px] text-red">
+            <button type="submit" className="cursor-pointer text-[14px] text-[#fda4af] hover:underline">
               Delete testimonial
             </button>
           </DeleteForm>
@@ -105,7 +105,7 @@ export function TestimonialForm({
       </div>
 
       <div className="w-full max-w-[320px] shrink-0 tablet:sticky tablet:top-8 tablet:max-h-[calc(100vh-4rem)] tablet:overflow-y-auto">
-        <p className="mb-3 text-[13px] font-medium text-black/50">Live preview</p>
+        <p className="mb-3 text-[13px] font-medium text-white/55">Live preview</p>
         <TestimonialCard
           testimonial={{
             quote: quote || "Your quote will appear here.",
