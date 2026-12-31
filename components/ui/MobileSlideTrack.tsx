@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type MobileSlideTrackProps = {
@@ -181,37 +180,6 @@ export function MobileSlideTrack({
                 );
               })}
             </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => scrollToIndex(activeIndex - 1)}
-              disabled={activeIndex === 0}
-              aria-label="Previous slide"
-              className={cn(
-                "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-cinema-surface text-white transition-colors",
-                activeIndex === 0
-                  ? "cursor-not-allowed opacity-35"
-                  : "hover:border-cinema-sage/50 hover:text-cinema-mint",
-              )}
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToIndex(activeIndex + 1)}
-              disabled={activeIndex >= items.length - 1}
-              aria-label="Next slide"
-              className={cn(
-                "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-cinema-surface text-white transition-colors",
-                activeIndex >= items.length - 1
-                  ? "cursor-not-allowed opacity-35"
-                  : "hover:border-cinema-sage/50 hover:text-cinema-mint",
-              )}
-            >
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
           </div>
         </div>
       )}

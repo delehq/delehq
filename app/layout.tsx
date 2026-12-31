@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { Archivo, Geist, Geist_Mono, Michroma } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
 import { getProfile } from "@/lib/data/profile";
 import { getCertifications } from "@/lib/data/certifications";
@@ -21,10 +21,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const unbounded = Unbounded({
+const michroma = Michroma({
   variable: "--font-unbounded-display",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400"],
 });
 
 const title = "Ayodele John — Software Engineer";
@@ -357,7 +357,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${geist.variable} ${geistMono.variable} ${unbounded.variable}`}
+      className={`${archivo.variable} ${geist.variable} ${geistMono.variable} ${michroma.variable}`}
     >
       <body className="bg-[#0d0e11] text-[#f4f6fa] font-geist antialiased">
         <script
