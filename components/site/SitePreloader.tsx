@@ -52,7 +52,6 @@ export function SitePreloader() {
       if (destroyed) return;
 
       const stageRect = stage.getBoundingClientRect();
-      const textRect = textEl.getBoundingClientRect();
       const width = Math.max(320, Math.ceil(stageRect.width));
       const height = Math.max(240, Math.ceil(stageRect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -63,7 +62,7 @@ export function SitePreloader() {
       canvas.style.height = `${height}px`;
 
       const style = window.getComputedStyle(textEl);
-      const fontSize = parseFloat(style.fontSize) || 96;
+      let fontSize = parseFloat(style.fontSize) || 96;
       const fontWeight = style.fontWeight || "700";
       const fontFamily = style.fontFamily || "sans-serif";
       const letterSpacing = style.letterSpacing || "0px";
@@ -75,28 +74,36 @@ export function SitePreloader() {
       const offCtx = off.getContext("2d");
       if (!offCtx) return;
 
+      const applyFont = (size: number) => {
+        offCtx.font = `${fontWeight} ${size}px ${fontFamily}`;
+        if ("letterSpacing" in offCtx) {
+          (offCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+            letterSpacing;
+        }
+      };
+
+      applyFont(fontSize);
+      const maxWidth = Math.max(200, width - 36);
+      const measuredWidth = offCtx.measureText(DISPLAY_NAME).width;
+      if (measuredWidth > maxWidth) {
+        fontSize = Math.max(18, Math.floor(fontSize * (maxWidth / measuredWidth)));
+        applyFont(fontSize);
+      }
+
       offCtx.clearRect(0, 0, width, height);
       offCtx.fillStyle = "#ffffff";
-      offCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
       offCtx.textAlign = "center";
       offCtx.textBaseline = "middle";
-      if ("letterSpacing" in offCtx) {
-        (offCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
-          letterSpacing;
-      }
 
       const centerX = width / 2;
       const centerY = height / 2;
       offCtx.fillText(DISPLAY_NAME, centerX, centerY);
 
-      // Sample only the bounding region around the wordmark for speed
-      const sampleLeft = Math.max(0, Math.floor(textRect.left - stageRect.left - 24));
-      const sampleRight = Math.min(
-        width,
-        Math.ceil(textRect.right - stageRect.left + 24),
-      );
-      const sampleTop = Math.max(0, Math.floor(centerY - fontSize * 0.75));
-      const sampleBottom = Math.min(height, Math.ceil(centerY + fontSize * 0.75));
+      const finalHalfW = Math.ceil(offCtx.measureText(DISPLAY_NAME).width / 2) + 24;
+      const sampleLeft = Math.max(0, Math.floor(centerX - finalHalfW));
+      const sampleRight = Math.min(width, Math.ceil(centerX + finalHalfW));
+      const sampleTop = Math.max(0, Math.floor(centerY - fontSize * 0.8));
+      const sampleBottom = Math.min(height, Math.ceil(centerY + fontSize * 0.8));
 
       const img = offCtx.getImageData(0, 0, width, height).data;
       const step = width > 1100 ? 2 : 2;
@@ -274,11 +281,11 @@ export function SitePreloader() {
           }}
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#0d0e11] px-5 text-white select-none tablet:px-10 desktop:px-12"
         >
-          {/* Reference text element for exact font metrics (hidden once particle canvas takes over) */}
+          {/* Reference text element for exact font metrics — always single-line and hidden once particle canvas mounts */}
           <p
             ref={textRef}
-            className={`w-full max-w-[1640px] text-center font-display text-[clamp(34px,9.2vw,154px)] leading-[0.9] font-bold tracking-[-0.03em] text-white uppercase tablet:whitespace-nowrap ${
-              canvasReady ? "opacity-0" : "opacity-100"
+            className={`w-full max-w-[1640px] text-center font-display text-[clamp(22px,7.2vw,150px)] leading-[0.9] font-bold tracking-[-0.03em] text-white uppercase whitespace-nowrap ${
+              canvasReady ? "invisible" : "opacity-100"
             }`}
           >
             {DISPLAY_NAME}
