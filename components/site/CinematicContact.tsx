@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Check, RotateCcw, X } from "lucide-react";
 import { SectionRule } from "@/components/site/SectionRule";
 import { PRICING_SELECT_EVENT } from "@/components/site/PricingSection";
 import { FormButton } from "@/components/ui/FormButton";
+import { WHATSAPP_URL } from "@/lib/constants";
 import { submitContactForm } from "@/lib/actions/contact.actions";
 import type { ContactFormState } from "@/lib/validation/contact";
 import type { SocialLink } from "@/types/database.types";
@@ -852,7 +853,7 @@ export function CinematicContact({
               </a>
             ))}
             <a
-              href="https://wa.me/2347052207106"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 underline hover:text-white"

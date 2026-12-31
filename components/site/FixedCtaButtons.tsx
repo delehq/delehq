@@ -1,10 +1,10 @@
 "use client";
 
-const WHATSAPP_NUMBER_DISPLAY = "07052207106";
-const WHATSAPP_URL = "https://wa.me/2347052207106";
+import { WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from "@/lib/constants";
 
 // Floating bottom-right circular WhatsApp quick-chat button matching the
 // reference's dark sphere button, styled in Obsidian & Brushed Titanium.
+// Opens WhatsApp directly with a structured pre-filled project inquiry template.
 export function FixedCtaButtons({ resumeUrl }: { resumeUrl?: string | null }) {
   void resumeUrl;
 
