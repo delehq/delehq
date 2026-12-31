@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useLenis } from "lenis/react";
 import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { RollingText } from "@/components/ui/RollingText";
+import { getTotalBragTopicCount } from "@/lib/brag-sheet";
 import { cn } from "@/lib/utils";
 
 type NavbarProps = {
@@ -84,6 +85,22 @@ function DrawerVisualPreview({ activeId }: { activeId: string }) {
           </g>
         )}
 
+        {activeId === "brag-sheet" && (
+          <g stroke="#9aa5b4" fill="none">
+            <rect x="128" y="72" width="120" height="216" rx="8" strokeOpacity="0.4" />
+            <line x1="148" y1="104" x2="212" y2="104" stroke="#e2e8f0" strokeWidth="2" />
+            <line x1="148" y1="136" x2="224" y2="136" strokeOpacity="0.45" />
+            <line x1="148" y1="160" x2="204" y2="160" strokeOpacity="0.45" />
+            <rect x="268" y="72" width="244" height="96" rx="8" fill="rgba(214,220,230,0.08)" stroke="#e2e8f0" strokeWidth="1.5" />
+            <line x1="292" y1="104" x2="452" y2="104" stroke="#e2e8f0" strokeWidth="1.6" />
+            <line x1="292" y1="132" x2="480" y2="132" strokeOpacity="0.45" />
+            <rect x="268" y="186" width="244" height="102" rx="8" strokeOpacity="0.4" />
+            <line x1="268" y1="186" x2="268" y2="288" stroke="#e2e8f0" strokeWidth="3" />
+            <line x1="292" y1="216" x2="462" y2="216" strokeOpacity="0.55" />
+            <line x1="292" y1="244" x2="430" y2="244" strokeOpacity="0.4" />
+          </g>
+        )}
+
         {activeId === "about" && (
           <g stroke="#9aa5b4" fill="none">
             <line x1="140" y1="180" x2="500" y2="180" strokeOpacity="0.3" strokeWidth="1" />
@@ -149,6 +166,7 @@ export function Navbar({
   const [hoveredId, setHoveredId] = useState<string>("work");
 
   const padCount = (n: number) => String(n).padStart(2, "0");
+  const bragSpecCount = getTotalBragTopicCount();
 
   const drawerItems: DrawerItem[] = [
     {
@@ -158,6 +176,14 @@ export function Navbar({
       count: projectCount > 0 ? `[${padCount(projectCount)}]` : undefined,
       eyebrow: "CASE STUDIES",
       caption: "Production web apps, mobile systems, APIs, and cloud platforms.",
+    },
+    {
+      id: "brag-sheet",
+      href: "/brag-sheet",
+      label: "Brag sheet",
+      count: `[${padCount(bragSpecCount)}]`,
+      eyebrow: "ARCHITECTURE SPECS",
+      caption: "Deep-dive engineering decisions, invariants, and verified wins.",
     },
     {
       id: "about",
@@ -219,6 +245,7 @@ export function Navbar({
   useEffect(() => {
     const computeRouteLabel = () => {
       if (pathname.startsWith("/work")) return "Work";
+      if (pathname.startsWith("/brag-sheet")) return "Brag Sheet";
       if (pathname.startsWith("/about")) return "Résumé";
       if (pathname.startsWith("/blog")) return "Writing";
       if (pathname.startsWith("/privacy")) return "Privacy";

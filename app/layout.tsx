@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono, Unbounded } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
 import { getProfile } from "@/lib/data/profile";
+import { getCertifications } from "@/lib/data/certifications";
 import { getMediaUrl } from "@/lib/supabase/storage";
 import "./globals.css";
 
@@ -49,6 +50,10 @@ export const metadata: Metadata = {
     "full stack developer",
     "NestJS developer",
     "Next.js developer",
+    "DeleDev",
+    "engineering brag sheet",
+    "fintech backend engineer",
+    "multi-tenant SaaS architect",
   ],
   authors: [{ name: "Ayodele John", url: SITE_URL }],
   creator: "Ayodele John",
@@ -87,8 +92,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
-  colorScheme: "light",
+  themeColor: "#0d0e11",
+  colorScheme: "dark",
 };
 
 // Structured data (Person + Sonaroid Organization + WebSite + ProfilePage) for
@@ -111,12 +116,67 @@ const FALLBACK_SAME_AS = [
   "https://www.instagram.com/jirovahq",
 ];
 
+const FALLBACK_CREDENTIALS = [
+  {
+    "@type": "EducationalOccupationalCredential",
+    name: "Claude Academy: AI Fluency: Framework and foundations",
+    credentialCategory: "certification",
+    dateCreated: "2026-12",
+    recognizedBy: { "@type": "Organization", name: "Anthropic" },
+  },
+  {
+    "@type": "EducationalOccupationalCredential",
+    name: "Claude Academy: Claude 101",
+    credentialCategory: "certification",
+    dateCreated: "2026-12",
+    recognizedBy: { "@type": "Organization", name: "Anthropic" },
+  },
+  {
+    "@type": "EducationalOccupationalCredential",
+    name: "AWS Certified Developer - Associate",
+    credentialCategory: "certification",
+    dateCreated: "2024-01",
+    recognizedBy: { "@type": "Organization", name: "Amazon Web Services" },
+  },
+  {
+    "@type": "EducationalOccupationalCredential",
+    name: "Google Associate Cloud Engineer",
+    credentialCategory: "certification",
+    dateCreated: "2023-01",
+    recognizedBy: { "@type": "Organization", name: "Google Cloud" },
+  },
+  {
+    "@type": "EducationalOccupationalCredential",
+    name: "Certified ScrumMaster",
+    credentialCategory: "certification",
+    dateCreated: "2023-01",
+    recognizedBy: { "@type": "Organization", name: "Scrum Alliance" },
+  },
+];
+
 async function buildJsonLd() {
-  const profile = await getProfile();
+  const [profile, certifications] = await Promise.all([
+    getProfile(),
+    getCertifications(),
+  ]);
   const headshotUrl = getMediaUrl(profile?.headshot_path);
   const sameAs = (profile?.social_links ?? [])
     .filter((s) => s.url && s.url !== "#")
     .map((s) => s.url);
+
+  const hasCredential =
+    certifications.length > 0
+      ? certifications.map((cert) => ({
+          "@type": "EducationalOccupationalCredential",
+          name: cert.name,
+          credentialCategory: "certification",
+          ...(cert.issue_date && { dateCreated: cert.issue_date.slice(0, 7) }),
+          ...(cert.issuer && {
+            recognizedBy: { "@type": "Organization", name: cert.issuer },
+          }),
+          ...(cert.credential_url && { url: cert.credential_url }),
+        }))
+      : FALLBACK_CREDENTIALS;
 
   return {
     "@context": "https://schema.org",
@@ -140,26 +200,7 @@ async function buildJsonLd() {
           { "@type": "CollegeOrUniversity", name: "University of Benin" },
           { "@type": "EducationalOrganization", name: "Xoft Tech Academy" },
         ],
-        hasCredential: [
-          {
-            "@type": "EducationalOccupationalCredential",
-            name: "AWS Certified Developer - Associate",
-            credentialCategory: "certification",
-            dateCreated: "2024-01",
-          },
-          {
-            "@type": "EducationalOccupationalCredential",
-            name: "Google Associate Cloud Engineer",
-            credentialCategory: "certification",
-            dateCreated: "2023-01",
-          },
-          {
-            "@type": "EducationalOccupationalCredential",
-            name: "Certified ScrumMaster",
-            credentialCategory: "certification",
-            dateCreated: "2023-01",
-          },
-        ],
+        hasCredential,
         knowsAbout: [
           "Frontend Engineering",
           "Backend Engineering",

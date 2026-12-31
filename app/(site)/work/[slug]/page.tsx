@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
 import { getProjectBySlug, getRelatedProjects } from "@/lib/data/projects";
+import { getBragProject } from "@/lib/brag-sheet";
 import { getMediaUrl } from "@/lib/supabase/storage";
 import { GradientPlaceholder } from "@/components/site/GradientPlaceholder";
 import { ProjectCard } from "@/components/site/ProjectCard";
@@ -20,6 +21,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   const related = await getRelatedProjects(project.id, 2);
   const imageUrl = getMediaUrl(project.cover_image_path);
+  const bragProject = getBragProject(project.slug);
 
   const projectJsonLd = {
     "@context": "https://schema.org",
@@ -112,6 +114,15 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   <span>Visit live site</span>
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
+              )}
+              {bragProject && (
+                <Link
+                  href={`/brag-sheet/${bragProject.slug}`}
+                  className="inline-flex h-[46px] items-center gap-2 rounded-[8px] border border-white/20 bg-white/5 px-6 text-[14px] font-medium text-white transition-colors hover:border-[#d6dce6]/55 hover:bg-white/10"
+                >
+                  <span>Engineering brag sheet</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
               )}
               {project.repo_url && (
                 <a

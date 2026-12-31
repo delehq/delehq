@@ -197,6 +197,14 @@ export function Footer({
                   </li>
                   <li>
                     <Link
+                      href="/brag-sheet"
+                      className="group inline-block transition-colors hover:text-cinema-mint"
+                    >
+                      <RollingText>Brag sheet</RollingText>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
                       href="/about"
                       className="group inline-block transition-colors hover:text-cinema-mint"
                     >
