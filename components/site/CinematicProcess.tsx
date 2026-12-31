@@ -6,7 +6,7 @@ import { SectionRule } from "@/components/site/SectionRule";
 import { ScrollColorText } from "@/components/ui/ScrollColorText";
 
 type ProcessStep = {
-  id: string;
+  id: "discover" | "architect" | "validate" | "deliver";
   title: string;
   subtitle: string;
   description: string;
@@ -16,123 +16,233 @@ const PROCESS_STEPS: ProcessStep[] = [
   {
     id: "discover",
     title: "Discover",
-    subtitle: "Scope & system blueprint",
+    subtitle: "Understand & define.",
     description:
-      "Audit workflows, edge cases, data boundaries, and delivery milestones before writing a single line of production code.",
+      "Explore the problem, audit workflows and edge cases, and establish a clear technical direction before writing code.",
   },
   {
     id: "architect",
     title: "Architect",
-    subtitle: "Interfaces, APIs & schemas",
+    subtitle: "Structure & design.",
     description:
-      "Design typed contracts, resilient database models, and clean UI systems so frontend and backend move in lockstep.",
+      "Translate requirements into typed API contracts, resilient data models, and cohesive interfaces that scale cleanly.",
   },
   {
-    id: "engineer",
-    title: "Engineer",
-    subtitle: "Iterative weekly builds",
+    id: "validate",
+    title: "Validate",
+    subtitle: "Build & refine.",
     description:
-      "Ship production-grade code in verifiable sprints with automated tests, AI integrations, and real staging previews.",
+      "Ship working weekly milestones with automated tests, real staging previews, and tight feedback loops.",
   },
   {
-    id: "scale",
+    id: "deliver",
     title: "Deliver",
-    subtitle: "Cloud launch & handoff",
+    subtitle: "Deploy & evolve.",
     description:
-      "Deploy with CI/CD, observability, security checks, and clean documentation so your team owns a durable platform.",
+      "Launch on production cloud infrastructure with CI/CD, observability, and clean handoff as the product grows.",
   },
 ];
 
-function ProcessSchematic({ id }: { id: string }) {
+// Deterministic sweeping diagonal contour lines (bottom-left to top-right)
+const WAVE_LINES = Array.from({ length: 26 }, (_, i) => {
+  const offset = -140 + i * 19;
+  return {
+    id: i,
+    d: `M ${offset} 220 C ${offset + 70} 150, ${offset + 95} 75, ${offset + 185} -20`,
+  };
+});
+
+function AnimatedProcessGlyph({ id }: { id: ProcessStep["id"] }) {
+  if (id === "discover") {
+    // 12-petal geometric compass/daisy continuously rotating
+    const petals = Array.from({ length: 12 }, (_, i) => i * 30);
+    return (
+      <motion.svg
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+        className="h-14 w-14 text-white"
+      >
+        <circle cx="32" cy="32" r="5" />
+        {petals.map((deg) => (
+          <ellipse
+            key={deg}
+            cx="32"
+            cy="17"
+            rx="3.2"
+            ry="9.5"
+            transform={`rotate(${deg} 32 32)`}
+          />
+        ))}
+      </motion.svg>
+    );
+  }
+
+  if (id === "architect") {
+    // Interlocking 3-ring Venn diagram breathing & gently orbiting
+    return (
+      <motion.svg
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        aria-hidden="true"
+        animate={{ rotate: [0, 360] }}
+        transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+        className="h-14 w-14 text-white"
+      >
+        <motion.circle
+          cx="32"
+          cy="24"
+          r="11.5"
+          animate={{ cy: [24, 22.5, 24] }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.circle
+          cx="24.5"
+          cy="37"
+          r="11.5"
+          animate={{ cx: [24.5, 23.2, 24.5] }}
+          transition={{
+            duration: 3.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 0.4,
+          }}
+        />
+        <motion.circle
+          cx="39.5"
+          cy="37"
+          r="11.5"
+          animate={{ cx: [39.5, 40.8, 39.5] }}
+          transition={{
+            duration: 3.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 0.8,
+          }}
+        />
+      </motion.svg>
+    );
+  }
+
+  if (id === "validate") {
+    // Precision dial gauge with live sweeping needle
+    return (
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-14 w-14 text-white"
+      >
+        <path d="M12 43a21 21 0 1 1 40 0l-6 4a15 15 0 0 0-28 0l-6-4Z" />
+        {/* Dial ticks */}
+        <line x1="32" y1="20" x2="32" y2="24" />
+        <line x1="19" y1="26" x2="22" y2="29" />
+        <line x1="45" y1="26" x2="42" y2="29" />
+        <line x1="15" y1="36" x2="19" y2="36" />
+        <line x1="49" y1="36" x2="45" y2="36" />
+        {/* Animated sweeping needle */}
+        <motion.line
+          x1="32"
+          y1="38"
+          x2="42"
+          y2="25"
+          strokeWidth="2"
+          style={{ originX: "32px", originY: "38px" }}
+          animate={{ rotate: [-52, 24, -18, 34, -52] }}
+          transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <circle cx="32" cy="38" r="2.6" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+
+  // Deliver: dual interlocking speech/deploy frames gently floating
   return (
     <svg
-      viewBox="0 0 220 220"
-      className="h-full w-full"
+      viewBox="0 0 64 64"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
+      className="h-14 w-14 text-white"
     >
-      {/* Crisp architectural schematic grid */}
-      <g stroke="rgba(255,255,255,0.08)" strokeWidth="1">
-        <line x1="0" y1="55" x2="220" y2="55" />
-        <line x1="0" y1="110" x2="220" y2="110" />
-        <line x1="0" y1="165" x2="220" y2="165" />
-        <line x1="55" y1="0" x2="55" y2="220" />
-        <line x1="110" y1="0" x2="110" y2="220" />
-        <line x1="165" y1="0" x2="165" y2="220" />
-      </g>
-
-      {id === "discover" && (
-        <motion.g
-          stroke="#ffffff"
-          fill="none"
-          strokeWidth="1.5"
-          initial={{ pathLength: 0.2, opacity: 0.6 }}
-          whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <circle cx="110" cy="110" r="62" strokeOpacity="0.35" />
-          <circle cx="110" cy="110" r="36" stroke="#9aa5b4" />
-          <line x1="110" y1="30" x2="110" y2="190" strokeOpacity="0.45" />
-          <line x1="30" y1="110" x2="190" y2="110" strokeOpacity="0.45" />
-          <circle cx="110" cy="110" r="6" fill="#e2e8f0" stroke="none" />
-        </motion.g>
-      )}
-
-      {id === "architect" && (
-        <motion.g
-          stroke="#ffffff"
-          fill="none"
-          strokeWidth="1.5"
-          initial={{ opacity: 0.6 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.8 }}
-        >
-          <rect x="44" y="46" width="132" height="44" rx="8" stroke="#9aa5b4" />
-          <rect x="44" y="130" width="58" height="44" rx="8" strokeOpacity="0.7" />
-          <rect x="118" y="130" width="58" height="44" rx="8" strokeOpacity="0.7" />
-          <path d="M110 90 V112 M73 112 H147 M73 112 V130 M147 112 V130" stroke="#e2e8f0" />
-        </motion.g>
-      )}
-
-      {id === "engineer" && (
-        <motion.g
-          stroke="#ffffff"
-          fill="none"
-          strokeWidth="1.5"
-          initial={{ opacity: 0.6 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.8 }}
-        >
-          <path d="M78 78 L46 110 L78 142" stroke="#e2e8f0" strokeWidth="2" />
-          <path d="M142 78 L174 110 L142 142" stroke="#e2e8f0" strokeWidth="2" />
-          <line x1="122" y1="68" x2="98" y2="152" stroke="#9aa5b4" strokeWidth="1.8" />
-        </motion.g>
-      )}
-
-      {id === "scale" && (
-        <motion.g
-          stroke="#ffffff"
-          fill="none"
-          strokeWidth="1.5"
-          initial={{ opacity: 0.6 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.8 }}
-        >
-          <path
-            d="M42 158 L84 126 L122 138 L178 68"
-            stroke="#e2e8f0"
-            strokeWidth="2"
-          />
-          <polyline points="154,68 178,68 178,92" stroke="#e2e8f0" strokeWidth="2" />
-          <circle cx="84" cy="126" r="4" fill="#9aa5b4" stroke="none" />
-          <circle cx="122" cy="138" r="4" fill="#9aa5b4" stroke="none" />
-          <line x1="42" y1="176" x2="178" y2="176" strokeOpacity="0.35" />
-        </motion.g>
-      )}
+      <motion.path
+        d="M14 18h24v18H26l-6 5v-5h-6V18Z"
+        animate={{ y: [0, -2.5, 0] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.path
+        d="M28 28h22v18h-5v5l-6-5H28V28Z"
+        animate={{ y: [0, 2.5, 0] }}
+        transition={{
+          duration: 3.4,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 0.4,
+        }}
+      />
     </svg>
+  );
+}
+
+function FlowingWavePanel({
+  id,
+  delayIndex,
+}: {
+  id: ProcessStep["id"];
+  delayIndex: number;
+}) {
+  return (
+    <div className="relative flex aspect-[1.48/1] w-full items-center justify-center overflow-hidden bg-[#0f1116]">
+      {/* Animated flowing diagonal contour waves */}
+      <motion.svg
+        viewBox="0 0 320 216"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        animate={{ x: [0, 19, 0] }}
+        transition={{
+          duration: 7 + delayIndex * 0.8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="pointer-events-none absolute -inset-x-6 inset-y-0 h-full w-[calc(100%+48px)] text-white/[0.18] transition-colors duration-500 group-hover:text-[#d6dce6]/35"
+      >
+        {WAVE_LINES.map((line) => (
+          <path
+            key={line.id}
+            d={line.d}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        ))}
+      </motion.svg>
+
+      {/* Subtle radial obsidian vignette behind icon so wireframe reads crisp */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(13,14,17,0.72)_0%,rgba(13,14,17,0.18)_48%,rgba(13,14,17,0.55)_100%)]"
+      />
+
+      {/* Centered live animated wireframe glyph */}
+      <div className="relative z-10 transition-transform duration-300 group-hover:scale-110">
+        <AnimatedProcessGlyph id={id} />
+      </div>
+    </div>
   );
 }
 
@@ -150,44 +260,47 @@ export function CinematicProcess() {
 
         <div ref={headingRef} className="mb-14 max-w-[980px] tablet:mb-20">
           <ScrollColorText
-            text="From complex requirements to dependable production software."
+            text="From complex ideas to dependable digital systems."
             progress={scrollYProgress}
             range={[0, 1]}
-            highlights={["production software."]}
+            highlights={["dependable digital systems."]}
             className="font-geist text-[clamp(34px,4.5vw,70px)] leading-[1.06] font-normal tracking-[-0.04em] text-balance"
           />
         </div>
 
-        {/* 2x2 Architectural Methodology Grid */}
-        <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
-          {PROCESS_STEPS.map((step) => (
-            <article
+        {/* 2x2 Borderless Flowing-Wave Editorial Grid */}
+        <div className="grid grid-cols-1 gap-x-10 gap-y-12 desktop:grid-cols-2 desktop:gap-x-12 desktop:gap-y-14">
+          {PROCESS_STEPS.map((step, idx) => (
+            <motion.article
               key={step.id}
-              className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-white/12 bg-cinema-surface transition-colors hover:border-white/25 tablet:grid-cols-12"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{
+                duration: 0.55,
+                delay: idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="group grid grid-cols-1 items-center gap-6 tablet:grid-cols-12 tablet:gap-8"
             >
-              {/* Left geometric blueprint panel */}
-              <div className="relative flex min-h-[190px] items-center justify-center border-b border-white/10 bg-[#0b0c0f] p-4 tablet:col-span-5 tablet:min-h-[240px] tablet:border-r tablet:border-b-0">
-                <div className="h-[180px] w-[180px] overflow-hidden rounded-xl border border-white/8">
-                  <ProcessSchematic id={step.id} />
-                </div>
+              {/* Left animated flowing diagonal contour wave canvas */}
+              <div className="tablet:col-span-6">
+                <FlowingWavePanel id={step.id} delayIndex={idx} />
               </div>
 
-              {/* Right narrative copy */}
-              <div className="flex flex-col justify-between p-6 tablet:col-span-7 tablet:p-8">
-                <div>
-                  <h3 className="font-geist text-[clamp(24px,2.2vw,32px)] leading-[1.1] font-medium tracking-[-0.03em] text-white">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] text-cinema-sage">
-                    {step.subtitle}
-                  </p>
-                </div>
-
-                <p className="mt-8 font-mono-code text-[12px] leading-[1.65] tracking-[0.03em] text-white/70 uppercase">
+              {/* Right clean stacked typography */}
+              <div className="flex flex-col justify-center tablet:col-span-6">
+                <h3 className="font-geist text-[24px] leading-[1.15] font-medium tracking-[-0.025em] text-white tablet:text-[26px]">
+                  {step.title}
+                </h3>
+                <p className="mt-0.5 font-geist text-[22px] leading-[1.18] font-normal tracking-[-0.025em] text-white/45 tablet:text-[24px]">
+                  {step.subtitle}
+                </p>
+                <p className="mt-4 max-w-[34ch] font-mono-code text-[11px] leading-[1.65] tracking-[0.03em] text-white/62 uppercase">
                   {step.description}
                 </p>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>

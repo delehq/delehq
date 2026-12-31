@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ayodele John — Software Engineer",
-    short_name: "Ayodele John",
+    name: "DeleDev — Ayodele Miracle John",
+    short_name: "DeleDev",
     description:
-      "Ayodele John is a software engineer building frontend web apps, backend APIs, mobile apps, and cloud infrastructure.",
+      "Ayodele Miracle John (DeleDev) is a software engineer building production web apps, backend APIs, fintech systems, mobile apps, and cloud infrastructure.",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf7f3",
-    theme_color: "#111111",
+    background_color: "#0d0e11",
+    theme_color: "#0d0e11",
     icons: [
       {
         src: "/icon",

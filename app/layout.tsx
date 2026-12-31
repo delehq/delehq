@@ -359,7 +359,7 @@ export default async function RootLayout({
       lang="en"
       className={`${archivo.variable} ${geist.variable} ${geistMono.variable} ${unbounded.variable}`}
     >
-      <body className="bg-cream text-black font-archivo antialiased">
+      <body className="bg-[#0d0e11] text-[#f4f6fa] font-geist antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -384,11 +384,11 @@ function ToolLineGlyph({ name, category }: { name: string; category: string }) {
       viewBox="0 0 48 48"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.4"
+      strokeWidth="2.25"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="tool-glyph-svg h-12 w-12 text-[#e6ebf2] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:text-white"
+      className="tool-glyph-svg h-16 w-16 text-[#e6ebf2] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:text-white tablet:h-[72px] tablet:w-[72px]"
     >
       {renderPaths()}
     </svg>
@@ -707,7 +707,7 @@ export function CinematicExperience({
                     } as CSSProperties
                   }
                   className={cn(
-                    "tool-tile group flex min-h-[168px] flex-col items-start justify-between border-r border-b border-white/14 p-5 text-left transition-colors duration-200 hover:bg-white/[0.04] tablet:min-h-[188px] tablet:p-6",
+                    "tool-tile group flex min-h-[200px] flex-col items-start justify-between border-r border-b border-white/14 p-5 text-left transition-colors duration-200 hover:bg-white/[0.04] tablet:min-h-[228px] tablet:p-6",
                     toolsVisible && "tool-tile-visible",
                   )}
                 >

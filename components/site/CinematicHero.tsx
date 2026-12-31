@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useLenis } from "lenis/react";
-import { ArrowDown, ArrowUpRight, Maximize2, X } from "lucide-react";
-import { RollingText } from "@/components/ui/RollingText";
+import { ArrowUpRight, Maximize2, X } from "lucide-react";
 import { GradientPlaceholder } from "@/components/site/GradientPlaceholder";
 import { ParticleWordmark } from "@/components/site/ParticleWordmark";
 import { cn } from "@/lib/utils";
@@ -68,7 +67,12 @@ export function CinematicHero({
     };
   }, [galleryOpen, lenis]);
 
-  const displayName = fullName.toUpperCase();
+  const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
+  const displayName = (
+    nameParts.length >= 3
+      ? `${nameParts[0]} ${nameParts[nameParts.length - 1]}`
+      : fullName
+  ).toUpperCase();
   const formattedTagline =
     tagline === tagline.toUpperCase()
       ? "Software Engineer & Systems Architect"
@@ -136,43 +140,41 @@ export function CinematicHero({
               as="h1"
               radius={56}
               sweepOnEnter
-              className="font-display text-[clamp(38px,8.6vw,146px)] leading-[0.88] font-bold tracking-[-0.03em] text-white uppercase"
+              className="font-display text-[clamp(34px,9.2vw,154px)] leading-[0.9] font-bold tracking-[-0.03em] text-white uppercase tablet:whitespace-nowrap"
             />
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 tablet:mt-6 tablet:flex-row tablet:items-end tablet:justify-between">
-            <p className="max-w-[46ch] text-[15px] leading-[1.55] text-white/75 tablet:text-[16px]">
-              Custom software engineering, scalable backend architecture, and
-              production AI systems built for ambitious teams worldwide.
-            </p>
-            <p className="shrink-0 font-geist text-[clamp(18px,1.7vw,26px)] leading-[1.15] font-semibold tracking-[-0.02em] text-cinema-mint tablet:text-right">
+          <div className="mt-4 flex justify-end tablet:mt-5">
+            <p className="shrink-0 font-geist text-[clamp(18px,1.7vw,26px)] leading-[1.15] font-semibold tracking-[-0.02em] text-cinema-mint text-right">
               {formattedTagline}
             </p>
           </div>
         </div>
 
-        {/* Bottom Dock: Left expanding Recent Projects accordion + Right scroll/CTA */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1640px] flex-col items-start justify-between gap-6 border-t border-white/12 pt-5 desktop:flex-row desktop:items-end">
+        {/* Bottom Dock: Left expanding Recent Projects accordion */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1640px] flex-col items-start justify-between gap-6 pt-4 desktop:flex-row desktop:items-end">
           {/* Bottom-left Recent Projects Accordion Dock */}
           {dockProjects.length > 0 ? (
             <div
-              className="w-full max-w-[720px]"
+              className="w-full max-w-[780px]"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
             >
-              <div className="mb-3 flex items-center justify-between gap-4 font-mono-code text-[11px] tracking-[0.06em] text-white/70 uppercase">
-                <span>RECENT PROJECTS</span>
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <span className="font-geist text-[12px] font-bold tracking-[0.05em] text-white uppercase">
+                  RECENT PROJECTS
+                </span>
                 <button
                   type="button"
                   onClick={() => setGalleryOpen(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-white/80 transition-colors hover:text-cinema-mint"
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-geist text-[12px] font-bold tracking-[0.05em] text-white/90 uppercase transition-colors hover:text-cinema-mint"
                 >
-                  <span>EXPAND [{String(projects.length).padStart(2, "0")}]</span>
-                  <Maximize2 size={12} aria-hidden="true" />
+                  <span>EXPAND</span>
+                  <Maximize2 size={13} strokeWidth={2.2} aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex h-[108px] w-full gap-2 tablet:h-[126px]">
+              <div className="flex h-[156px] w-full gap-2.5 tablet:h-[188px] desktop:h-[206px]">
                 {dockProjects.map((project, idx) => {
                   const isActive = idx === activeIdx;
                   return (
@@ -182,10 +184,8 @@ export function CinematicHero({
                       onMouseEnter={() => setActiveIdx(idx)}
                       onFocus={() => setActiveIdx(idx)}
                       className={cn(
-                        "group relative h-full overflow-hidden rounded-[10px] border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                        isActive
-                          ? "flex-[2.8] border-white/35"
-                          : "flex-[0.85] border-white/12 hover:border-white/30",
+                        "group relative h-full overflow-hidden rounded-none bg-[#15171c] transition-[flex-grow,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                        isActive ? "flex-[3.4]" : "flex-[0.82]",
                       )}
                     >
                       {project.imageUrl ? (
@@ -193,56 +193,78 @@ export function CinematicHero({
                           src={project.imageUrl}
                           alt={project.title}
                           fill
-                          sizes="(min-width: 1280px) 320px, 45vw"
+                          sizes="(min-width: 1280px) 440px, 60vw"
                           className={cn(
-                            "object-cover transition-transform duration-700",
+                            "object-cover transition-all duration-700",
                             isActive
-                              ? "scale-100 brightness-90"
-                              : "scale-110 brightness-50 group-hover:brightness-75",
+                              ? "scale-100 grayscale-0 brightness-100"
+                              : "scale-110 grayscale brightness-[0.55] contrast-105 group-hover:brightness-75",
                           )}
                         />
                       ) : (
                         <GradientPlaceholder
                           seed={project.title}
-                          className="h-full w-full"
+                          className={cn(
+                            "h-full w-full transition-all duration-500",
+                            !isActive && "grayscale brightness-60",
+                          )}
                         />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c0f]/92 via-[#0b0c0f]/25 to-transparent" />
 
+                      {/* Subtle dark obsidian tint on inactive slices + bottom scrim on active */}
                       <div
                         className={cn(
-                          "absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 transition-opacity duration-300",
-                          isActive ? "opacity-100" : "opacity-0",
+                          "absolute inset-0 transition-opacity duration-500",
+                          isActive
+                            ? "bg-gradient-to-t from-[#090a0d]/90 via-[#090a0d]/15 to-transparent"
+                            : "bg-[#12161d]/35",
+                        )}
+                      />
+
+                      {/* Floating top-right white rounded-square arrow badge (active only) */}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-[6px] bg-white text-[#0d0e11] shadow-sm transition-all duration-300 tablet:top-3.5 tablet:right-3.5 tablet:h-9 tablet:w-9",
+                          isActive
+                            ? "translate-y-0 scale-100 opacity-100 group-hover:bg-[#d6dce6]"
+                            : "pointer-events-none -translate-y-1 scale-90 opacity-0",
                         )}
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-[13px] font-medium text-white">
-                            {project.title}
-                          </p>
-                          <p className="truncate font-mono-code text-[10px] tracking-[0.04em] text-white/70 uppercase">
-                            {project.category}
-                          </p>
-                        </div>
-                        <ArrowUpRight
-                          size={14}
-                          aria-hidden="true"
-                          className="shrink-0 text-cinema-mint"
-                        />
+                        <ArrowUpRight size={17} strokeWidth={2.2} />
+                      </span>
+
+                      {/* Bold bottom-left project title (active only) */}
+                      <div
+                        className={cn(
+                          "absolute inset-x-4 bottom-3.5 z-10 transition-all duration-300 tablet:inset-x-5 tablet:bottom-4",
+                          isActive
+                            ? "translate-y-0 opacity-100"
+                            : "pointer-events-none translate-y-2 opacity-0",
+                        )}
+                      >
+                        <p className="truncate font-geist text-[20px] leading-[1.1] font-bold tracking-[-0.03em] text-white drop-shadow-sm tablet:text-[26px]">
+                          {project.title}
+                        </p>
                       </div>
 
-                      {/* Auto-cycle sage progress bar */}
+                      {/* Auto-advancing bottom brushed-platinum progress hairline */}
                       {isActive && (
-                        <motion.span
-                          key={`${project.id}-${paused ? "paused" : "run"}`}
+                        <span
                           aria-hidden="true"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: paused ? 1 : 1 }}
-                          transition={{
-                            duration: paused ? 0.2 : CYCLE_MS / 1000,
-                            ease: "linear",
-                          }}
-                          className="absolute right-0 bottom-0 left-0 h-[2.5px] origin-left bg-cinema-sage"
-                        />
+                          className="absolute right-0 bottom-0 left-0 z-20 h-[3px] bg-white/15"
+                        >
+                          <motion.span
+                            key={`${project.id}-${paused ? "paused" : "run"}`}
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{
+                              duration: paused ? 0.2 : CYCLE_MS / 1000,
+                              ease: "linear",
+                            }}
+                            className="block h-full w-full origin-left bg-[#d6dce6]"
+                          />
+                        </span>
                       )}
                     </Link>
                   );
@@ -252,29 +274,6 @@ export function CinematicHero({
           ) : (
             <div />
           )}
-
-          {/* Bottom-right actions */}
-          <div className="flex w-full items-center justify-between gap-6 desktop:w-auto desktop:justify-end">
-            <a
-              href="#about"
-              className="inline-flex items-center gap-2 font-mono-code text-[11px] tracking-[0.06em] text-white/70 uppercase transition-colors hover:text-white"
-            >
-              <ArrowDown size={13} aria-hidden="true" />
-              <span>Scroll to explore</span>
-            </a>
-
-            <Link
-              href="/#contact"
-              className="group inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-cinema-sage px-5 text-[14px] font-semibold text-cinema-deep transition-colors hover:bg-white"
-            >
-              <RollingText>Start a project</RollingText>
-              <ArrowUpRight
-                size={15}
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </Link>
-          </div>
         </div>
       </section>
 

@@ -851,6 +851,15 @@ export function CinematicContact({
                 <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             ))}
+            <a
+              href="https://wa.me/2347052207106"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 underline hover:text-white"
+            >
+              <span>WHATSAPP</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
             {resumeUrl && (
               <a
                 href={resumeUrl}

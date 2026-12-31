@@ -14,13 +14,14 @@ export type ShowcaseProject = {
   imageUrl: string | null;
 };
 
+// Fallback luminous ambient washes when a project has no uploaded cover artwork yet
 const AMBIENT_THEMES = [
-  "radial-gradient(ellipse at 50% 42%, rgba(188, 92, 42, 0.52) 0%, rgba(44, 24, 15, 0.92) 60%, #151414 100%)",
-  "radial-gradient(ellipse at 50% 42%, rgba(46, 98, 178, 0.52) 0%, rgba(18, 30, 56, 0.92) 60%, #141518 100%)",
-  "radial-gradient(ellipse at 50% 42%, rgba(56, 124, 88, 0.52) 0%, rgba(17, 36, 26, 0.92) 60%, #131715 100%)",
-  "radial-gradient(ellipse at 50% 42%, rgba(146, 52, 68, 0.50) 0%, rgba(38, 16, 22, 0.92) 60%, #161415 100%)",
-  "radial-gradient(ellipse at 50% 42%, rgba(92, 74, 158, 0.48) 0%, rgba(25, 21, 44, 0.92) 60%, #151418 100%)",
-  "radial-gradient(ellipse at 50% 42%, rgba(126, 134, 68, 0.46) 0%, rgba(30, 34, 18, 0.92) 60%, #151714 100%)",
+  "radial-gradient(ellipse at 50% 45%, #8a4a24 0%, #4d2612 55%, #1c0f08 100%)",
+  "radial-gradient(ellipse at 50% 45%, #2b548a 0%, #162a4a 55%, #0c1422 100%)",
+  "radial-gradient(ellipse at 50% 45%, #2a634b 0%, #143628 55%, #0b1913 100%)",
+  "radial-gradient(ellipse at 50% 45%, #7a3142 0%, #401822 55%, #1a0b0f 100%)",
+  "radial-gradient(ellipse at 50% 45%, #4f4184 0%, #272046 55%, #110e1f 100%)",
+  "radial-gradient(ellipse at 50% 45%, #485468 0%, #222834 55%, #0f1218 100%)",
 ];
 
 export function CinematicWorkStack({
@@ -41,13 +42,13 @@ export function CinematicWorkStack({
           return (
             <article
               key={project.id}
-              className="sticky top-0 flex min-h-[86svh] w-full items-center justify-center overflow-hidden border-t border-white/12 px-5 py-16 tablet:min-h-[94svh] tablet:px-10 desktop:px-12"
+              className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden px-5 py-14 tablet:px-10 desktop:px-12"
               style={{
                 zIndex: idx + 1,
                 background: ambient,
               }}
             >
-              {/* Color-matched blurred full-bleed ambient canvas */}
+              {/* Full-bleed luminous ambient aura projected directly from the project's artwork */}
               {project.imageUrl && (
                 <div
                   aria-hidden="true"
@@ -58,34 +59,27 @@ export function CinematicWorkStack({
                     alt=""
                     fill
                     sizes="100vw"
-                    className="scale-125 object-cover opacity-35 blur-3xl saturate-125"
+                    className="scale-125 object-cover opacity-95 blur-[90px] saturate-150 brightness-[0.82]"
                   />
-                  <div className="absolute inset-0 bg-[#121413]/58" />
+                  {/* Soft vignette so captions remain legible against any bright artwork */}
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(0,0,0,0.06)_0%,rgba(0,0,0,0.34)_75%,rgba(0,0,0,0.52)_100%)]" />
                 </div>
               )}
 
-              {/* Centered viewfinder project showcase */}
-              <div className="relative z-10 mx-auto w-full max-w-[1160px]">
-                <div className="mb-4 flex items-center justify-between font-mono-code text-[11px] tracking-[0.06em] text-white/75 uppercase">
-                  <span>
-                    PROJECT {String(idx + 1).padStart(2, "0")} /{" "}
-                    {String(projects.length).padStart(2, "0")}
-                  </span>
-                  <span className="tabular-nums">{project.year}</span>
-                </div>
-
+              {/* Pure centered floating exhibition plate */}
+              <div className="relative z-10 mx-auto w-full max-w-[760px] desktop:max-w-[820px]">
                 <Link
                   href={`/work/${project.slug}`}
-                  className="group relative block"
+                  className="group block focus:outline-none"
                 >
-                  {/* Sharp 16:10 artwork container with viewfinder brackets */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-white/18 bg-[#121413]">
+                  {/* Unobstructed artwork frame — no overlays or icons blocking the visual */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[#121418] shadow-[0_32px_90px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]">
                     {project.imageUrl ? (
                       <Image
                         src={project.imageUrl}
                         alt={project.title}
                         fill
-                        sizes="(min-width: 1280px) 1160px, 92vw"
+                        sizes="(min-width: 1280px) 820px, 90vw"
                         className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                       />
                     ) : (
@@ -96,50 +90,33 @@ export function CinematicWorkStack({
                       />
                     )}
 
-                    {/* Subtle dark wash on hover */}
-                    <div className="absolute inset-0 bg-black/15 transition-colors duration-300 group-hover:bg-black/30" />
-
-                    {/* Four crisp white viewfinder corner brackets */}
+                    {/* Subtle white viewfinder corners appear only on hover */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-4 left-4 h-5 w-5 border-t-2 border-l-2 border-white/85 transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1 tablet:top-6 tablet:left-6 tablet:h-6 tablet:w-6"
+                      className="pointer-events-none absolute top-4 left-4 h-4 w-4 border-t-[1.5px] border-l-[1.5px] border-white/85 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-4 right-4 h-5 w-5 border-t-2 border-r-2 border-white/85 transition-transform duration-300 group-hover:-translate-x-1 group-hover:translate-y-1 tablet:top-6 tablet:right-6 tablet:h-6 tablet:w-6"
+                      className="pointer-events-none absolute top-4 right-4 h-4 w-4 border-t-[1.5px] border-r-[1.5px] border-white/85 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-4 left-4 h-5 w-5 border-b-2 border-l-2 border-white/85 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 tablet:bottom-6 tablet:left-6 tablet:h-6 tablet:w-6"
+                      className="pointer-events-none absolute bottom-4 left-4 h-4 w-4 border-b-[1.5px] border-l-[1.5px] border-white/85 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-4 bottom-4 h-5 w-5 border-r-2 border-b-2 border-white/85 transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1 tablet:right-6 tablet:bottom-6 tablet:h-6 tablet:w-6"
+                      className="pointer-events-none absolute right-4 bottom-4 h-4 w-4 border-r-[1.5px] border-b-[1.5px] border-white/85 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     />
-
-                    {/* Centered frosted circular launch button */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:border-cinema-mint group-hover:bg-cinema-sage group-hover:text-cinema-deep tablet:h-20 tablet:w-20">
-                        <ArrowUpRight size={26} aria-hidden="true" />
-                      </span>
-                    </div>
                   </div>
 
-                  {/* Two-column caption bar directly below frame */}
-                  <div className="mt-5 flex flex-col justify-between gap-2 tablet:flex-row tablet:items-baseline">
-                    <h3 className="font-geist text-[clamp(24px,2.8vw,38px)] leading-[1.1] font-medium tracking-[-0.03em] text-white transition-colors group-hover:text-cinema-mint">
+                  {/* Minimal two-column gallery caption directly beneath the frame */}
+                  <div className="mt-3.5 flex items-baseline justify-between gap-4 px-0.5">
+                    <h3 className="font-geist text-[15px] leading-[1.3] font-medium tracking-[-0.01em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] tablet:text-[16px]">
                       {project.title}
                     </h3>
-                    <div className="flex items-center gap-4 text-[14px] text-white/75 tablet:text-[15px]">
-                      <span>{project.category}</span>
-                      <span
-                        aria-hidden="true"
-                        className="h-1 w-1 rounded-full bg-cinema-sage"
-                      />
-                      <span className="font-mono-code text-[12px] tracking-[0.04em] text-cinema-mint uppercase">
-                        Case study
-                      </span>
-                    </div>
+                    <p className="text-right font-geist text-[14px] leading-[1.3] text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] tablet:text-[15px]">
+                      {project.category}
+                    </p>
                   </div>
                 </Link>
               </div>

@@ -57,9 +57,9 @@ export function ScrollColorText({
   progress,
   range,
   className,
-  fromColor = "rgba(255,255,255,0.22)",
-  toColor = "rgba(255,255,255,0.92)",
-  highlightColor = "#ffffff",
+  fromColor = "rgba(255,255,255,0.28)",
+  toColor = "#ffffff",
+  highlightColor = "#7dd3fc",
   highlights = [],
 }: ScrollColorTextProps) {
   const words = text.split(" ");

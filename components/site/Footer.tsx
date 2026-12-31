@@ -101,19 +101,21 @@ export function Footer({
         {/* Giant Interactive Display Wordmark sandwiched between distant and foreground ridges */}
         <motion.div
           style={{ y: wordmarkY }}
-          className="relative z-20 mb-24 w-full max-w-[1640px] px-4 text-center select-none tablet:mb-16 desktop:mb-14"
+          className="relative z-20 mb-24 flex w-full max-w-[1640px] justify-center px-4 select-none tablet:mb-16 desktop:mb-14"
         >
-          <p className="font-mono-code text-[11px] tracking-[0.22em] text-cinema-mint/90 uppercase">
-            {fullName}
-          </p>
-          <div className="mt-2">
-            <ParticleWordmark
-              text="DELEDEV"
-              as="p"
-              radius={58}
-              sweepOnEnter
-              className="w-full text-center font-display text-[clamp(44px,13.5vw,216px)] leading-[0.86] font-bold tracking-[-0.03em] text-white uppercase"
-            />
+          <div className="inline-flex flex-col items-start text-left">
+            <p className="pl-1 font-mono-code text-[11px] tracking-[0.22em] text-cinema-mint/90 uppercase tablet:pl-2">
+              {fullName}
+            </p>
+            <div className="mt-2">
+              <ParticleWordmark
+                text="DELEDEV"
+                as="p"
+                radius={58}
+                sweepOnEnter
+                className="text-left font-display text-[clamp(44px,13.5vw,216px)] leading-[0.86] font-bold tracking-[-0.03em] text-white uppercase whitespace-nowrap"
+              />
+            </div>
           </div>
         </motion.div>
 

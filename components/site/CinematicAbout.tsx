@@ -96,19 +96,16 @@ export function CinematicAbout({
               text={manifesto}
               progress={scrollYProgress}
               range={[0, 1]}
+              highlightColor="#7dd3fc"
               highlights={[
-                "production-grade",
-                "production",
-                "end-to-end",
-                "full-stack",
-                "scalable",
-                "AI",
-                "cloud",
-                "fintech",
-                "payments",
-                "mobile",
-                "automation",
-                "scale",
+                "production-grade backend systems",
+                "full-stack products end-to-end",
+                "fintech systems",
+                "multi-currency payments and payouts",
+                "UI/UX direction",
+                "production software",
+                "from idea to scale",
+                "AI automation",
               ]}
               className="font-geist text-[clamp(26px,3.4vw,52px)] leading-[1.18] font-normal tracking-[-0.03em] text-balance"
             />

@@ -4,6 +4,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { FixedCtaButtons } from "@/components/site/FixedCtaButtons";
 import { DifferenceCursor } from "@/components/site/DifferenceCursor";
+import { SitePreloader } from "@/components/site/SitePreloader";
 import { getProfile } from "@/lib/data/profile";
 import { getPublishedPosts } from "@/lib/data/blog";
 import { getPublishedProjects } from "@/lib/data/projects";
@@ -23,11 +24,13 @@ export default async function SiteLayout({
   const fullName = profile?.full_name ?? "Ayodele John";
   const brand = "DELE";
   const resumeUrl = getMediaUrl(profile?.resume_path);
+  const headshotUrl = getMediaUrl(profile?.headshot_path);
   const showBlog = posts.length > 0;
 
   return (
     <SmoothScrollProvider>
       <div className="cinema-shell">
+        <SitePreloader />
         <DifferenceCursor />
         <Navbar
           brand={brand}
@@ -35,6 +38,7 @@ export default async function SiteLayout({
           projectCount={projects.length}
           postCount={posts.length}
           resumeUrl={resumeUrl}
+          headshotUrl={headshotUrl}
           contactEmail={profile?.contact_email ?? null}
         />
         <main>{children}</main>

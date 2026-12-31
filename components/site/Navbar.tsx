@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -16,6 +17,7 @@ type NavbarProps = {
   projectCount: number;
   postCount: number;
   resumeUrl?: string | null;
+  headshotUrl?: string | null;
   contactEmail?: string | null;
 };
 
@@ -42,107 +44,86 @@ type DrawerItem = {
   label: string;
   count?: string;
   caption: string;
-  eyebrow: string;
+  image: string;
+  imagePosition?: string;
+  imageFit?: "cover" | "contain";
 };
 
-function DrawerVisualPreview({ activeId }: { activeId: string }) {
+function DrawerImageStage({
+  activeItem,
+}: {
+  activeItem: DrawerItem;
+}) {
+  const isContain = activeItem.imageFit === "contain";
+
   return (
-    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#12141a]">
-      {/* Architectural vector stage that morphs cleanly per hovered menu item */}
-      <svg
-        viewBox="0 0 640 360"
-        className="h-full w-full"
+    <motion.div
+      initial={{ clipPath: "inset(0% 0% 100% 0%)", opacity: 0.6 }}
+      animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+      transition={{ duration: 0.52, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="relative aspect-[16/9] w-full overflow-hidden rounded-[4px] bg-[#15171c]"
+    >
+      <AnimatePresence mode="sync">
+        <motion.div
+          key={activeItem.id}
+          initial={{ opacity: 0, scale: isContain ? 1.03 : 1.08 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 1.02 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0"
+        >
+          {/* Seamless studio-matched blurred ambient fill when portrait is contained */}
+          {isContain && (
+            <Image
+              src={activeItem.image}
+              alt=""
+              fill
+              aria-hidden="true"
+              sizes="(min-width: 810px) 520px, 90vw"
+              className="scale-125 object-cover opacity-80 blur-2xl brightness-75"
+            />
+          )}
+
+          <motion.div
+            animate={{ scale: isContain ? [1, 1.02, 1] : [1, 1.045, 1] }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+            className="relative h-full w-full"
+          >
+            <Image
+              src={activeItem.image}
+              alt={activeItem.label}
+              fill
+              sizes="(min-width: 810px) 520px, 90vw"
+              className={cn(
+                isContain ? "object-contain object-bottom" : "object-cover",
+                !isContain && (activeItem.imagePosition ?? "object-center"),
+              )}
+              priority
+            />
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Bottom dark gradient scrim + animated caption overlaid on bottom-left */}
+      <div
         aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="nav-glow" cx="50%" cy="45%" r="60%">
-            <stop offset="0%" stopColor="#d6dce6" stopOpacity="0.2" />
-            <stop offset="65%" stopColor="#262c38" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#0d0e11" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="640" height="360" fill="#0d0e11" />
-        <rect width="640" height="360" fill="url(#nav-glow)" />
-
-        {/* Subtle structural frame */}
-        <path
-          d="M36 52V36H52 M588 36H604V52 M36 308V324H52 M588 324H604V308"
-          stroke="rgba(255,255,255,0.28)"
-          strokeWidth="1.2"
-          fill="none"
-        />
-
-        {activeId === "work" && (
-          <g stroke="#9aa5b4" fill="none">
-            <rect x="130" y="72" width="380" height="216" rx="10" strokeWidth="1.2" strokeOpacity="0.45" />
-            <rect x="164" y="96" width="312" height="168" rx="6" fill="rgba(214,220,230,0.06)" stroke="#e2e8f0" strokeWidth="1.4" />
-            <line x1="164" y1="132" x2="476" y2="132" strokeOpacity="0.35" />
-            <circle cx="186" cy="114" r="4" fill="#e2e8f0" stroke="none" />
-            <circle cx="202" cy="114" r="4" fill="rgba(255,255,255,0.35)" stroke="none" />
-            <rect x="192" y="154" width="128" height="84" rx="4" strokeOpacity="0.55" />
-            <rect x="336" y="154" width="112" height="36" rx="4" fill="rgba(226,232,240,0.12)" strokeOpacity="0.7" />
-            <rect x="336" y="202" width="112" height="36" rx="4" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {activeId === "brag-sheet" && (
-          <g stroke="#9aa5b4" fill="none">
-            <rect x="128" y="72" width="120" height="216" rx="8" strokeOpacity="0.4" />
-            <line x1="148" y1="104" x2="212" y2="104" stroke="#e2e8f0" strokeWidth="2" />
-            <line x1="148" y1="136" x2="224" y2="136" strokeOpacity="0.45" />
-            <line x1="148" y1="160" x2="204" y2="160" strokeOpacity="0.45" />
-            <rect x="268" y="72" width="244" height="96" rx="8" fill="rgba(214,220,230,0.08)" stroke="#e2e8f0" strokeWidth="1.5" />
-            <line x1="292" y1="104" x2="452" y2="104" stroke="#e2e8f0" strokeWidth="1.6" />
-            <line x1="292" y1="132" x2="480" y2="132" strokeOpacity="0.45" />
-            <rect x="268" y="186" width="244" height="102" rx="8" strokeOpacity="0.4" />
-            <line x1="268" y1="186" x2="268" y2="288" stroke="#e2e8f0" strokeWidth="3" />
-            <line x1="292" y1="216" x2="462" y2="216" strokeOpacity="0.55" />
-            <line x1="292" y1="244" x2="430" y2="244" strokeOpacity="0.4" />
-          </g>
-        )}
-
-        {activeId === "about" && (
-          <g stroke="#9aa5b4" fill="none">
-            <line x1="140" y1="180" x2="500" y2="180" strokeOpacity="0.3" strokeWidth="1" />
-            <circle cx="200" cy="180" r="18" fill="rgba(214,220,230,0.1)" strokeWidth="1.4" />
-            <circle cx="320" cy="180" r="34" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="1.5" />
-            <circle cx="440" cy="180" r="24" fill="rgba(214,220,230,0.08)" strokeWidth="1.4" />
-            <path d="M200 120V240 M320 96V264 M440 128V232" strokeOpacity="0.22" strokeDasharray="3 5" />
-          </g>
-        )}
-
-        {activeId === "pricing" && (
-          <g stroke="#9aa5b4" fill="none">
-            <rect x="128" y="106" width="116" height="148" rx="8" strokeOpacity="0.4" />
-            <rect x="262" y="80" width="116" height="200" rx="8" fill="rgba(214,220,230,0.14)" stroke="#e2e8f0" strokeWidth="1.6" />
-            <rect x="396" y="106" width="116" height="148" rx="8" strokeOpacity="0.4" />
-            <line x1="284" y1="126" x2="356" y2="126" stroke="#e2e8f0" strokeWidth="2" />
-            <line x1="284" y1="152" x2="340" y2="152" strokeOpacity="0.5" />
-            <line x1="284" y1="170" x2="348" y2="170" strokeOpacity="0.5" />
-          </g>
-        )}
-
-        {activeId === "blog" && (
-          <g stroke="#9aa5b4" fill="none">
-            <rect x="172" y="76" width="296" height="208" rx="8" strokeOpacity="0.4" />
-            <line x1="208" y1="124" x2="412" y2="124" stroke="#e2e8f0" strokeWidth="2" />
-            <line x1="208" y1="158" x2="432" y2="158" strokeOpacity="0.45" />
-            <line x1="208" y1="184" x2="394" y2="184" strokeOpacity="0.45" />
-            <line x1="208" y1="210" x2="424" y2="210" strokeOpacity="0.45" />
-            <line x1="208" y1="236" x2="332" y2="236" strokeOpacity="0.35" />
-          </g>
-        )}
-
-        {activeId === "contact" && (
-          <g stroke="#9aa5b4" fill="none">
-            <circle cx="320" cy="180" r="96" strokeOpacity="0.22" />
-            <circle cx="320" cy="180" r="60" strokeOpacity="0.42" />
-            <circle cx="320" cy="180" r="24" fill="rgba(226,232,240,0.16)" stroke="#e2e8f0" strokeWidth="1.6" />
-            <path d="M224 180H416 M320 84V276" strokeOpacity="0.25" />
-          </g>
-        )}
-      </svg>
-    </div>
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0e11]/85 via-[#0d0e11]/15 to-transparent"
+      />
+      <div className="pointer-events-none absolute inset-x-4 bottom-3.5 z-10 overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={activeItem.id}
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -8, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="font-geist text-[13px] font-medium text-white/92 drop-shadow-xs"
+          >
+            {activeItem.caption}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+    </motion.div>
   );
 }
 
@@ -152,6 +133,7 @@ export function Navbar({
   projectCount,
   postCount,
   resumeUrl,
+  headshotUrl,
   contactEmail,
 }: NavbarProps) {
   const pathname = usePathname();
@@ -174,30 +156,38 @@ export function Navbar({
       href: "/work",
       label: "Selected work",
       count: projectCount > 0 ? `[${padCount(projectCount)}]` : undefined,
-      eyebrow: "CASE STUDIES",
-      caption: "Production web apps, mobile systems, APIs, and cloud platforms.",
+      caption: `${projectCount || 6} shipped builds, from multi-tenant SaaS to fintech & AI.`,
+      image: "/images/capabilities/fullstack.webp",
     },
     {
       id: "brag-sheet",
       href: "/brag-sheet",
       label: "Brag sheet",
       count: `[${padCount(bragSpecCount)}]`,
-      eyebrow: "ARCHITECTURE SPECS",
-      caption: "Deep-dive engineering decisions, invariants, and verified wins.",
+      caption: "Deep-dive architecture specs, engineering decisions & verified wins.",
+      image: "/images/capabilities/backend.webp",
     },
     {
       id: "about",
       href: "/about",
       label: "Résumé",
-      eyebrow: "TRACK RECORD",
-      caption: "Experience, cloud certifications, and full-stack capabilities.",
+      caption: "Ayodele John — experience, cloud & AI certifications, and stack.",
+      image: headshotUrl ?? "/images/capabilities/cloud.webp",
+      imageFit: headshotUrl ? "contain" : "cover",
+    },
+    {
+      id: "process",
+      href: "/#process",
+      label: "My process",
+      caption: "From complex ideas to dependable production software.",
+      image: "/images/capabilities/cloud.webp",
     },
     {
       id: "pricing",
       href: "/#pricing",
       label: "Pricing",
-      eyebrow: "ENGAGEMENTS",
       caption: "Transparent project scopes starting at $5,000 with clear milestones.",
+      image: "/images/capabilities/fintech.webp",
     },
     ...(showBlog
       ? [
@@ -206,8 +196,8 @@ export function Navbar({
             href: "/blog",
             label: "Writing",
             count: postCount > 0 ? `[${padCount(postCount)}]` : undefined,
-            eyebrow: "ENGINEERING NOTES",
-            caption: "Architecture decisions, AI automation, and lessons from production.",
+            caption: "Architecture notes, AI automation & lessons from production.",
+            image: "/images/capabilities/ai.webp",
           },
         ]
       : []),
@@ -215,8 +205,8 @@ export function Navbar({
       id: "contact",
       href: "/#contact",
       label: "Contact",
-      eyebrow: "START A BUILD",
       caption: "Have a product or automation system in mind? Let's scope it.",
+      image: "/images/capabilities/ai.webp",
     },
   ];
 
@@ -344,7 +334,7 @@ export function Navbar({
             </Link>
           </div>
 
-          {/* Active scroll-spy / back-to-top sage pill */}
+          {/* Active scroll-spy / back-to-top platinum pill */}
           <Link
             href="/"
             onClick={handleStatusClick}
@@ -381,17 +371,17 @@ export function Navbar({
             aria-controls="cinema-nav-drawer"
             className="group flex h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#1e222b] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#292f3b]"
           >
-            <RollingText>{open ? "Close" : "Menu"}</RollingText>
             {open ? (
-              <X size={16} aria-hidden="true" />
+              <X size={15} aria-hidden="true" />
             ) : (
-              <Menu size={16} aria-hidden="true" />
+              <Menu size={15} aria-hidden="true" />
             )}
+            <RollingText>{open ? "Close" : "Menu"}</RollingText>
           </button>
         </nav>
       </header>
 
-      {/* Right-side editorial push drawer */}
+      {/* Right-side editorial push drawer matching reference UI & animated choreography */}
       <AnimatePresence>
         {open && (
           <>
@@ -401,9 +391,9 @@ export function Navbar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.28 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs"
+              className="fixed inset-0 z-40 bg-black/68 backdrop-blur-xs"
             />
             <motion.aside
               id="cinema-nav-drawer"
@@ -413,74 +403,85 @@ export function Navbar({
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 right-0 z-40 flex h-full w-full max-w-[600px] flex-col justify-between overflow-y-auto overscroll-contain border-l border-white/12 bg-[#0f1116] px-6 pt-24 pb-8 text-white tablet:px-10"
+              transition={{ duration: 0.44, ease: [0.76, 0, 0.24, 1] }}
+              className="fixed top-0 right-0 z-40 flex h-full w-full max-w-[600px] flex-col justify-between overflow-y-auto overscroll-contain bg-[#0d0e11] px-6 pt-24 pb-8 text-white tablet:px-10"
             >
               <div>
-                {/* Dynamic hover preview card */}
-                <div className="mb-6 hidden tablet:block">
-                  <DrawerVisualPreview activeId={activePreview.id} />
-                  <div className="mt-3 flex items-baseline justify-between gap-4">
-                    <span className="font-mono-code text-[11px] tracking-[0.06em] text-cinema-mint uppercase">
-                      {activePreview.eyebrow}
-                    </span>
-                    <p className="text-right text-[13px] text-white/70">
-                      {activePreview.caption}
-                    </p>
-                  </div>
+                {/* Animated photographic/studio image stage at top of drawer */}
+                <div className="mb-8">
+                  <DrawerImageStage activeItem={activePreview} />
                 </div>
 
-                {/* Oversized navigation links */}
-                <ul className="flex flex-col border-t border-white/12">
-                  {drawerItems.map((item, idx) => (
-                    <motion.li
-                      key={item.id}
-                      initial={{ opacity: 0, x: 18 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: 0.06 + idx * 0.04,
-                        duration: 0.32,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="border-b border-white/12"
-                    >
-                      <Link
-                        href={item.href}
-                        onMouseEnter={() => setHoveredId(item.id)}
-                        onFocus={() => setHoveredId(item.id)}
-                        onClick={() => setOpen(false)}
-                        className="group flex items-baseline justify-between py-4 transition-all duration-200 hover:pl-3"
-                      >
-                        <span className="flex items-start gap-2">
-                          <span className="font-geist text-[clamp(30px,4vw,52px)] leading-[1.08] font-normal tracking-[-0.04em] text-white/70 transition-colors group-hover:text-white">
-                            {item.label}
-                          </span>
-                          {item.count && (
-                            <span className="mt-1 font-mono-code text-[12px] text-cinema-sage">
-                              {item.count}
+                {/* Clean borderless oversized editorial links with masked staggered entrance */}
+                <ul className="flex flex-col gap-1">
+                  {drawerItems.map((item, idx) => {
+                    const isHovered = item.id === activePreview.id;
+                    return (
+                      <li key={item.id} className="overflow-hidden">
+                        <motion.div
+                          initial={{ y: "105%", opacity: 0 }}
+                          animate={{ y: "0%", opacity: 1 }}
+                          exit={{ y: "40%", opacity: 0 }}
+                          transition={{
+                            delay: 0.1 + idx * 0.045,
+                            duration: 0.42,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        >
+                          <Link
+                            href={item.href}
+                            onMouseEnter={() => setHoveredId(item.id)}
+                            onFocus={() => setHoveredId(item.id)}
+                            onClick={() => setOpen(false)}
+                            className={cn(
+                              "group inline-flex items-start gap-2 py-1 transition-all duration-200",
+                              isHovered ? "translate-x-1.5" : "translate-x-0",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "font-geist text-[clamp(34px,4.2vw,54px)] leading-[1.1] font-medium tracking-[-0.04em] transition-colors duration-200",
+                                isHovered
+                                  ? "text-white"
+                                  : "text-white/42 hover:text-white",
+                              )}
+                            >
+                              {item.label}
                             </span>
-                          )}
-                        </span>
-                        <ArrowUpRight
-                          size={22}
-                          aria-hidden="true"
-                          className="shrink-0 text-white/35 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cinema-mint"
-                        />
-                      </Link>
-                    </motion.li>
-                  ))}
+                            {item.count && (
+                              <span
+                                className={cn(
+                                  "mt-2 font-mono-code text-[12px] transition-colors duration-200",
+                                  isHovered
+                                    ? "text-[#d6dce6]"
+                                    : "text-white/35",
+                                )}
+                              >
+                                {item.count}
+                              </span>
+                            )}
+                          </Link>
+                        </motion.div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
-              {/* Drawer footer utilities */}
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
-                <div className="flex flex-wrap items-center gap-5 font-mono-code text-[11px] tracking-[0.06em] text-white/65 uppercase">
+              {/* Clean quiet footer row matching reference */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.34, duration: 0.32 }}
+                className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6"
+              >
+                <div className="flex flex-wrap items-center gap-5 font-geist text-[13px] text-white/55">
                   <Link
-                    href="/#process"
+                    href="/#faq"
                     onClick={() => setOpen(false)}
                     className="transition-colors hover:text-white"
                   >
-                    Process
+                    FAQ
                   </Link>
                   <Link
                     href="/privacy"
@@ -492,7 +493,7 @@ export function Navbar({
                   {contactEmail && (
                     <a
                       href={`mailto:${contactEmail}`}
-                      className="transition-colors hover:text-cinema-mint"
+                      className="transition-colors hover:text-white"
                     >
                       {contactEmail}
                     </a>
@@ -504,13 +505,13 @@ export function Navbar({
                     href={resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 rounded-[7px] bg-cinema-sage px-4 py-2 text-[13px] font-semibold text-cinema-deep transition-colors hover:bg-white"
+                    className="group inline-flex items-center gap-1.5 rounded-[7px] bg-cinema-sage px-3.5 py-2 text-[12px] font-semibold text-cinema-deep transition-colors hover:bg-white"
                   >
                     <RollingText>Download CV</RollingText>
-                    <ArrowUpRight size={14} aria-hidden="true" />
+                    <ArrowUpRight size={13} aria-hidden="true" />
                   </a>
                 )}
-              </div>
+              </motion.div>
             </motion.aside>
           </>
         )}

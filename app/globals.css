@@ -31,13 +31,26 @@
 
 @layer base {
   html {
-    background-color: var(--color-cream);
+    background-color: var(--color-cinema-ink);
   }
 
   body {
-    background-color: var(--color-cream);
-    color: var(--color-black);
+    background-color: var(--color-cinema-ink);
+    color: #f4f6fa;
   }
+}
+
+@keyframes cinema-loading-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.cinema-loading-bar {
+  animation: cinema-loading-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Public Cinematic Shell — scoped so /admin keeps its light neutral workspace */
