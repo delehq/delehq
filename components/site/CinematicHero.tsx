@@ -103,9 +103,9 @@ export function CinematicHero({
           <div className="absolute inset-0 bg-gradient-to-b from-[#0d0e11]/65 via-transparent to-[#0d0e11]" />
 
           {/* Architectural vertical frame margin hairlines */}
-          <div className="mx-auto flex h-full max-w-[1640px] justify-between px-0">
-            <span className="h-full w-px bg-white/10" />
-            <span className="h-full w-px bg-white/10" />
+          <div className="mx-auto flex h-full max-w-[1640px] justify-between px-5 tablet:px-10 desktop:px-12">
+            <span className="h-full w-px bg-white/12" />
+            <span className="h-full w-px bg-white/12" />
           </div>
         </div>
 
@@ -118,29 +118,18 @@ export function CinematicHero({
           className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-px origin-center bg-cinema-mint/70"
         />
 
-        {/* Top atmospheric coordinate strip */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[1640px] items-center justify-between border-b border-white/10 pb-4 font-mono-code text-[11px] tracking-[0.06em] text-white/65 uppercase">
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-cinema-mint"
-            />
-            <span>DELEDEV STUDIO</span>
-          </span>
-          <span className="hidden tablet:inline">
-            WEB · MOBILE · AI SYSTEMS · CLOUD
-          </span>
-        </div>
-
         {/* Centerpiece giant edge-to-edge interactive particle display wordmark */}
         <div className="relative z-10 mx-auto my-auto flex w-full max-w-[1640px] flex-col py-10 tablet:py-14">
+          <p className="mb-2 pl-0.5 font-geist text-[13px] font-medium tracking-[0.16em] text-white/90 uppercase tablet:mb-3 tablet:text-[14px]">
+            DELE
+          </p>
           <div className="w-full">
             <ParticleWordmark
               text={displayName}
               as="h1"
               radius={56}
               sweepOnEnter
-              className="font-display text-[clamp(34px,9.2vw,154px)] leading-[0.9] font-bold tracking-[-0.03em] text-white uppercase tablet:whitespace-nowrap"
+              className="font-display text-[clamp(30px,8.8vw,154px)] leading-[0.9] font-bold tracking-[-0.03em] text-white uppercase tablet:whitespace-nowrap"
             />
           </div>
 
@@ -174,7 +163,7 @@ export function CinematicHero({
                 </button>
               </div>
 
-              <div className="flex h-[156px] w-full gap-2.5 tablet:h-[188px] desktop:h-[206px]">
+              <div className="flex h-[144px] w-full gap-2 tablet:h-[188px] tablet:gap-2.5 desktop:h-[206px]">
                 {dockProjects.map((project, idx) => {
                   const isActive = idx === activeIdx;
                   return (

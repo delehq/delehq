@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { SectionRule } from "@/components/site/SectionRule";
 import { MarqueeStrip } from "@/components/site/MarqueeStrip";
 import { RollingText } from "@/components/ui/RollingText";
@@ -388,7 +388,7 @@ function ToolLineGlyph({ name, category }: { name: string; category: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="tool-glyph-svg h-16 w-16 text-[#e6ebf2] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:text-white tablet:h-[72px] tablet:w-[72px]"
+      className="tool-glyph-svg h-11 w-11 text-[#e6ebf2] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:text-white tablet:h-[72px] tablet:w-[72px]"
     >
       {renderPaths()}
     </svg>
@@ -489,7 +489,7 @@ export function CinematicExperience({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden flex-wrap items-center gap-3 tablet:flex">
             {resumeUrl ? (
               <a
                 href={resumeUrl}
@@ -497,8 +497,8 @@ export function CinematicExperience({
                 rel="noopener noreferrer"
                 className="group inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-cinema-sage px-5 text-[14px] font-semibold text-cinema-deep transition-colors hover:bg-white"
               >
+                <Download size={15} aria-hidden="true" />
                 <RollingText>Download résumé</RollingText>
-                <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             ) : (
               <Link
@@ -514,61 +514,86 @@ export function CinematicExperience({
 
         {/* TAB 1: Experience / Résumé rows */}
         {tab === "experience" && experience.length > 0 && (
-          <div className="border-t border-white/14">
-            {experience.map((item) => {
-              const bullets = (item.description ?? "")
-                .split("\n")
-                .map((line) => line.replace(/^-\s*/, "").trim())
-                .filter(Boolean);
+          <div>
+            <div className="border-t border-white/14">
+              {experience.map((item) => {
+                const bullets = (item.description ?? "")
+                  .split("\n")
+                  .map((line) => line.replace(/^-\s*/, "").trim())
+                  .filter(Boolean);
 
-              return (
-                <article
-                  key={item.id}
-                  className="grid grid-cols-1 gap-6 border-b border-white/14 py-9 desktop:grid-cols-12 desktop:gap-8 desktop:py-12"
+                return (
+                  <article
+                    key={item.id}
+                    className="grid grid-cols-1 gap-5 border-b border-white/14 py-8 desktop:grid-cols-12 desktop:gap-8 desktop:py-12"
+                  >
+                    <div className="font-mono-code text-[12px] tracking-[0.04em] text-white/65 uppercase tabular-nums desktop:col-span-3">
+                      <p>
+                        {formatYearMonth(item.start_date)} —{" "}
+                        {formatYearMonth(item.end_date)}
+                      </p>
+                      {item.location && (
+                        <p className="mt-1.5 text-white/45">
+                          {item.location}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="desktop:col-span-5">
+                      <p className="font-mono-code text-[12px] font-semibold tracking-[0.06em] text-cinema-sage uppercase">
+                        {item.company}
+                      </p>
+                      <h3 className="mt-2 font-geist text-[clamp(28px,7.5vw,42px)] leading-[1.02] font-medium tracking-[-0.04em] text-white uppercase">
+                        {item.role}
+                      </h3>
+                    </div>
+
+                    <div className="desktop:col-span-4">
+                      {bullets.length > 1 ? (
+                        <ul className="space-y-2.5 text-[15px] leading-[1.55] text-white/78">
+                          {bullets.map((line, i) => (
+                            <li key={i} className="flex items-start gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="mt-2.5 h-px w-2.5 shrink-0 bg-white/50"
+                              />
+                              <span>{line}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : bullets[0] ? (
+                        <p className="text-[15px] leading-[1.6] text-white/78">
+                          {bullets[0]}
+                        </p>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Mobile full-width Download résumé CTA positioned cleanly right above Tools */}
+            <div className="mt-8 tablet:hidden">
+              {resumeUrl ? (
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-white/15 bg-[#0d0e11] text-[15px] font-semibold text-white transition-colors hover:bg-[#15171c]"
                 >
-                  <div className="font-mono-code text-[12px] tracking-[0.04em] text-white/65 uppercase tabular-nums desktop:col-span-3">
-                    <p>
-                      {formatYearMonth(item.start_date)} —{" "}
-                      {formatYearMonth(item.end_date)}
-                    </p>
-                    {item.location && (
-                      <p className="mt-1.5 text-white/45">
-                        {item.location}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="desktop:col-span-5">
-                    <p className="font-mono-code text-[12px] font-semibold tracking-[0.06em] text-cinema-sage uppercase">
-                      {item.company}
-                    </p>
-                    <h3 className="mt-2 font-geist text-[clamp(26px,2.9vw,42px)] leading-[1.02] font-medium tracking-[-0.04em] text-white uppercase">
-                      {item.role}
-                    </h3>
-                  </div>
-
-                  <div className="desktop:col-span-4">
-                    {bullets.length > 1 ? (
-                      <ul className="space-y-2.5 text-[15px] leading-[1.55] text-white/78">
-                        {bullets.map((line, i) => (
-                          <li key={i} className="flex items-start gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 h-px w-3 shrink-0 bg-white/40"
-                            />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : bullets[0] ? (
-                      <p className="text-[15px] leading-[1.6] text-white/78">
-                        {bullets[0]}
-                      </p>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
+                  <Download size={17} aria-hidden="true" />
+                  <span>Download résumé</span>
+                </a>
+              ) : (
+                <Link
+                  href="/about"
+                  className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-white/15 bg-[#0d0e11] text-[15px] font-semibold text-white transition-colors hover:bg-[#15171c]"
+                >
+                  <span>Full résumé</span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
           </div>
         )}
 
@@ -641,8 +666,8 @@ export function CinematicExperience({
               </h3>
 
               {/* Compact single-row segmented filter bar */}
-              <div className="max-w-full overflow-x-auto pb-1">
-                <div className="inline-flex items-center gap-1 rounded-[9px] border border-white/12 bg-white/[0.04] p-1 whitespace-nowrap">
+              <div className="w-full max-w-full overflow-x-auto pb-1 desktop:w-auto">
+                <div className="inline-flex min-w-full items-center gap-1 rounded-[9px] border border-white/12 bg-white/[0.04] p-1 whitespace-nowrap desktop:min-w-0">
                   <button
                     type="button"
                     onClick={() => setActiveCategory("All")}
@@ -693,10 +718,10 @@ export function CinematicExperience({
               </div>
             </div>
 
-            {/* 6-column left-aligned architectural tiles matching reference proportions */}
+            {/* 3-column phone / 6-column desktop architectural tiles matching reference proportions */}
             <div
               ref={toolsGridRef}
-              className="grid grid-cols-2 border-t border-l border-white/14 tablet:grid-cols-3 desktop:grid-cols-6"
+              className="grid grid-cols-3 border-t border-l border-white/14 desktop:grid-cols-6"
             >
               {visibleSkills.map((skill, idx) => (
                 <div
@@ -707,12 +732,12 @@ export function CinematicExperience({
                     } as CSSProperties
                   }
                   className={cn(
-                    "tool-tile group flex min-h-[200px] flex-col items-start justify-between border-r border-b border-white/14 p-5 text-left transition-colors duration-200 hover:bg-white/[0.04] tablet:min-h-[228px] tablet:p-6",
+                    "tool-tile group flex min-h-[136px] flex-col items-start justify-between border-r border-b border-white/14 p-3.5 text-left transition-colors duration-200 hover:bg-white/[0.04] tablet:min-h-[208px] tablet:p-6",
                     toolsVisible && "tool-tile-visible",
                   )}
                 >
                   <ToolLineGlyph name={skill.name} category={skill.category} />
-                  <p className="font-geist text-[14px] leading-[1.3] font-medium tracking-[-0.01em] text-white/90 tablet:text-[15px]">
+                  <p className="font-geist text-[12px] leading-[1.25] font-medium tracking-[-0.01em] text-white/90 tablet:text-[15px]">
                     {skill.name}
                   </p>
                 </div>

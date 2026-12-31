@@ -3,6 +3,7 @@
 import { ArrowUpRight, Check } from "lucide-react";
 import { SectionRule } from "@/components/site/SectionRule";
 import { RollingText } from "@/components/ui/RollingText";
+import { MobileSlideTrack } from "@/components/ui/MobileSlideTrack";
 import { cn } from "@/lib/utils";
 
 export const PRICING_SELECT_EVENT = "deledev:select-pricing";
@@ -111,7 +112,10 @@ export function PricingSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 desktop:grid-cols-[1fr_1.12fr_1fr]">
+        <MobileSlideTrack
+          ariaLabel="Pricing tiers"
+          desktopGridClassName="tablet:grid-cols-1 tablet:gap-5 desktop:grid-cols-[1fr_1.12fr_1fr]"
+        >
           {PRICING_TIERS.map((tier) => {
             const featured = Boolean(tier.featured);
 
@@ -201,7 +205,7 @@ export function PricingSection() {
               </article>
             );
           })}
-        </div>
+        </MobileSlideTrack>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-white/12 pt-6 text-[14px] text-white/70 tablet:flex-row tablet:items-center tablet:justify-between">
           <p>

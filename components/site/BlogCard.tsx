@@ -27,7 +27,7 @@ export function BlogCard({ post }: { post: Post }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-cinema-surface transition-colors hover:border-white/28"
+      className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-cinema-surface transition-colors hover:border-white/28"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b0c0f]">
         {imageUrl ? (

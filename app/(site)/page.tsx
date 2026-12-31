@@ -21,6 +21,7 @@ import { SectionRule } from "@/components/site/SectionRule";
 import { TestimonialCard } from "@/components/site/TestimonialCard";
 import { BlogCard } from "@/components/site/BlogCard";
 import { RollingText } from "@/components/ui/RollingText";
+import { MobileSlideTrack } from "@/components/ui/MobileSlideTrack";
 
 function computeExperienceYears(
   experience: { start_date: string }[],
@@ -204,11 +205,14 @@ export default async function HomePage() {
                 <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-5 tablet:grid-cols-3">
+            <MobileSlideTrack
+              ariaLabel="Latest articles"
+              desktopGridClassName="tablet:grid-cols-3 tablet:gap-5"
+            >
               {posts.map((post) => (
                 <BlogCard key={post.id} post={post} />
               ))}
-            </div>
+            </MobileSlideTrack>
           </div>
         </section>
       )}

@@ -219,3 +219,13 @@ html:has(.admin-shell) body {
     animation: none;
   }
 }
+
+/* Clean horizontal swipe tracks on phone without exposing clunky native scrollbars */
+.cinema-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cinema-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

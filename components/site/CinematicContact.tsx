@@ -720,7 +720,7 @@ export function CinematicContact({
                   <h3 className="font-geist text-[clamp(24px,2.4vw,34px)] leading-[1.15] font-medium tracking-[-0.03em] text-white">
                     What do you need?
                   </h3>
-                  <div className="mt-6 grid grid-cols-1 gap-3.5 tablet:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-2 gap-2.5 tablet:gap-3.5">
                     {STEP_1_OPTIONS.map((option, idx) => (
                       <WizardCard
                         key={option.id}
@@ -749,7 +749,7 @@ export function CinematicContact({
                   <h3 className="font-geist text-[clamp(24px,2.4vw,34px)] leading-[1.15] font-medium tracking-[-0.03em] text-white">
                     What&apos;s the primary goal?
                   </h3>
-                  <div className="mt-6 grid grid-cols-1 gap-3.5 tablet:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-2 gap-2.5 tablet:gap-3.5">
                     {STEP_2_OPTIONS.map((option, idx) => (
                       <WizardCard
                         key={option.id}
@@ -778,7 +778,7 @@ export function CinematicContact({
                   <h3 className="font-geist text-[clamp(24px,2.4vw,34px)] leading-[1.15] font-medium tracking-[-0.03em] text-white">
                     What&apos;s your estimated budget?
                   </h3>
-                  <div className="mt-6 grid grid-cols-1 gap-3.5 tablet:grid-cols-2">
+                  <div className="mt-6 grid grid-cols-2 gap-2.5 tablet:gap-3.5">
                     {STEP_3_OPTIONS.map((option, idx) => (
                       <WizardCard
                         key={option.id}
@@ -904,7 +904,7 @@ function WizardCard({
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.985 }}
       className={cn(
-        "group flex min-h-[152px] cursor-pointer flex-col items-start justify-between rounded-[12px] border p-6 text-left transition-colors duration-200",
+        "group flex min-h-[126px] cursor-pointer flex-col items-start justify-between rounded-[12px] border p-4 text-left transition-colors duration-200 tablet:min-h-[152px] tablet:p-6",
         selected
           ? "border-cinema-sage bg-cinema-sage text-cinema-deep"
           : "border-white/10 bg-white/[0.045] text-white hover:border-white/24 hover:bg-white/[0.085]",
@@ -913,7 +913,7 @@ function WizardCard({
       <div className={selected ? "text-cinema-deep" : "text-cinema-sage"}>
         <WireframeGlyph type={option.glyph} />
       </div>
-      <span className="font-geist text-[17px] leading-[1.25] font-medium tracking-[-0.02em] tabular-nums">
+      <span className="font-geist text-[15px] leading-[1.25] font-medium tracking-[-0.02em] tabular-nums tablet:text-[17px]">
         {option.label}
       </span>
     </motion.button>

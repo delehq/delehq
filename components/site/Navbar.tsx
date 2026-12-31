@@ -142,6 +142,7 @@ export function Navbar({
 
   const [open, setOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  const [scrollingDown, setScrollingDown] = useState(false);
   const [inFooter, setInFooter] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("Home");
   const [sectionProgress, setSectionProgress] = useState<number>(0);
@@ -242,9 +243,21 @@ export function Navbar({
       return "Home";
     };
 
+    let lastY = window.scrollY;
+
     const onScroll = () => {
       const y = window.scrollY;
       const vh = window.innerHeight || 800;
+      const delta = y - lastY;
+
+      if (y <= 40) {
+        setScrollingDown(false);
+      } else if (delta > 4) {
+        setScrollingDown(true);
+      } else if (delta < -4) {
+        setScrollingDown(false);
+      }
+      lastY = y;
 
       setPastHero(y > vh * 0.55);
 
@@ -305,10 +318,10 @@ export function Navbar({
 
   return (
     <>
-      {/* Top-right floating pill dock */}
+      {/* Top-right floating pill dock — DELE animates inward smoothly without expanding the status pill */}
       <header
         className={cn(
-          "fixed top-5 right-5 z-50 transition-all duration-300 tablet:top-6 tablet:right-8 desktop:right-12",
+          "fixed top-3.5 right-3.5 z-50 transition-all duration-300 tablet:top-6 tablet:right-8 desktop:right-12",
           inFooter && !open
             ? "pointer-events-none -translate-y-4 opacity-0"
             : "translate-y-0 opacity-100",
@@ -316,29 +329,33 @@ export function Navbar({
       >
         <nav
           aria-label="Primary"
-          className="flex items-center gap-1.5 rounded-[10px] border border-white/12 bg-[#0d0e11]/95 p-1.5 backdrop-blur-md"
+          className="flex w-auto items-center gap-1.5 rounded-[12px] border border-white/12 bg-[#0d0e11]/95 p-1.5 backdrop-blur-md tablet:rounded-[10px]"
         >
-          {/* Brand wordmark — collapses smoothly after scrolling past hero */}
+          {/* Brand wordmark — animates smoothly inward while scrolling down; slides back out when scrolling up, at top, or when menu is open */}
           <div
+            aria-hidden={scrollingDown && !open}
             className={cn(
-              "overflow-hidden transition-all duration-[420ms] ease-[cubic-bezier(0.3,0.9,0.2,1)]",
-              pastHero && !open ? "max-w-0 opacity-0" : "max-w-[140px] opacity-100",
+              "shrink-0 overflow-hidden transition-all duration-[420ms] ease-[cubic-bezier(0.3,0.9,0.2,1)]",
+              scrollingDown && !open
+                ? "pointer-events-none -mr-1.5 max-w-0 opacity-0"
+                : "mr-0 max-w-[140px] opacity-100",
             )}
           >
             <Link
               href="/"
+              tabIndex={scrollingDown && !open ? -1 : undefined}
               onClick={() => setOpen(false)}
-              className="flex h-[42px] items-center px-3.5 font-display text-[14px] font-bold tracking-[0.04em] text-white uppercase whitespace-nowrap transition-colors hover:text-cinema-mint"
+              className="flex h-[42px] items-center px-3 font-display text-[14px] font-bold tracking-[0.04em] text-white uppercase whitespace-nowrap transition-colors hover:text-cinema-mint tablet:px-3.5"
             >
               {brand}
             </Link>
           </div>
 
-          {/* Active scroll-spy / back-to-top platinum pill */}
+          {/* Active scroll-spy / back-to-top platinum pill — compact natural width, never stretches */}
           <Link
             href="/"
             onClick={handleStatusClick}
-            className="group relative flex h-[42px] items-center gap-1.5 overflow-hidden rounded-[7px] bg-cinema-sage px-4 text-[14px] font-semibold tracking-[-0.01em] text-cinema-deep transition-colors hover:bg-white"
+            className="group relative flex h-[42px] shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[8px] bg-cinema-sage px-4 text-[14px] font-semibold tracking-[-0.01em] text-cinema-deep whitespace-nowrap transition-colors hover:bg-white tablet:rounded-[7px]"
           >
             {isHome && pastHero && (
               <ArrowUp
@@ -349,11 +366,11 @@ export function Navbar({
               />
             )}
             <RollingText>{activeSection}</RollingText>
-            {/* Integrated section progress hairline */}
+            {/* Inset section progress hairline */}
             {pastHero && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2.5px] bg-cinema-deep/15"
+                className="pointer-events-none absolute right-3 bottom-1.5 left-3 h-[2px] overflow-hidden rounded-full bg-cinema-deep/20"
               >
                 <span
                   className="block h-full bg-cinema-deep transition-[width] duration-75"
@@ -369,7 +386,7 @@ export function Navbar({
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-controls="cinema-nav-drawer"
-            className="group flex h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#1e222b] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#292f3b]"
+            className="group flex h-[42px] shrink-0 cursor-pointer items-center gap-2 rounded-[8px] bg-[#1e222b] px-4 text-[14px] font-medium text-white whitespace-nowrap transition-colors hover:bg-[#292f3b] tablet:rounded-[7px]"
           >
             {open ? (
               <X size={15} aria-hidden="true" />
