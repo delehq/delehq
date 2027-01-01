@@ -25,9 +25,20 @@ const NAV = [
 
 function Brand() {
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#d6dce6] text-[#0d0e11]">
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-        <path d="M13 0 2 14h7l-2 10L22 8h-8l-1-8Z" />
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#d6dce6]/28 bg-gradient-to-br from-[#1e232d] to-[#0d0e11]">
+      <svg viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]">
+        <path
+          d="M4 4h8.2c4.4 0 7.8 3.2 7.8 8s-3.4 8-7.8 8H4V4Zm3.6 3.2v9.6h4.4c2.5 0 4.3-1.8 4.3-4.8s-1.8-4.8-4.3-4.8H7.6Z"
+          fill="#F4F6FA"
+        />
+        <rect
+          x="20.2"
+          y="16.8"
+          width="2.8"
+          height="3.2"
+          rx="0.6"
+          fill="#D6DCE6"
+        />
       </svg>
     </span>
   );

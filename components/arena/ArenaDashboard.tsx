@@ -316,7 +316,12 @@ export function ArenaDashboard({ snapshot }: { snapshot: ArenaSnapshot }) {
   const profileById = new Map(snapshot.profiles.map((p) => [p.user_id, p]));
 
   return (
-    <div className="mx-auto max-w-[1380px] px-4 py-6 tablet:px-8 tablet:py-9">
+    <div
+      className={cn(
+        "mx-auto max-w-[1380px]",
+        snapshot.isOwner ? "px-0 py-0" : "px-4 py-6 tablet:px-8 tablet:py-9",
+      )}
+    >
       {/* Top Command Header */}
       <header className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 tablet:flex-row tablet:items-center">
         <div className="flex items-center gap-3.5">
@@ -372,26 +377,18 @@ export function ArenaDashboard({ snapshot }: { snapshot: ArenaSnapshot }) {
             ))}
           </div>
 
-          {/* Back to Admin — strictly visible ONLY to John (owner) */}
-          {snapshot.isOwner && (
-            <Link
-              href="/admin"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/14 bg-[#1c2028] px-3.5 text-[12px] font-medium text-white transition-colors hover:border-white/30"
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              <span>Admin</span>
-            </Link>
+          {/* Sign out button for standalone friend view (owner uses AdminSidebar sign out) */}
+          {!snapshot.isOwner && (
+            <form action={arenaSignOut}>
+              <button
+                type="submit"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-[#15171c] px-3.5 text-[12px] font-medium text-white/75 transition-colors hover:border-rose-400/40 hover:text-rose-300"
+              >
+                <LogOut size={14} aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            </form>
           )}
-
-          <form action={arenaSignOut}>
-            <button
-              type="submit"
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-[#15171c] px-3.5 text-[12px] font-medium text-white/75 transition-colors hover:border-rose-400/40 hover:text-rose-300"
-            >
-              <LogOut size={14} aria-hidden="true" />
-              <span>Sign out</span>
-            </button>
-          </form>
         </div>
       </header>
 
