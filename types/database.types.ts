@@ -237,6 +237,71 @@ export interface Database {
         };
         Update: never;
       } & NoRelationships;
+      arena_profiles: {
+        Row: {
+          user_id: string;
+          display_name: string;
+          role: "owner" | "rival";
+          status: "active" | "paused" | "stopped";
+          status_note: string | null;
+          yearly_goal: number;
+          currency: "NGN" | "USD" | "GBP" | "EUR";
+          accent_color: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          display_name: string;
+          role?: "owner" | "rival";
+          status?: "active" | "paused" | "stopped";
+          status_note?: string | null;
+          yearly_goal?: number;
+          currency?: "NGN" | "USD" | "GBP" | "EUR";
+          accent_color?: string;
+        };
+        Update: {
+          display_name?: string;
+          role?: "owner" | "rival";
+          status?: "active" | "paused" | "stopped";
+          status_note?: string | null;
+          yearly_goal?: number;
+          currency?: "NGN" | "USD" | "GBP" | "EUR";
+          accent_color?: string;
+        };
+      } & NoRelationships;
+      arena_incomes: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          stream_type: string;
+          amount: number;
+          currency: "NGN" | "USD" | "GBP" | "EUR";
+          earned_at: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title: string;
+          stream_type: string;
+          amount: number;
+          currency?: "NGN" | "USD" | "GBP" | "EUR";
+          earned_at?: string;
+          notes?: string | null;
+        };
+        Update: {
+          title?: string;
+          stream_type?: string;
+          amount?: number;
+          currency?: "NGN" | "USD" | "GBP" | "EUR";
+          earned_at?: string;
+          notes?: string | null;
+        };
+      } & NoRelationships;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

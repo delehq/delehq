@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: "/admin/",
+        disallow: ["/admin/", "/arena/"],
       },
       // Explicit allow for the major AI crawlers/answer-engine bots — the
       // wildcard rule above already permits them, this just makes it

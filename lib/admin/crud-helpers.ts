@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "@/lib/auth/dal";
 import type { Database } from "@/types/database.types";
 
-type TableName = keyof Database["public"]["Tables"];
+type TableName = Exclude<keyof Database["public"]["Tables"], "arena_profiles">;
 
 // Thin, generic wrappers shared by every resource's server actions. Each
 // resource still declares its own explicit "use server" action functions

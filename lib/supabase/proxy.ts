@@ -15,7 +15,7 @@ const EXCLUDED_PATHS = new Set([
 function shouldLogPageView(request: NextRequest) {
   if (request.method !== "GET") return false;
   const pathname = request.nextUrl.pathname;
-  if (pathname.startsWith("/admin")) return false;
+  if (pathname.startsWith("/admin") || pathname.startsWith("/arena")) return false;
   return !EXCLUDED_PATHS.has(pathname);
 }
 
@@ -58,17 +58,39 @@ export async function updateSession(request: NextRequest, event: NextFetchEvent)
 
   const pathname = request.nextUrl.pathname;
   const isAdminRoute = pathname.startsWith("/admin");
-  const isLoginRoute = pathname === "/admin/login";
+  const isAdminLoginRoute = pathname === "/admin/login";
+  const isArenaRoute = pathname.startsWith("/arena");
+  const isArenaLoginRoute = pathname === "/arena/login";
+  const isArenaOnly = user?.app_metadata?.role === "arena_member";
 
-  if (isAdminRoute && !isLoginRoute && !user) {
+  // Arena-only friend accounts are strictly locked out of ALL /admin routes
+  if (isAdminRoute && user && isArenaOnly) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/arena";
+    return NextResponse.redirect(url);
+  }
+
+  if (isAdminRoute && !isAdminLoginRoute && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     return NextResponse.redirect(url);
   }
 
-  if (isLoginRoute && user) {
+  if (isAdminLoginRoute && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin";
+    url.pathname = isArenaOnly ? "/arena" : "/admin";
+    return NextResponse.redirect(url);
+  }
+
+  if (isArenaRoute && !isArenaLoginRoute && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/arena/login";
+    return NextResponse.redirect(url);
+  }
+
+  if (isArenaLoginRoute && user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/arena";
     return NextResponse.redirect(url);
   }
 
