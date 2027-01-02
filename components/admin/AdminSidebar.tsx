@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
 
@@ -66,11 +66,29 @@ function Brand() {
 export function AdminSidebar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [previousPathname, setPreviousPathname] = useState(pathname);
 
   const isActive = (href: string) =>
     href === "/admin"
       ? pathname === "/admin"
       : pathname === href || pathname.startsWith(`${href}/`);
+
+  // Keep the current page visible when navigating into another section.
+  // State lives in the persistent admin layout rather than browser storage,
+  // so it remains consistent across SSR and hydration.
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
+    const currentGroup = NAV_GROUPS.find((group) =>
+      group.items.some((item) => isActive(item.href)),
+    );
+    if (currentGroup && collapsed[currentGroup.label]) {
+      setCollapsed((current) => ({ ...current, [currentGroup.label]: false }));
+    }
+  }
+
+  const toggleGroup = (label: string) =>
+    setCollapsed((current) => ({ ...current, [label]: !current[label] }));
 
   return (
     <>
@@ -124,34 +142,60 @@ export function AdminSidebar() {
             </span>
           </Link>
           <nav aria-label="Admin navigation" className="flex flex-col gap-4">
-            {NAV_GROUPS.map((group) => (
-              <div key={group.label} role="group" aria-label={group.label}>
-                <p className="mb-1 px-3 text-[10px] font-semibold tracking-[0.12em] text-white/45 uppercase">
-                  {group.label}
-                </p>
-                <div className="flex flex-col gap-1">
-                  {group.items.map((item) => {
-                    const active = isActive(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
-                          active
-                            ? "bg-[#1c2028] text-white"
-                            : "text-white/65 hover:bg-white/[0.05] hover:text-white",
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    );
-                  })}
+            {NAV_GROUPS.map((group) => {
+              const expanded = !collapsed[group.label];
+              const hasActiveRoute = group.items.some((item) => isActive(item.href));
+              const panelId = `admin-nav-${group.label.toLowerCase()}`;
+
+              return (
+                <div key={group.label} role="group" aria-label={group.label}>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => toggleGroup(group.label)}
+                    className={cn(
+                      "mb-1 flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-left text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60",
+                      hasActiveRoute ? "text-white/85" : "text-white/55",
+                    )}
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      size={14}
+                      aria-hidden="true"
+                      className={cn(
+                        "shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+                        !expanded && "-rotate-90",
+                      )}
+                    />
+                  </button>
+                  <div
+                    id={panelId}
+                    className={cn(expanded ? "flex flex-col gap-1" : "hidden")}
+                  >
+                    {group.items.map((item) => {
+                      const active = isActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
+                            active
+                              ? "bg-[#1c2028] text-white"
+                              : "text-white/65 hover:bg-white/[0.05] hover:text-white",
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </nav>
         </div>
 
