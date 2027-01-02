@@ -1799,6 +1799,165 @@ export const BRAG_PROJECTS: BragProject[] = [
       }
     ]
   },
+  {
+    "slug": "bookuncleses",
+    "index": "12",
+    "name": "Bookuncleses",
+    "subtitle": "Creative Services Booking & Event Ticketing Platform",
+    "domain": "Business Software",
+    "role": "Full Stack Engineer (End-to-End Owner)",
+    "timeline": "2026",
+    "year": 2026,
+    "description": "Built a photography, videography and event services booking website from the ground up, combining a public portfolio and service catalogue with date availability, online deposits, event ticketing and administration.",
+    "seoDescription": "Bookuncleses engineering case study: Next.js and Supabase booking flows, Paystack and Flutterwave payment integration, QR-coded event tickets, and operational administration.",
+    "liveUrl": "https://www.bookuncleses.com/",
+    "caseStudySlug": "bookuncleses",
+    "highlights": [
+      "Full-stack Next.js and Supabase application for creative services",
+      "Date availability, booking deposit and dual payment-provider integration",
+      "Ticket inventory, QR ticket creation, email confirmation and check-in tools",
+      "Admin-managed service catalogue, rate card, events and gallery"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "booking-deposits-and-payment-verification",
+        "index": "01",
+        "title": "Booking Deposits & Payment Verification",
+        "shortSummary": "Turning a service enquiry into a paid booking with date availability, server-side checkout and payment verification.",
+        "seoDescription": "Bookuncleses booking deposits and date availability, with Paystack and Flutterwave hosted checkout and server-side payment verification.",
+        "readTimeMinutes": 4,
+        "tags": [
+          "Next.js",
+          "Supabase",
+          "Payments",
+          "Bookings"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Booking Flow",
+            "paragraphs": [
+              "Creative services need a simple customer-facing path from browsing services to requesting a date and paying a deposit. I built an application that connects these workflows with an administration interface."
+            ],
+            "flowSteps": [
+              "Service & Date Selection",
+              "Availability Check",
+              "Pending Booking",
+              "Hosted Checkout",
+              "Server Verification",
+              "Deposit Confirmation"
+            ]
+          },
+          {
+            "id": "availability",
+            "index": "01",
+            "title": "Availability and Deposit State",
+            "paragraphs": [
+              "The booking form uses a database-backed availability calendar and checks the requested date again on the server before creating a pending booking. The deposit amount comes from the server-side configuration rather than the browser. Once payment verification succeeds, the booking moves to a deposit-paid state and confirmation emails are sent."
+            ]
+          },
+          {
+            "id": "providers",
+            "index": "02",
+            "title": "Two Payment Providers",
+            "paragraphs": [
+              "The checkout layer supports Paystack as the primary provider and Flutterwave as an alternative. A shared payment interface separates provider-specific initialization and verification from booking fulfillment.",
+              "Payment confirmation uses server-side verification after hosted checkout redirects; it is a callback-based architecture, rather than a webhook-driven reconciliation service."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "Scope and Trade-offs",
+            "paragraphs": [
+              "The implementation includes booking status checks for already-confirmed deposits. A production-scale audit of concurrent callbacks and reconciliation was outside this case study, and no performance or transaction-volume claim is made."
+            ]
+          }
+        ],
+        "stack": [
+          "Next.js",
+          "TypeScript",
+          "Supabase",
+          "PostgreSQL",
+          "Paystack",
+          "Flutterwave",
+          "Resend"
+        ],
+        "updatedAt": "2027-01-02"
+      },
+      {
+        "slug": "ticket-fulfillment-and-admin-operations",
+        "index": "02",
+        "title": "Event Ticket Fulfillment & Administration",
+        "shortSummary": "A ticketing workflow spanning paid orders, QR ticket generation, customer lookup and administration.",
+        "seoDescription": "Bookuncleses ticket fulfillment and administrative workflows: event and tier management, QR ticket generation, Resend email and check-in.",
+        "readTimeMinutes": 4,
+        "tags": [
+          "Ticketing",
+          "QR Codes",
+          "PostgreSQL",
+          "Administration"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Ticketing Workflow",
+            "paragraphs": [
+              "The same creative-services portal supports public ticket purchases for events. Event records, ticket tiers and customer orders are stored in Supabase, and the checkout creates a pending order before payment."
+            ],
+            "flowSteps": [
+              "Event & Tier",
+              "Quantity Check",
+              "Pending Order",
+              "Payment Verification",
+              "QR Tickets",
+              "Confirmation & Check-In"
+            ]
+          },
+          {
+            "id": "fulfillment",
+            "index": "01",
+            "title": "Order Fulfillment",
+            "paragraphs": [
+              "After server-side payment verification, the application updates the paid order state, updates the ticket-sold counter and creates one ticket record per attendee. QR code images are generated for ticket confirmation emails. The application provides a ticket lookup workflow and an administrative check-in interface."
+            ]
+          },
+          {
+            "id": "operations",
+            "index": "02",
+            "title": "Operational Administration",
+            "paragraphs": [
+              "The authenticated administration area supports booking and event management, gallery uploads, configurable gallery categories, editable service listings, testimonials, and rate-card maintenance. The public pages fetch published business content, and configured media is served through Cloudinary.",
+              "The data model uses Supabase Auth, database-backed state and row-level policies. This is a description of the implemented architecture, not a claim of comprehensive security or load-test certification."
+            ]
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "Unified Customer and Operator Experience",
+            "paragraphs": [
+              "The result is a single website for customers to explore creative services, request bookings and purchase event tickets, while the business has an interface for managing the associated content and operational workflows."
+            ]
+          }
+        ],
+        "stack": [
+          "Next.js",
+          "React",
+          "Supabase",
+          "PostgreSQL",
+          "QR Code",
+          "Resend",
+          "Cloudinary"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
 ];
 
 export function getAllBragProjects(): BragProject[] {
