@@ -414,9 +414,9 @@ export const BRAG_PROJECTS: BragProject[] = [
     timeline: "Jan 2026 – Present",
     year: 2026,
     description:
-      "Lead backend architecture for Africa's energy market intelligence platform—serving near-real-time industry news, verified datasets, reports, and interactive infographics to investors and enterprise teams. Built the NestJS/TypeScript core, multi-currency billing & FX-rate locking engine, contributor earnings/payout state machine, and a discovery recommendation engine that lifted session duration by 30%.",
+      "Lead backend architecture for Africa's energy market intelligence platform—serving near-real-time industry news, verified datasets, reports, and interactive infographics to investors and enterprise teams. Built the NestJS/TypeScript core, multi-currency billing & FX-rate locking engine, contributor earnings/payout state machine, a discovery recommendation engine that lifted session duration by 30%, a satellite observation research service, a grounded energy intelligence assistant, and reliable automated news ingestion.",
     seoDescription:
-      "Engineering brag sheet for Sonaroid Energy: multi-currency subscription billing with VAT and FX-rate locking, Paystack/Flutterwave auto-renewal, creator earnings ledger & withdrawal state machine, and a +30% session-lift recommendation engine.",
+      "Sonaroid engineering experience: multi-currency billing, personalized discovery, Google Earth Engine satellite research, hybrid RAG and local AI inference, and automated energy-news ingestion.",
     liveUrl: "https://sonaroid.io/",
     caseStudySlug: "sonaroid",
     highlights: [
@@ -424,8 +424,11 @@ export const BRAG_PROJECTS: BragProject[] = [
       "Multi-currency subscriptions with location pricing, VAT & FX locking",
       "Dual-gateway Paystack & Flutterwave auto-renewal via saved authorizations",
       "Auditable NEW → PROCESSING → APPROVED → PAID_OUT creator payout workflow",
+      "Google Earth Engine multi-sensor satellite research and solar-resource analytics",
+      "Hybrid RAG with pgvector, full-text retrieval, neural reranking and grounded citations",
+      "Automated energy news ingestion, structured AI classification and deduplication",
     ],
-    updatedAt: "2026-10-20",
+    updatedAt: "2027-01-02",
     topics: [
       {
         slug: "multi-currency-billing-and-fx-locking",
@@ -691,6 +694,320 @@ export const BRAG_PROJECTS: BragProject[] = [
           "Enterprise Workspace",
           "Access Auditing",
         ],
+      },
+      {
+        "slug": "satellite-earth-observation-and-geospatial-research",
+        "index": "04",
+        "title": "Satellite Earth Observation & Google Earth Engine",
+        "shortSummary": "Designed a Python geospatial research service that transforms multi-sensor satellite observations into validated, geometry-aware energy-sector measurements.",
+        "seoDescription": "Google Earth Engine, Landsat, Sentinel, GEDI and VIIRS geospatial processing, quality masking, GeoJSON, and solar-resource validation for energy research.",
+        "readTimeMinutes": 6,
+        "tags": [
+          "Google Earth Engine",
+          "Geospatial Analytics",
+          "Remote Sensing",
+          "Python",
+          "FastAPI"
+        ],
+        "updatedAt": "2027-01-02",
+        "metrics": [
+          {
+            "value": "5",
+            "label": "Observation families",
+            "context": "Thermal infrared, SAR, visible reflectance, NDVI and lidar"
+          },
+          {
+            "value": "GeoJSON",
+            "label": "Spatial contract",
+            "context": "Point and polygon inputs with source-dated measurements"
+          },
+          {
+            "value": "NASA POWER",
+            "label": "Solar resource",
+            "context": "Daily irradiation and mean irradiance calculations"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Energy-Sector Remote Sensing",
+            "paragraphs": [
+              "I built a standalone Python service to make remote-sensing measurements accessible to energy research workflows. The design accepts geographic points and polygons, queries satellite observations for a selected date and returns structured, source-attributed spatial measurements.",
+              "The work supports feasibility research into physical observations of energy infrastructure; satellite measurements are not presented as direct estimates of electricity generation or confirmed gas flaring."
+            ],
+            "flowSteps": [
+              "Geographic Point or Polygon",
+              "Earth Engine Catalog",
+              "Quality Masks & Unit Conversion",
+              "Spatial Reduction",
+              "GeoJSON Response"
+            ]
+          },
+          {
+            "id": "multi-sensor",
+            "index": "01",
+            "title": "Multi-Sensor Earth Observation",
+            "paragraphs": [
+              "I integrated Google Earth Engine processing for Landsat thermal imagery, Sentinel-1 synthetic aperture radar, Sentinel-2 surface reflectance and vegetation indices, GEDI lidar samples, and VIIRS thermal-anomaly observations. Each measurement follows its sensor's acquisition dates, quality masks, spatial resolution and physical units."
+            ],
+            "panel": {
+              "label": "ENGINEERING DECISIONS",
+              "items": [
+                "Normalize values into meaningful measurement units and preserve source acquisition dates.",
+                "Validate geographic inputs and distinguish unavailable imagery from genuine zero-valued observations.",
+                "Keep sensor-specific interpretation explicit rather than treating different satellite products as interchangeable."
+              ]
+            }
+          },
+          {
+            "id": "validation",
+            "index": "02",
+            "title": "Geospatial Quality & Solar Resource Validation",
+            "paragraphs": [
+              "I developed plausibility checks, adaptive valid-pixel thresholds, and regression tests for the satellite-processing pipeline, including reference comparisons and observation availability. I also implemented daily solar irradiation and mean irradiance retrieval through NASA POWER, distinguishing incoming solar resource from actual plant output."
+            ],
+            "panel": {
+              "label": "RESEARCH RIGOR",
+              "items": [
+                "Quality-filter cloudy, saturated or degraded observations.",
+                "Use explicit date coverage and preserve missing values rather than inventing readings.",
+                "Compare independent measurement sources while retaining the limits of the underlying spatial resolution."
+              ]
+            }
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "Research Engineering Foundation",
+            "paragraphs": [
+              "The service provides a reusable, testable foundation for geospatial energy research with multiple remote-sensing data families and defensible physical interpretations. Its value is a consistent measurement contract, not an unsupported claim of plant-level forecasting accuracy."
+            ]
+          }
+        ],
+        "stack": [
+          "Python",
+          "FastAPI",
+          "Google Earth Engine",
+          "Landsat",
+          "Sentinel-1",
+          "Sentinel-2",
+          "GEDI",
+          "VIIRS",
+          "NASA POWER",
+          "GeoJSON",
+          "Docker",
+          "pytest"
+        ]
+      },
+      {
+        "slug": "grounded-ai-search-and-rag",
+        "index": "05",
+        "title": "Grounded AI Search, Hybrid RAG & Local Inference",
+        "shortSummary": "Built and refined an energy intelligence assistant using local LLM inference, hybrid retrieval, cross-encoder reranking, live structured-data statistics and source-grounded streaming answers.",
+        "seoDescription": "Sonaroid's energy intelligence AI service: FastAPI, PostgreSQL/pgvector, hybrid RAG, reciprocal rank fusion, neural reranking, local inference and grounded citations.",
+        "readTimeMinutes": 7,
+        "tags": [
+          "RAG",
+          "LLM Engineering",
+          "pgvector",
+          "Hybrid Search",
+          "FastAPI"
+        ],
+        "updatedAt": "2027-01-02",
+        "metrics": [
+          {
+            "value": "Hybrid",
+            "label": "Retrieval",
+            "context": "Dense vector and lexical search fused by rank"
+          },
+          {
+            "value": "4 Types",
+            "label": "Indexed resources",
+            "context": "Reports, data tables, infographics and news"
+          },
+          {
+            "value": "SSE",
+            "label": "Streaming answers",
+            "context": "Structured response events and validated source references"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Grounded Energy Intelligence",
+            "paragraphs": [
+              "I built a dedicated Python AI service to answer questions using Sonaroid's own energy resources. The NestJS application connects to a FastAPI service that retrieves relevant evidence from PostgreSQL and generates answers through local quantized language-model inference.",
+              "The assistant is designed to distinguish grounded evidence from unavailable information, link answers back to source materials, and stream structured results to the application."
+            ],
+            "flowSteps": [
+              "Question",
+              "Dense + Full-Text Retrieval",
+              "Rank Fusion & Reranking",
+              "Context Assembly",
+              "Local LLM",
+              "Validated Sources & Answer"
+            ]
+          },
+          {
+            "id": "retrieval",
+            "index": "01",
+            "title": "Hybrid Retrieval & Relevance Control",
+            "paragraphs": [
+              "I implemented semantic embeddings and indexed vector search alongside PostgreSQL full-text search, merged candidate rankings with reciprocal rank fusion, and introduced a local cross-encoder to refine relevance. A relevance threshold and context budgeting reduce unrelated material entering the generation prompt, with relevant news available as a secondary search source."
+            ],
+            "panel": {
+              "label": "KEY ENGINEERING DECISIONS",
+              "items": [
+                "Combine semantic similarity with lexical matching to improve coverage of specialist names and terminology.",
+                "Rerank candidate passages and prioritize relevant evidence within a limited context window.",
+                "Index multiple resource types, with document metadata and source references preserved."
+              ]
+            }
+          },
+          {
+            "id": "structured-data-and-citations",
+            "index": "02",
+            "title": "Structured Data, Source Integrity & Streaming",
+            "paragraphs": [
+              "I extended retrieval beyond document excerpts by loading selected table data to compute numerical summaries directly from source rows. The indexing pipeline extracts and normalizes document text and structured resources; generation assembles answer context and resolves citations to valid source references.",
+              "The streaming API emits structured answer events and citation metadata, and includes checks to remove unsupported citation links. These controls make technical research responses easier to trace and evaluate."
+            ],
+            "panel": {
+              "label": "ENGINEERING FOCUS",
+              "items": [
+                "Calculate statistics deterministically from retrieved table records instead of relying on model arithmetic.",
+                "Provide a source-grounded answer format and explicit behavior when retrieval yields no usable evidence.",
+                "Stream responses through SSE and manage inference concurrency in the service."
+              ]
+            }
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "Context-Aware Research Assistant",
+            "paragraphs": [
+              "This work combines retrieval engineering, local model integration, data extraction and API design into a single research-assistant pipeline. I refined its retrieval, table analysis and response integrity based on the actual information users need to investigate energy markets."
+            ]
+          }
+        ],
+        "stack": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "pgvector",
+          "HNSW",
+          "Full-Text Search",
+          "Sentence Transformers",
+          "Cross-Encoder Reranking",
+          "llama.cpp",
+          "SSE",
+          "PDF Processing",
+          "Docker"
+        ]
+      },
+      {
+        "slug": "automated-energy-news-intelligence",
+        "index": "06",
+        "title": "Automated Energy News Ingestion & AI Classification",
+        "shortSummary": "Enhanced a scheduled ingestion pipeline with structured AI relevance classification, duplicate handling, reliable publishing checks and model-usage accounting.",
+        "seoDescription": "Sonaroid energy news automation: scheduled Google Alerts ingestion, Gmail API, OpenAI structured classification, article deduplication, publish verification and usage monitoring.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "Automation",
+          "News Intelligence",
+          "OpenAI",
+          "Gmail API",
+          "Python"
+        ],
+        "updatedAt": "2027-01-02",
+        "metrics": [
+          {
+            "value": "Scheduled",
+            "label": "Ingestion workflow",
+            "context": "Recurring processing of alert newsletters"
+          },
+          {
+            "value": "JSON",
+            "label": "Classification contract",
+            "context": "Validated structured relevance and language outputs"
+          },
+          {
+            "value": "Deduplicated",
+            "label": "Article processing",
+            "context": "Repeated stories suppressed before classification"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Automated News Curation",
+            "paragraphs": [
+              "I contributed to the automated news pipeline that processes energy-sector alerts, extracts article information, evaluates relevance using an AI classifier and sends qualifying articles to the Sonaroid backend. My work strengthened ingestion reliability and reduced repeated processing."
+            ],
+            "flowSteps": [
+              "Scheduled Alert Ingestion",
+              "HTML Extraction",
+              "Article Deduplication",
+              "AI Classification",
+              "Confirmed Backend Save"
+            ]
+          },
+          {
+            "id": "classification",
+            "index": "01",
+            "title": "Structured AI Classification & Efficient Processing",
+            "paragraphs": [
+              "I improved extraction of article text from structured alert messages, corrected whitespace handling, and used a validated structured-output contract for relevance and language decisions. Duplicate article detection occurs before a repeated classifier call, and token usage and estimated inference cost are recorded for each run."
+            ],
+            "panel": {
+              "label": "KEY ENGINEERING DECISIONS",
+              "items": [
+                "Validate classifier output before accepting it as a publishing decision.",
+                "Avoid classifying the same article repeatedly within an ingestion run.",
+                "Track model usage and estimated cost while maintaining a predictable response contract."
+              ]
+            }
+          },
+          {
+            "id": "reliability",
+            "index": "02",
+            "title": "Reliable Scheduling & Publish Confirmation",
+            "paragraphs": [
+              "I hardened the scheduled container workflow so job configuration is available to the recurring process, and contributed safeguards that confirm a backend save or accepted duplicate before treating ingestion as successful. Tests cover extraction, classification, duplicate handling and unsuccessful publication responses."
+            ],
+            "panel": {
+              "label": "OPERATIONAL FOCUS",
+              "items": [
+                "Separate unsuccessful backend responses from confirmed article handling.",
+                "Retain unread messages when processing has not been successfully completed.",
+                "Use automated regression checks for malformed classification output and duplicate articles."
+              ]
+            }
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "Reliable Energy-News Processing",
+            "paragraphs": [
+              "These contributions give the automated content workflow clearer success conditions, reduced duplicate processing, and visibility into model usage, supporting the broader energy intelligence platform without claiming unmeasured cost or performance gains."
+            ]
+          }
+        ],
+        "stack": [
+          "Python",
+          "Gmail API",
+          "Google Alerts",
+          "OpenAI Responses API",
+          "Structured Outputs",
+          "Beautiful Soup",
+          "Requests",
+          "Docker",
+          "Cron",
+          "unittest"
+        ]
       },
     ],
   },
