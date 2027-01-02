@@ -1929,6 +1929,156 @@ export const BRAG_PROJECTS: BragProject[] = [
       }
     ]
   },
+  {
+    "slug": "creators-media",
+    "index": "13",
+    "name": "Creators Media",
+    "subtitle": "Cinematic Videography Portfolio & Studio Booking Platform",
+    "domain": "Business Software",
+    "role": "Full Stack Developer",
+    "timeline": "2026",
+    "year": 2026,
+    "description": "Designed and developed a cinematic portfolio and studio booking platform for an Abuja-based creative studio. The project combines an interactive media-rich public experience with full-day and half-day booking workflows, private client access, and a protected studio management system.",
+    "seoDescription": "Creators Media engineering case study: Next.js motion-driven portfolio, media delivery, Supabase-backed studio CMS, timezone-aware bookings, and reservation management.",
+    "liveUrl": "https://www.creatorsmedia.net/",
+    "caseStudySlug": "creators-media",
+    "highlights": [
+      "Motion-rich, responsive public portfolio with cinematic media galleries",
+      "Secure studio workspace for portfolio publishing and operational records",
+      "Timezone-aware booking availability, buffered slots and temporary reservation holds",
+      "Private client booking portal and studio-managed inquiry and quote workflows"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "cinematic-portfolio-and-studio-content",
+        "index": "01",
+        "title": "Cinematic Portfolio & Studio Content Management",
+        "shortSummary": "Built an interactive creative portfolio with an authenticated content workspace, reusable project templates and separate draft/publication state.",
+        "seoDescription": "Next.js, TypeScript, GSAP, Lenis and Three.js portfolio architecture with Supabase-backed content editing and Cloudflare R2 media.",
+        "readTimeMinutes": 4,
+        "tags": [
+          "Next.js",
+          "Creative Development",
+          "Supabase",
+          "Media"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "A Media-First Creative Platform",
+            "paragraphs": [
+              "Creators Media needed a public showcase for wedding films, commercial productions and creative stories, with a clear route from project discovery to booking a studio session. I built the website around reusable project templates, responsive navigation and motion-rich media presentation."
+            ]
+          },
+          {
+            "id": "experience",
+            "index": "01",
+            "title": "Interactive Portfolio Experience",
+            "paragraphs": [
+              "Next.js and TypeScript provide the application structure. GSAP and Lenis handle authored scroll and transition motion, with Three.js supporting visual effects. The live portfolio includes category pages, project detail views and a project grid. Media assets use Cloudflare R2."
+            ]
+          },
+          {
+            "id": "studio",
+            "index": "02",
+            "title": "Protected Content & Operations",
+            "paragraphs": [
+              "I developed a Supabase-backed studio workspace for project content, gallery media, service listings and booking records. Draft content can be edited without changing the public site until publication. Revisions and private operational records stay separate.",
+              "The owner dashboard verifies a Supabase user and studio-administrator membership on the server before allowing access. Studio write endpoints also check authorization independently."
+            ]
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "A Maintainable Studio Website",
+            "paragraphs": [
+              "The public portfolio is live at creatorsmedia.net. The implemented architecture allows the studio to manage published work and operational information without editing the presentation code; no traffic or conversion metric is claimed."
+            ]
+          }
+        ],
+        "stack": [
+          "Next.js",
+          "TypeScript",
+          "React",
+          "GSAP",
+          "Lenis",
+          "Three.js",
+          "Supabase",
+          "PostgreSQL",
+          "Cloudflare R2"
+        ],
+        "updatedAt": "2027-01-02"
+      },
+      {
+        "slug": "booking-availability-and-studio-workflow",
+        "index": "02",
+        "title": "Booking Availability & Studio Workflow",
+        "shortSummary": "Implemented booking inquiries, configurable availability, temporary reservation holds and private client access.",
+        "seoDescription": "Creators Media booking architecture: timezone-aware availability, full- and half-day slots, reservation holds, overlap prevention and tokenized client access.",
+        "readTimeMinutes": 4,
+        "tags": [
+          "Bookings",
+          "PostgreSQL",
+          "Supabase",
+          "Scheduling"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Managing Studio Availability",
+            "paragraphs": [
+              "A studio booking is more than a simple contact form: service duration, setup buffers and unavailable dates all affect whether a session can be reserved. I implemented the workflow from inquiry through studio approval and a private booking portal."
+            ],
+            "flowSteps": [
+              "Select Service",
+              "Check Availability",
+              "Submit Inquiry",
+              "Studio Review",
+              "Quote & Approval",
+              "Temporary Hold"
+            ]
+          },
+          {
+            "id": "availability",
+            "index": "01",
+            "title": "Timezone-Aware Scheduling",
+            "paragraphs": [
+              "The scheduling model supports configurable working hours, half-day and full-day coverage, shoot buffers, minimum notice and blocked dates. Wedding reservations use full-day slots. Pending inquiries are not reservations; approval opens a time-limited hold and active holds block competing availability.",
+              "Database guards are designed to serialize relevant reservation updates and prevent overlapping approvals. Expired holds no longer block availability, and canceled bookings release their reservations."
+            ]
+          },
+          {
+            "id": "portal",
+            "index": "02",
+            "title": "Private Booking Access",
+            "paragraphs": [
+              "Booking creation validates inputs and availability on the server. Private client pages require a booking identifier and scoped bearer token. The studio can review inquiries, prepare quotes, approve or decline requests and manage reservations."
+            ]
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "A Clear Studio Booking Workflow",
+            "paragraphs": [
+              "The workflow connects service discovery with structured studio review and reservation management. The scheduling model and client access are implemented in the application; no booking-volume or conversion metric is claimed."
+            ]
+          }
+        ],
+        "stack": [
+          "Next.js",
+          "TypeScript",
+          "Supabase",
+          "PostgreSQL"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
 ];
 
 export function getAllBragProjects(): BragProject[] {
