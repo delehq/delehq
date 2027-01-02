@@ -1,5 +1,6 @@
 import type { Store } from "./store";
 import { checked, serviceStore, settings } from "./store";
+import { salesFunnelMetrics } from "./funnel";
 
 export async function dashboardData(
   readDb: Store,
@@ -14,6 +15,32 @@ export async function dashboardData(
   const service = serviceStore();
   const cfg = await settings(readDb);
   const metrics = checked(await service.rpc("bd_metrics", {}));
+  // Page only the minimal fields required for unique-prospect conversion counts.
+  // Recipient/sender values never leave the server as part of these metrics.
+  async function funnelLeads() {
+    const rows = [];
+    for (let offset = 0;; offset += 1000) {
+      const batch = checked(await service.from("bd_opportunities")
+        .select("contact_id,qualified_at,status,source_url,estimated_value_usd").order("id")
+        .range(offset, offset + 999));
+      rows.push(...batch);
+      if (batch.length < 1000) break;
+    }
+    return rows;
+  }
+  async function funnelMessages() {
+    const rows = [];
+    for (let offset = 0;; offset += 1000) {
+      const batch = checked(await service.from("bd_messages")
+        .select("sender,recipient,status,direction,kind,sent_at").order("id")
+        .range(offset, offset + 999));
+      rows.push(...batch);
+      if (batch.length < 1000) break;
+    }
+    return rows;
+  }
+  const [prospects, allMessages] = await Promise.all([funnelLeads(), funnelMessages()]);
+  const funnel = salesFunnelMetrics(prospects, allMessages);
   const page = Math.max(1, Math.min(100000, query.page || 1));
   let leads = readDb
     .from("bd_opportunities")
@@ -101,7 +128,7 @@ export async function dashboardData(
     : [];
   return {
     settings: cfg,
-    metrics,
+    metrics: { ...(metrics as Record<string, number>), ...funnel } as Record<string, number>,
     leads: leadRows,
     leadCount: results[0].count ?? 0,
     companies,

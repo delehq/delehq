@@ -51,6 +51,7 @@ test("calendar reconciliation uses real provider acceptance, removes cancellatio
           title: "Synthetic backend project",
           requirements: "Build a software API for existing business systems",
           estimated_value_usd: 10000,
+          evidence: [{url:"https://example.com/project",excerpt:"Open software API development contract. Budget USD 10000"}],
           score: 90,
           qualified_at: new Date().toISOString(),
           status: "meeting_requested",

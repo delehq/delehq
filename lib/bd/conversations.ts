@@ -4,7 +4,8 @@ import type { Database } from "@/types/database.types";
 import type { Store } from "./store";
 import { checked, enqueue, settings, notify, stopConversation } from "./store";
 import { DeferredError, PermanentError } from "./config";
-import { leadContext } from "./discovery";
+import { leadContext, qualifyLead, hasBuyerContactEvidence } from "./discovery";
+import { resolveMx } from "node:dns/promises";
 import { completeJson } from "./ai";
 import {
   fromAddress,
@@ -165,7 +166,7 @@ export async function draftMessage(
     db,
     task.id,
     kind === "initial" ? "outreach" : kind === "reply" ? "reply" : "followup",
-    `Write a concise personalized ${kind} email as John Ayodele Miracle, Founder of DeleDev. Write directly in first person ("I", "we at DeleDev") and never say you are an AI, bot, or assistant, or that you are writing on behalf of someone. Never mention OpenStreetMap, Google Maps, directories, scraping, or "I saw your listing". Do not mention your country, city, or location unless the prospect directly asks. Show genuine understanding of the prospect's actual business and industry from the research report and company overview. Lead with concrete business outcomes DeleDev can improve—such as reducing manual administrative work, automating repetitive operations, improving internal workflows and reporting, or building custom digital platforms—rather than generic service lists. Do NOT ask the prospect to do homework by explaining all their processes or listing desired features; instead, position DeleDev's relevant value and invite them to a brief 15-minute discovery call next week. Keep the email crisp, executive, and under 140 words with short readable paragraphs. For followups, never repeat the first email or say "just bumping this up"—introduce one fresh, practical value angle relevant to their industry. Use the conversation history and never re-introduce yourself in an existing thread. Do not state prices, fabricated results, guarantees, or fake client case studies. Answer factual questions only when supported by context; otherwise needs_human=true. Include short evidence_quotes copied from context for factual statements about the company or opportunity. Do not include a signature, address, or unsubscribe footer; the application adds them. ${extra ?? ""}`,
+    `Write a concise personalized ${kind} email as John Ayodele Miracle, Founder of DeleDev. Write directly in first person ("I", "we at DeleDev") and never say you are an AI, bot, or assistant, or that you are writing on behalf of someone. Never mention OpenStreetMap, Google Maps, directories, scraping, or "I saw your listing". Do not mention your country, city, or location unless the prospect directly asks. Show genuine understanding of the prospect's actual business and industry from the research report and company overview. Lead with concrete business outcomes DeleDev can improve—such as reducing manual administrative work, automating repetitive operations, improving internal workflows and reporting, or building custom digital platforms—rather than generic service lists. Do NOT ask the prospect to do homework by explaining all their processes or listing desired features; instead, position DeleDev's relevant value and invite them to a brief 15-minute discovery call next week. Keep the email crisp, executive, and under 100 words, with one relevant, factual case-study link if the public evidence supports it and one specific question or simple next step. Honor the buyer’s stated procurement channel; do not fabricate their budget, role, or business problem. For followups, never repeat the first email or say "just bumping this up"—introduce one fresh, practical value angle relevant to their industry. Use the conversation history and never re-introduce yourself in an existing thread. Do not state prices, fabricated results, guarantees, or fake client case studies. Answer factual questions only when supported by context; otherwise needs_human=true. Include short evidence_quotes copied from context for factual statements about the company or opportunity. Do not include a signature, address, or unsubscribe footer; the application adds them. ${extra ?? ""}`,
     context,
     schema,
   );
@@ -267,6 +268,10 @@ export async function saveDraft(
     );
   return { message_id: saved.id, mode: cfg.mode };
 }
+export function prospectEmailAllowed(kind: string, lawfulBasis: string | null | undefined, lastInboundAt: string | null) {
+  // Publicly available business contact information is not opt-in.
+  return lawfulBasis === "consent" || (kind === "reply" && Boolean(lastInboundAt));
+}
 export async function outreach(db: Store, task: Task, id: string) {
   const context = await leadContext(db, id);
   if (
@@ -275,6 +280,15 @@ export async function outreach(db: Store, task: Task, id: string) {
     context.lead.status !== "ready_for_outreach"
   )
     return { skipped: "Lead not ready" };
+  const cfg = await settings(db);
+  if (cfg.mode === "production" &&
+      (!prospectEmailAllowed("initial", context.contact.lawful_basis, null) ||
+       !qualifyLead(context.lead, context.company, context.contact, cfg).qualified)) {
+    await notify(db, "opportunity_review", "Use the buyer’s official submission channel",
+      `${context.lead.title}\n${context.lead.source_url}\nAutomatic outreach blocked: buyer permission or evidence insufficient.`,
+      `official-channel:${id}`);
+    return { skipped: "Unverified or unsolicited outreach" };
+  }
   checked(
     await db.from("bd_conversations").upsert(
       {
@@ -325,6 +339,35 @@ export async function deliver(db: Store, id: string) {
       "Production sending is not explicitly activated",
       3600000,
     );
+  if (message.direction !== "outbound" || message.status !== "pending") return { skipped: message.status };
+  const memory = await conversationMemory(db, message.conversation_id);
+  const allowed = prospectEmailAllowed(message.kind, memory.contact?.lawful_basis, memory.conversation.last_inbound_at);
+  const verified = Boolean(memory.contact && memory.contact.email === message.recipient &&
+    hasBuyerContactEvidence(memory.company.website, memory.contact) &&
+    (message.kind === "reply" || qualifyLead(memory.lead, memory.company, memory.contact, cfg).qualified));
+  if (!allowed || !verified) {
+    await stopConversation(db, message.conversation_id, "No verified buyer permission or active opportunity; prospect email held");
+    return { skipped: "Prospect email permission or evidence missing" };
+  }
+  if (message.kind !== "reply") {
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const attempts = await db.from("bd_messages").select("id", { count: "exact", head: true })
+      .eq("direction", "outbound").gte("sent_at", since);
+    const bounces = await db.from("bd_messages").select("id", { count: "exact", head: true })
+      .eq("direction", "outbound").eq("status", "bounced").gte("sent_at", since);
+    if (attempts.error || bounces.error) throw new DeferredError("Deliverability check unavailable", 3600000);
+    if ((attempts.count ?? 0) > 0 && (bounces.count ?? 0) / attempts.count! >= 0.04) {
+      await notify(db, "delivery_risk", "Prospect email held: high bounce rate",
+        "Recent bounce rate exceeds the provider limit. Review delivery health before initiating more email.", "bounce-rate-review");
+      throw new DeferredError("Recent bounce rate is above provider limit", 86400000);
+    }
+  }
+  // DNS confirms only a mail-capable domain, not that the individual mailbox exists.
+  const mx = await resolveMx(message.recipient.split("@")[1]).catch(() => []);
+  if (!mx.some(r => Boolean(r.exchange) && r.exchange !== ".")) {
+    await stopConversation(db, message.conversation_id, "Recipient mail domain could not be verified");
+    return { skipped: "Recipient domain verification failed" };
+  }
   validateDraft(message.subject, message.body);
   const reservation = checked(
     await db.rpc("bd_reserve_send", { p_message: id }),
@@ -730,6 +773,10 @@ export async function followup(
 ) {
   const memory = await conversationMemory(db, id);
   const cfg = await settings(db);
+  if (cfg.mode === "production" && !prospectEmailAllowed("followup", memory.contact?.lawful_basis, memory.conversation.last_inbound_at)) {
+    await stopConversation(db, id, "Unsolicited follow-up blocked; no documented opt-in");
+    return { skipped: "Prospect has not opted in" };
+  }
   if (
     memory.conversation.paused ||
     memory.conversation.followup_count >= cfg.max_followups ||

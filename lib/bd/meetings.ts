@@ -5,6 +5,7 @@ import { checked, enqueue, notify, settings, type Store } from "./store";
 import { conversationMemory, draftMessage, saveDraft } from "./conversations";
 import { productionEnabled, fromAddress } from "./email";
 import { DeferredError, PermanentError } from "./config";
+import { qualifyLead } from "./discovery";
 import type { Task, Meeting } from "./types";
 
 const EventSchema = z.object({
@@ -76,6 +77,7 @@ export async function coordinateMeeting(
       memory.lead.status,
     ) ||
     !memory.lead.qualified_at ||
+    !qualifyLead(memory.lead, memory.company, memory.contact, cfg).qualified ||
     !memory.contact?.role ||
     memory.lead.estimated_value_usd === null ||
     memory.lead.estimated_value_usd < cfg.minimum_deal_usd
@@ -413,6 +415,7 @@ export async function syncCalendar(
       ) ?? false;
     const qualified = Boolean(
       memory.lead.qualified_at &&
+      qualifyLead(memory.lead, memory.company, memory.contact, cfg).qualified &&
       !["unsubscribed", "lost", "disqualified"].includes(memory.lead.status) &&
       memory.contact?.role &&
       memory.lead.score !== null &&

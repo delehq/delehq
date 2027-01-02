@@ -380,24 +380,27 @@ export function BusinessDevelopment({
           <dl className="bd-metrics">
             {[
               ["Opportunities", metrics.opportunities],
-              ["Qualified leads", metrics.qualified],
-              ["Leads contacted", metrics.contacted],
+              ["Unique qualified prospects", metrics.qualified_prospects],
+              ["First contacts attempted", metrics.initial_sent],
+              ["First contacts delivered", metrics.initial_delivered],
+              ["First contacts bounced", metrics.initial_bounced],
+              ["Unique prospects replied", metrics.replying_prospects],
               ["Active conversations", metrics.active_conversations],
               ["Replies received", metrics.replies],
               ["Meetings requested", metrics.meeting_requests],
               ["Confirmed meetings", metrics.confirmed_meetings],
               ["Opportunities won", metrics.won],
-              ["Pipeline value", money(metrics.pipeline_usd)],
+              ["Evidence-qualified pipeline value", money(metrics.qualified_pipeline_usd)],
               [
-                "Delivery rate",
-                metrics.sent
-                  ? `${Math.round((metrics.delivered / metrics.sent) * 100)}%`
+                "First-contact delivery rate",
+                metrics.initial_sent
+                  ? `${Math.round((metrics.initial_delivered / metrics.initial_sent) * 100)}%`
                   : "—",
               ],
               [
-                "Bounce rate",
-                metrics.sent
-                  ? `${Math.round((metrics.bounced / metrics.sent) * 100)}%`
+                "First-contact bounce rate",
+                metrics.initial_sent
+                  ? `${Math.round(metrics.initial_bounce_rate * 100)}%`
                   : "—",
               ],
               ["AI estimated cost", money(metrics.ai_cost_usd)],
@@ -496,10 +499,10 @@ export function BusinessDevelopment({
                     ? `${Math.round((metrics.qualified / metrics.opportunities) * 100)}%`
                     : "—"}
                 </dd>
-                <dt>Replying conversations</dt>
+                <dt>First-contact reply rate</dt>
                 <dd>
-                  {metrics.contacted
-                    ? `${Math.round((metrics.active_conversations / metrics.contacted) * 100)}%`
+                  {metrics.initial_delivered
+                    ? `${Math.round((metrics.replying_prospects / metrics.initial_delivered) * 100)}%`
                     : "—"}
                 </dd>
                 <dt>Positive conversations</dt>

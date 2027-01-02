@@ -12,9 +12,12 @@ import {
   OpportunityInput,
   qualifyLead,
   supportedUsdBudget,
+  hasActiveBuyingIntent,
+  hasBuyerContactEvidence,
 } from "../../lib/bd/discovery";
 import {
   boundaryIntent,
+  prospectEmailAllowed,
   validateDraft,
   InboxEvent,
 } from "../../lib/bd/conversations";
@@ -44,6 +47,9 @@ const contact = {
   id: "contact",
   role: "CTO",
   email: "cto@example.com",
+  source_url: "https://example.com/team",
+  evidence: "CTO — cto@example.com",
+  verified_at: new Date().toISOString(),
 } as Contact;
 const lead: Opportunity = {
   id: "fixture",
@@ -65,7 +71,7 @@ const lead: Opportunity = {
     "Build an authenticated backend software API for the existing web application",
   estimated_value_usd: 10000,
   evidence: [
-    { url: "https://example.com/opportunity", excerpt: "Build a backend API" },
+    { url: "https://example.com/opportunity", excerpt: "Open contract to build a backend API. Budget: USD 10000" },
   ],
   expires_at: null,
 };
@@ -337,4 +343,21 @@ test("retry backoff grows, is bounded, and supports jitter", () => {
   assert.equal(retryDelay(2, 0), 60000);
   assert.ok(retryDelay(99, 0) <= 3600000);
   assert.equal(retryDelay(1, 0.5), 35000);
+});
+
+test("map targets and guessed buyer identities cannot qualify", () => {
+  const cfg = defaultSettings();
+  assert.equal(hasActiveBuyingIntent({...lead,source_url:"https://www.openstreetmap.org/node/123"}),false);
+  assert.equal(hasActiveBuyingIntent({...lead,evidence:[{url:lead.source_url,excerpt:"DeleDev target project estimate: USD 8000"}]}),false);
+  assert.equal(qualifyLead({...lead,source_url:"https://www.openstreetmap.org/node/123"},company,contact,cfg).qualified,false);
+  assert.equal(hasBuyerContactEvidence(company.website,{...contact,role:"Owner",evidence:"Owner public business contact: cto@example.com"}),false);
+  assert.equal(hasBuyerContactEvidence(company.website,{...contact,source_url:"https://unrelated.org/contact"}),false);
+  assert.equal(hasBuyerContactEvidence(company.website,{...contact,email:"support@example.com",evidence:"CTO support@example.com"}),false);
+});
+test("prospect sends require opt-in or an actual inbound reply",()=>{
+  assert.equal(prospectEmailAllowed("initial","business_interest",null),false);
+  assert.equal(prospectEmailAllowed("followup","business_interest",null),false);
+  assert.equal(prospectEmailAllowed("reply","business_interest",null),false);
+  assert.equal(prospectEmailAllowed("reply","business_interest",new Date().toISOString()),true);
+  assert.equal(prospectEmailAllowed("initial","consent",null),true);
 });

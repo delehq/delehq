@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { resolveMx } from "node:dns/promises";
+import { resolveMx, lookup } from "node:dns/promises";
+import { request } from "node:https";
 import { z } from "zod";
-import { checked, enqueue, settings, type Store } from "./store";
+import { checked, enqueue, settings, notify, type Store } from "./store";
 import { isTimezone, PermanentError, DeferredError } from "./config";
-import { publicUrl, fetchPermittedJson } from "./network";
+import { publicUrl, publicAddress, fetchPermittedJson } from "./network";
 import type { Task, Company, Opportunity, Contact } from "./types";
 import { completeJson } from "./ai";
 
@@ -100,7 +101,7 @@ export function opportunityFingerprint(domain: string, title: string) {
     )
     .digest("hex");
 }
-export async function ingestOpportunity(
+async function ingestOpportunityDetailed(
   db: Store,
   input: DiscoveredOpportunity,
   sourceId?: string,
@@ -124,7 +125,7 @@ export async function ingestOpportunity(
       .or(`fingerprint.eq.${fingerprint}`)
       .maybeSingle(),
   );
-  if (duplicate) return duplicate.id;
+  if (duplicate) return { id: duplicate.id, created: false };
   const company = checked(
     await db
       .from("bd_companies")
@@ -133,7 +134,11 @@ export async function ingestOpportunity(
       .single(),
   );
   let contactId: string | null = null;
-  if (input.contact) {
+  const cfg = await settings(db);
+  const verifiedContact = input.contact &&
+    hasBuyerContactEvidence(input.company.website, input.contact) &&
+    (cfg.mode !== "production" || await hasValidMx(input.contact.email));
+  if (input.contact && verifiedContact) {
     const existing = checked(
       await db
         .from("bd_contacts")
@@ -185,14 +190,14 @@ export async function ingestOpportunity(
         .eq("fingerprint", fingerprint)
         .maybeSingle(),
     );
-    if (found) return found.id;
-    return checked(
+    if (found) return { id: found.id, created: false };
+    return { id: checked(
       await db
         .from("bd_opportunities")
         .select("id")
         .eq("source_url", canonicalUrl(input.source_url))
         .single(),
-    ).id;
+    ).id, created: false };
   }
   const lead = checked(inserted);
   await enqueue(
@@ -201,7 +206,10 @@ export async function ingestOpportunity(
     { opportunity_id: lead.id },
     `research:${lead.id}`,
   );
-  return lead.id;
+  return { id: lead.id, created: true };
+}
+export async function ingestOpportunity(db: Store, input: DiscoveredOpportunity, sourceId?: string) {
+  return (await ingestOpportunityDetailed(db, input, sourceId))?.id ?? null;
 }
 const SearchResults = z.object({
   web: z
@@ -231,25 +239,6 @@ const TavilyResults = z.object({
     .max(50)
     .default([]),
 });
-const GooglePlacesResults = z.object({
-  places: z
-    .array(
-      z.object({
-        id: z.string(),
-        displayName: z.object({ text: z.string() }).optional(),
-        formattedAddress: z.string().optional(),
-        websiteUri: z.string().optional(),
-        internationalPhoneNumber: z.string().optional(),
-        rating: z.number().optional(),
-        userRatingCount: z.number().optional(),
-        googleMapsUri: z.string().url().optional(),
-        primaryTypeDisplayName: z.object({ text: z.string() }).optional(),
-      }),
-    )
-    .max(20)
-    .default([]),
-});
-
 async function fetchPublicHtml(target: string, timeoutMs = 8000): Promise<{
   ok: boolean;
   status: number;
@@ -259,35 +248,32 @@ async function fetchPublicHtml(target: string, timeoutMs = 8000): Promise<{
   try {
     const u = publicUrl(target);
     const start = Date.now();
-    const res = await fetch(u.toString(), {
-      headers: {
-        "User-Agent": "DeleDevBot/1.0 (+https://www.deledev.com/privacy)",
-        Accept: "text/html,text/plain;q=0.9,*/*;q=0.1",
-      },
-      signal: AbortSignal.timeout(timeoutMs),
-      redirect: "follow",
+    const addresses = await lookup(u.hostname, { all: true });
+    if (!addresses.length || addresses.some(a => !publicAddress(a.address))) return null;
+    const pinned = addresses[0];
+    return await new Promise((resolve) => {
+      const req = request(u, {
+        method: "GET", family: pinned.family,
+        lookup: (_hostname, _options, cb) => cb(null, pinned.address, pinned.family),
+        headers: { "User-Agent": "DeleDevBot/1.0 (+https://www.deledev.com/privacy)", Accept: "text/html,text/plain;q=0.9" }
+      }, (res) => {
+        const code = res.statusCode ?? 0;
+        if (code >= 300 && code < 400) { res.resume(); resolve(null); return; }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        res.on("data",(chunk: Buffer)=>{
+          size += chunk.length;
+          if (size > 200000) { req.destroy(); resolve(null); }
+          else chunks.push(chunk);
+        });
+        res.on("error",()=>resolve(null));
+        res.on("end",()=>resolve({ ok: code >= 200 && code < 300, status: code, ms: Date.now()-start, text: Buffer.concat(chunks).toString("utf8") }));
+      });
+      const timer = setTimeout(()=>{req.destroy();resolve(null)},timeoutMs);
+      req.once("close",()=>clearTimeout(timer));
+      req.on("error",()=>resolve(null));
+      req.end();
     });
-    const ms = Date.now() - start;
-    const reader = res.body?.getReader();
-    if (!reader) return { ok: res.ok, status: res.status, ms, text: "" };
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      chunks.push(value);
-      if (size >= 200000) {
-        await reader.cancel();
-        break;
-      }
-    }
-    return {
-      ok: res.ok,
-      status: res.status,
-      ms,
-      text: Buffer.concat(chunks).toString("utf8"),
-    };
   } catch {
     return null;
   }
@@ -344,7 +330,7 @@ async function hasValidMx(email: string): Promise<boolean> {
   if (!domain) return false;
   try {
     const records = await resolveMx(domain);
-    return records.length > 0;
+    return records.some((record) => Boolean(record.exchange) && record.exchange !== ".");
   } catch {
     return false;
   }
@@ -450,423 +436,6 @@ async function auditPublicSite(rawUrl: string): Promise<{
   return { email: null, emailSource: site.toString(), findings, summary };
 }
 
-async function lookupNoWebsiteEmail(
-  name: string,
-  address: string,
-): Promise<{ email: string; sourceUrl: string; excerpt: string } | null> {
-  const key = process.env.TAVILY_API_KEY;
-  if (!key) return null;
-  try {
-    const city = address.split(",").slice(-2).join(" ").trim();
-    const res = await fetch("https://api.tavily.com/search", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query: `"${name}" ${city} email contact`,
-        max_results: 3,
-        search_depth: "basic",
-        exclude_domains: [
-          "rocketreach.co",
-          "zoominfo.com",
-          "apollo.io",
-          "signalhire.com",
-          "lusha.com",
-          "contactout.com",
-          "hunter.io",
-          "leadiq.com",
-          "adapt.io",
-          "skrapp.io",
-          "clearbit.com",
-          "emailformat.com",
-        ],
-      }),
-      signal: AbortSignal.timeout(12000),
-      redirect: "error",
-    });
-    if (!res.ok) return null;
-    const raw = TavilyResults.parse(await res.json());
-    for (const r of raw.results) {
-      const validEmail = await firstDeliverableEmail(
-        extractPublicEmails(r.content),
-      );
-      if (validEmail) {
-        return {
-          email: validEmail,
-          sourceUrl: r.url,
-          excerpt: r.content.slice(0, 600),
-        };
-      }
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-async function fetchGoogleMapsPlaces(
-  db: Store,
-  sourceId: string,
-  sourceUrl: URL,
-): Promise<DiscoveredOpportunity[]> {
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-  if (!apiKey)
-    throw new DeferredError(
-      "Google Maps Places API key (GOOGLE_MAPS_API_KEY) is required for this source",
-      3600000,
-    );
-  const now = new Date();
-  const monthStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
-  ).toISOString();
-  const monthlyLimit = 900;
-  const usedRes = await db
-    .from("bd_audit")
-    .select("id", { count: "exact", head: true })
-    .eq("action", "google_maps_call")
-    .gte("created_at", monthStart);
-  if (usedRes.error)
-    throw new Error(`Could not check Google Maps monthly quota: ${usedRes.error.message}`);
-  if ((usedRes.count ?? 0) >= monthlyLimit)
-    throw new DeferredError(
-      `Monthly Google Maps free-tier safety cap (${monthlyLimit}/1000) reached; resuming next month`,
-      86400000,
-    );
-  const query = sourceUrl.searchParams.get("q")?.trim();
-  if (!query)
-    throw new PermanentError("Google Maps source URL requires a ?q= query");
-  const max = Math.min(
-    20,
-    Math.max(1, Number(sourceUrl.searchParams.get("max") || 10)),
-  );
-  const country =
-    sourceUrl.searchParams.get("country")?.toUpperCase().slice(0, 2) || null;
-  const tz = sourceUrl.searchParams.get("tz") || null;
-  const targetUsd = Number(sourceUrl.searchParams.get("target_usd") || 0);
-  const hasTargetUsd = Number.isFinite(targetUsd) && targetUsd >= 1000;
-  const minReviews = Math.max(
-    0,
-    Number(sourceUrl.searchParams.get("min_reviews") || 5),
-  );
-
-  // Record the call before fetching so even failed attempts count conservatively against the 900/month cap.
-  checked(
-    await db.from("bd_audit").insert({
-      actor: "worker",
-      action: "google_maps_call",
-      entity_id: sourceId,
-      detail: { query, max },
-    }),
-  );
-
-  const response = await fetch(
-    "https://places.googleapis.com/v1/places:searchText",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask":
-          "places.id,places.displayName,places.formattedAddress,places.websiteUri,places.internationalPhoneNumber,places.rating,places.userRatingCount,places.googleMapsUri,places.primaryTypeDisplayName",
-      },
-      body: JSON.stringify({ textQuery: query, maxResultCount: max }),
-      signal: AbortSignal.timeout(20000),
-      redirect: "error",
-    },
-  );
-  if (!response.ok)
-    throw new Error(`Google Places API returned HTTP ${response.status}`);
-  const raw = GooglePlacesResults.parse(await response.json());
-  const out: DiscoveredOpportunity[] = [];
-
-  for (const place of raw.places) {
-    const name = place.displayName?.text?.trim() ?? "";
-    if (name.length < 2) continue;
-    const reviews = place.userRatingCount ?? 0;
-    if (reviews < minReviews) continue;
-
-    const mapsUrl =
-      place.googleMapsUri ||
-      `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(place.id)}`;
-    const address = place.formattedAddress || "";
-    const phone = place.internationalPhoneNumber || "None listed";
-    const category = place.primaryTypeDisplayName?.text || "Business";
-    const ratingStr =
-      place.rating !== undefined
-        ? `${place.rating}★ (${reviews} reviews)`
-        : `${reviews} reviews`;
-
-    let email: string | null = null;
-    let emailSource = mapsUrl;
-    let findings: string[] = [];
-    let companyWebsite = mapsUrl;
-
-    if (place.websiteUri) {
-      try {
-        companyWebsite = safeHttps(place.websiteUri, mapsUrl);
-        const audit = await auditPublicSite(companyWebsite);
-        email = audit.email;
-        emailSource = audit.emailSource;
-        findings = audit.findings;
-      } catch {
-        findings = ["Listed website could not be inspected"];
-      }
-    } else {
-      findings = ["No official website listed on Google Maps"];
-      if (reviews >= 10) {
-        const lookup = await lookupNoWebsiteEmail(name, address);
-        if (lookup) {
-          email = lookup.email;
-          emailSource = lookup.sourceUrl;
-        }
-      }
-    }
-
-    const noSiteTag = place.websiteUri ? "" : "[No Website] ";
-    const title = `${noSiteTag}Web Application & Automation Opportunity — ${name} (${category})`.slice(
-      0,
-      250,
-    );
-    const budgetQuote = hasTargetUsd
-      ? `DeleDev target project estimate: USD ${Math.round(targetUsd)}`
-      : null;
-    const requirements = [
-      `Google Maps Business: ${name} (${category}, ${ratingStr}).`,
-      address ? `Address: ${address}.` : null,
-      `Phone: ${phone}.`,
-      place.websiteUri
-        ? `Website: ${companyWebsite}. Audit findings: ${findings.join("; ") || "Custom web application and business automation opportunity"}.`
-        : "No website listed on Google Maps — opportunity for custom web application, online booking/portal, and workflow automation.",
-      budgetQuote,
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    const parsed = OpportunityInput.safeParse({
-      title,
-      source_url: mapsUrl,
-      requirements,
-      company: {
-        name: name.slice(0, 200),
-        website: companyWebsite,
-        industry: category.slice(0, 100),
-        country: country && /^[A-Z]{2}$/.test(country) ? country : null,
-        timezone: tz && isTimezone(tz) ? tz : null,
-      },
-      estimated_value_usd: hasTargetUsd ? Math.round(targetUsd) : null,
-      budget_evidence: budgetQuote,
-      expires_at: null,
-      contact: email
-        ? {
-            name: null,
-            role: "Owner",
-            email,
-            source_url: safeHttps(emailSource, mapsUrl),
-            evidence: `Owner public business contact: ${email}`,
-            lawful_basis: "business_interest" as const,
-          }
-        : null,
-      evidence: [
-        {
-          url: mapsUrl,
-          excerpt: requirements.slice(0, 4500),
-        },
-      ],
-    });
-    if (parsed.success) out.push(parsed.data);
-  }
-  return out;
-}
-
-const OverpassResults = z.object({
-  elements: z
-    .array(
-      z.object({
-        type: z.enum(["node", "way", "relation"]),
-        id: z.number(),
-        tags: z.record(z.string(), z.string()).optional(),
-      }),
-    )
-    .max(50)
-    .default([]),
-});
-
-async function fetchOpenStreetMap(
-  sourceUrl: URL,
-): Promise<DiscoveredOpportunity[]> {
-  const bbox = sourceUrl.searchParams.get("bbox")?.trim();
-  if (!bbox || !/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(bbox))
-    throw new PermanentError(
-      "OpenStreetMap source URL requires a valid ?bbox=south,west,north,east",
-    );
-  const tag = sourceUrl.searchParams.get("tag")?.trim() || "office";
-  if (!/^[a-z_]{2,30}$/.test(tag))
-    throw new PermanentError("Invalid OpenStreetMap tag");
-  const values = sourceUrl.searchParams.get("values")?.trim() || "";
-  if (values && !/^[a-z0-9_|]{2,150}$/.test(values))
-    throw new PermanentError("Invalid OpenStreetMap tag values");
-  const max = Math.min(
-    15,
-    Math.max(1, Number(sourceUrl.searchParams.get("max") || 10)),
-  );
-  const country =
-    sourceUrl.searchParams.get("country")?.toUpperCase().slice(0, 2) || null;
-  const tz = sourceUrl.searchParams.get("tz") || null;
-  const targetUsd = Number(sourceUrl.searchParams.get("target_usd") || 0);
-  const hasTargetUsd = Number.isFinite(targetUsd) && targetUsd >= 1000;
-
-  const filter = values ? `["${tag}"~"${values}"]` : `["${tag}"]`;
-  const ql = `[out:json][timeout:15];nwr${filter}["name"](${bbox});out center ${max * 2};`;
-
-  const mirrors = [
-    "https://z.overpass-api.de/api/interpreter",
-    "https://overpass-api.de/api/interpreter",
-    "https://lz4.overpass-api.de/api/interpreter",
-  ];
-  let rawData: unknown = null;
-  let lastStatus = 0;
-  for (const endpoint of mirrors) {
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": "DeleDevBot/1.0 (+https://www.deledev.com/privacy)",
-        },
-        body: `data=${encodeURIComponent(ql)}`,
-        signal: AbortSignal.timeout(18000),
-        redirect: "error",
-      });
-      lastStatus = res.status;
-      if (res.ok) {
-        const json = await res.json();
-        if (json && Array.isArray(json.elements) && json.elements.length > 0) {
-          rawData = json;
-          break;
-        }
-        if (!rawData) rawData = json;
-      }
-    } catch {
-      continue;
-    }
-  }
-  if (!rawData)
-    throw new Error(`OpenStreetMap Overpass unavailable (HTTP ${lastStatus || "timeout"})`);
-
-  const raw = OverpassResults.parse(rawData);
-  const out: DiscoveredOpportunity[] = [];
-  for (const el of raw.elements) {
-    const tags = el.tags ?? {};
-    const name = tags.name?.trim() ?? "";
-    if (name.length < 2) continue;
-    const osmUrl = `https://www.openstreetmap.org/${el.type}/${el.id}`;
-    const rawWebsite = tags.website || tags["contact:website"] || "";
-    const osmEmail = (tags.email || tags["contact:email"] || "")
-      .trim()
-      .toLowerCase();
-    const phone = tags.phone || tags["contact:phone"] || "None listed";
-    const category = tags[tag] || "Business";
-    const address = [
-      tags["addr:housenumber"],
-      tags["addr:street"],
-      tags["addr:city"],
-      tags["addr:postcode"],
-    ]
-      .filter(Boolean)
-      .join(", ");
-
-    let email: string | null =
-      osmEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(osmEmail) ? osmEmail : null;
-    let emailSource = osmUrl;
-    let findings: string[] = [];
-    let siteSummary: string | null = null;
-    let companyWebsite = osmUrl;
-
-    if (rawWebsite) {
-      try {
-        companyWebsite = safeHttps(rawWebsite, osmUrl);
-        const audit = await auditPublicSite(companyWebsite);
-        if (!email && audit.email) {
-          email = audit.email;
-          emailSource = audit.emailSource;
-        }
-        findings = audit.findings;
-        siteSummary = audit.summary;
-      } catch {
-        findings = ["Listed website could not be inspected"];
-      }
-    } else {
-      findings = ["No public website found"];
-      if (!email) {
-        const lookup = await lookupNoWebsiteEmail(name, address || (country ?? ""));
-        if (lookup) {
-          email = lookup.email;
-          emailSource = lookup.sourceUrl;
-        }
-      }
-    }
-
-    const noSiteTag = rawWebsite ? "" : "[No Website] ";
-    const title = `${noSiteTag}Software & Workflow Automation Opportunity — ${name} (${category})`.slice(
-      0,
-      250,
-    );
-    const budgetQuote = hasTargetUsd
-      ? `DeleDev target project estimate: USD ${Math.round(targetUsd)}`
-      : null;
-    const requirements = [
-      `Company: ${name} (${category}).`,
-      siteSummary ? `Business overview: ${siteSummary}.` : null,
-      address ? `Location: ${address}.` : null,
-      `Phone: ${phone}.`,
-      rawWebsite
-        ? `Website: ${companyWebsite}. Technical & workflow notes: ${findings.join("; ") || "Custom software, internal workflow automation, and digital platform modernization opportunity"}.`
-        : "No public website detected — opportunity for custom web application, client portal, and workflow automation.",
-      budgetQuote,
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    const parsed = OpportunityInput.safeParse({
-      title,
-      source_url: osmUrl,
-      requirements,
-      company: {
-        name: name.slice(0, 200),
-        website: companyWebsite,
-        industry: category.slice(0, 100),
-        country: country && /^[A-Z]{2}$/.test(country) ? country : null,
-        timezone: tz && isTimezone(tz) ? tz : null,
-        description: siteSummary,
-      },
-      estimated_value_usd: hasTargetUsd ? Math.round(targetUsd) : null,
-      budget_evidence: budgetQuote,
-      expires_at: null,
-      contact: email
-        ? {
-            name: null,
-            role: "Owner",
-            email,
-            source_url: safeHttps(emailSource, osmUrl),
-            evidence: `Owner public business contact: ${email}`,
-            lawful_basis: "business_interest" as const,
-          }
-        : null,
-      evidence: [
-        {
-          url: osmUrl,
-          excerpt: requirements.slice(0, 4500),
-        },
-      ],
-    });
-    if (parsed.success) out.push(parsed.data);
-    if (out.length >= max) break;
-  }
-  return out;
-}
-
 const SOFTWARE_RE =
   /\b(software|web app|web application|mobile app|api|cloud|devops|artificial intelligence|\bai\b|automation|digital platform|moderni[sz]ation|saas|backend|full[- ]?stack|(?:web|customer|client|online|digital|custom) portal)\b/i;
 
@@ -913,6 +482,7 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
       buyer?: { name?: string };
       tender?: {
         title?: string;
+        status?: string;
         description?: string;
         value?: { amount?: number; currency?: string };
         tenderPeriod?: { endDate?: string };
@@ -931,6 +501,8 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
   for (const rel of raw.releases ?? []) {
     const title = rel.tender?.title?.trim() ?? "";
     const desc = rel.tender?.description?.trim() ?? "";
+    if (rel.tender?.status && rel.tender.status.toLowerCase() !== "active") continue;
+    if (!rel.tender?.tenderPeriod?.endDate || Date.parse(rel.tender.tenderPeriod.endDate) <= Date.now()) continue;
     const cpvs = [
       rel.tender?.classification?.id,
       ...(rel.tender?.items ?? []).map((i) => i.classification?.id),
@@ -942,19 +514,19 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
 
     const noticeUrl = isContractsFinder
       ? rel.id
-        ? `https://www.contractsfinder.service.gov.uk/Notice/${encodeURIComponent(rel.id.split("-")[0])}`
+        ? `https://www.contractsfinder.service.gov.uk/Notice/${encodeURIComponent(rel.id.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0] ?? rel.id)}`
         : `https://www.contractsfinder.service.gov.uk/Search/Results`
       : rel.id
         ? `https://www.find-tender.service.gov.uk/Notice/${encodeURIComponent(rel.id)}`
         : `https://www.find-tender.service.gov.uk/Search/Results`;
     const buyerParty = (rel.parties ?? []).find((p) =>
-      p.roles?.includes("buyer"),
+      p.roles?.includes("buyer") || p.roles?.includes("procuringEntity"),
     );
     const buyerName = (rel.buyer?.name || buyerParty?.name || "").trim();
     if (buyerName.length < 2) continue;
 
     const contactParty = (rel.parties ?? []).find((p) =>
-      Boolean(p.contactPoint?.email),
+      Boolean(p.contactPoint?.email) && Boolean(p.roles?.some((role) => role === "buyer" || role === "procuringEntity")),
     );
     const rawEmail = contactParty?.contactPoint?.email?.trim().toLowerCase();
     const isHelpdeskEmail =
@@ -993,7 +565,7 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
           : `${curr} ${val!.amount} (USD ${usdAmount})`
         : null;
     const requirements = (desc || title).slice(0, 10000);
-    const excerpt = [title, budgetQuote, desc.slice(0, 600)]
+    const excerpt = ["Official tender notice", title, budgetQuote, desc.slice(0, 1200)]
       .filter(Boolean)
       .join(" — ")
       .slice(0, 4500);
@@ -1018,10 +590,10 @@ async function fetchUkFindATender(sourceUrl: URL): Promise<DiscoveredOpportunity
       contact: email
         ? {
             name: contactParty?.contactPoint?.name?.trim().slice(0, 200) || null,
-            role: "Procurement Lead",
+            role: "Procurement contact",
             email,
             source_url: noticeUrl,
-            evidence: `Procurement Lead: ${email}`,
+            evidence: `Published buyer/procuring entity procurement contact: ${email}`,
             lawful_basis: "business_interest" as const,
           }
         : null,
@@ -1063,12 +635,11 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
   const isOpenStreetMap =
     url.hostname === "overpass-api.de" && url.pathname === "/api/interpreter";
   let feed: { opportunities: DiscoveredOpportunity[] };
+  if (isOpenStreetMap || isGoogleMaps) {
+    throw new PermanentError("Map listings do not establish buyer intent; use an authorized opportunity source");
+  }
   if (isUkOcds) {
     feed = { opportunities: await fetchUkFindATender(url) };
-  } else if (isOpenStreetMap) {
-    feed = { opportunities: await fetchOpenStreetMap(url) };
-  } else if (isGoogleMaps) {
-    feed = { opportunities: await fetchGoogleMapsPlaces(db, source.id, url) };
   } else if (isBrave || isTavily) {
     let results: Array<{
       title: string;
@@ -1094,7 +665,8 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
           "Tavily Search credentials are required for this approved search source",
           3600000,
         );
-      const query = url.searchParams.get("q")?.trim();
+      const queries = [url.searchParams.get("q"), ...url.searchParams.getAll("q_alt")].map(q=>q?.trim()).filter((q): q is string=>Boolean(q));
+      const query = queries[Math.floor(Date.now() / (6 * 3600000)) % queries.length];
       if (!query)
         throw new PermanentError("Tavily source URL requires a ?q= query");
       const maxResults = Math.min(
@@ -1121,7 +693,7 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
           max_results: maxResults,
           search_depth: "basic",
           time_range: timeRange,
-          ...(includeDomains.length ? { include_domains: includeDomains } : {}),
+          ...(includeDomains.length ? { include_domains: includeDomains, include_domains_mode: "prefer" } : {}),
           ...(excludeDomains.length ? { exclude_domains: excludeDomains } : {}),
         }),
         signal: AbortSignal.timeout(20000),
@@ -1136,10 +708,10 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
         description: r.content,
       }));
     }
-    const boundedResults = results.slice(0, 8).map((r) => ({
+    const boundedResults = results.slice(0, 12).map((r) => ({
       title: r.title.slice(0, 200),
       url: r.url,
-      description: r.description.slice(0, 800),
+      description: r.description.slice(0, 1500),
       ...(r.extra_snippets?.length
         ? {
             extra_snippets: r.extra_snippets
@@ -1152,35 +724,36 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
       db,
       task.id,
       "research",
-      "Extract only genuine currently open software project opportunities from the supplied search results. Return opportunities: [] when none are sufficiently evidenced. Never invent contacts, deadlines, company facts or budgets. Unknown fields must be null. source_url and evidence URLs must be supplied result URLs; evidence excerpts and contact evidence must be exact excerpts. A budget requires an exact budget_evidence quote. Do not treat generic service advertisements, jobs for permanent employees, closed listings or spam as contract opportunities.",
+      "Extract only genuine currently open software project opportunities from the supplied search results, with an official buyer-issued request for proposals or explicit project-buying signal. Prefer direct buyer solicitation pages. Return literal, URL-specific evidence of buyer intent and any publicly stated budget. A publicly listed email is not permission to send marketing; set lawful_basis to business_interest for public search contacts. Return opportunities: [] when none are sufficiently evidenced. Never invent contacts, deadlines, company facts or budgets. Unknown fields must be null. source_url and evidence URLs must be supplied result URLs; evidence excerpts and contact evidence must be exact excerpts. A budget requires an exact budget_evidence quote. Do not treat generic service advertisements, jobs for permanent employees, closed listings or spam as contract opportunities.",
       { results: boundedResults, services: (await settings(db)).services },
       z.object({ opportunities: z.array(OpportunityInput).max(10) }),
     );
-    const corpus = boundedResults
-      .map(
-        (r) =>
-          `${r.title}\n${r.description}\n${(r.extra_snippets ?? []).join("\n")}`,
-      )
-      .join("\n");
-    const urls = new Set(boundedResults.map((r) => r.url));
+    const corpusByUrl = new Map(boundedResults.map((r) => [
+      r.url, `${r.title}\n${r.description}\n${(r.extra_snippets ?? []).join("\n")}`,
+    ]));
     feed.opportunities = feed.opportunities.filter(
       (o) =>
-        urls.has(o.source_url) &&
-        o.evidence.every(
-          (e) => urls.has(e.url) && corpus.includes(e.excerpt),
-        ) &&
-        (!o.contact ||
-          (urls.has(o.contact.source_url) &&
-            corpus.includes(o.contact.evidence))),
-    );
+        corpusByUrl.has(o.source_url) &&
+        o.evidence.every((e) => corpusByUrl.get(e.url)?.includes(e.excerpt)) &&
+        (!o.contact || corpusByUrl.get(o.contact.source_url)?.includes(o.contact.evidence)),
+    ).map(o => ({
+      ...o,
+      contact: o.contact ? { ...o.contact, lawful_basis: "business_interest" as const } : null,
+    }));
   } else
     feed = z
       .object({ opportunities: z.array(OpportunityInput).max(100) })
       .parse(await fetchPermittedJson(source.url));
-  let count = 0;
+  let count = 0, duplicates = 0, rejected = 0;
   for (const item of feed.opportunities) {
     try {
-      if (await ingestOpportunity(db, item, source.id)) count++;
+      if (!hasActiveBuyingIntent(item)) { rejected++; continue; }
+      const outcome = await ingestOpportunityDetailed(db, {
+        ...item, contact: item.contact ? {...item.contact, lawful_basis: "business_interest"} : null,
+      }, source.id);
+      if (outcome?.created) count++;
+      else if (outcome) duplicates++;
+      else rejected++;
     } catch (error) {
       if (
         error instanceof PermanentError &&
@@ -1196,7 +769,7 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
       .update({ last_polled_at: new Date().toISOString(), last_error: null })
       .eq("id", source.id),
   );
-  return { processed: count };
+  return { processed: count, new_opportunities: count, duplicates, rejected };
 }
 export async function leadContext(db: Store, id: string) {
   const lead = checked(
@@ -1224,6 +797,27 @@ export async function leadContext(db: Store, id: string) {
   );
   return { lead, company, contact, research: research?.[0] ?? null };
 }
+export function hasBuyerContactEvidence(website: string, contact: Pick<Contact, "role" | "email" | "evidence" | "source_url">) {
+  if (!contact.role || !contact.evidence || !contact.source_url) return false;
+  const evidence = contact.evidence.toLowerCase();
+  if (!evidence.includes(contact.email.toLowerCase()) || !evidence.includes(contact.role.toLowerCase())) return false;
+  if (/owner public business contact|deledev target project estimate/i.test(evidence)) return false;
+  if (/^(?:no-?reply|donotreply|support|helpdesk|privacy|abuse)@/i.test(contact.email)) return false;
+  try {
+    const domain = new URL(website).hostname.replace(/^www\./, "").toLowerCase();
+    const source = new URL(contact.source_url).hostname.replace(/^www\./, "").toLowerCase();
+    const emailDomain = contact.email.split("@")[1]?.toLowerCase();
+    const sameDomain = (a: string, b: string) => a === b || a.endsWith("." + b) || b.endsWith("." + a);
+    const officialProcurement = ["find-tender.service.gov.uk","contractsfinder.service.gov.uk"].includes(source);
+    return Boolean(emailDomain && (officialProcurement || (sameDomain(domain, source) && sameDomain(domain, emailDomain))));
+  } catch { return false; }
+}
+export function hasActiveBuyingIntent(lead: Pick<Opportunity,"title"|"requirements"|"source_url"|"evidence">) {
+  if (/openstreetmap\.org|google\.com\/maps|maps\.google\.com/i.test(lead.source_url) ||
+      /DeleDev target project estimate/i.test(JSON.stringify(lead.evidence))) return false;
+  const text = JSON.stringify(lead.evidence);
+  return /\b(request for (?:proposals?|quotes?|quotations?|tenders?)|rfp|rfq|solicitation|tender|procurement|contract|seeking (?:a |an )?(?:vendor|agency|partner|developer)|invites? (?:bids|proposals|quotations)|(?:submit|submission) (?:a )?(?:bid|proposal)|(?:we|our company) (?:need|require|are looking for)|(?:software|api|web application|automation) (?:development|integration) project)\b/i.test(text);
+}
 export function qualifyLead(
   lead: Opportunity,
   company: Company,
@@ -1234,15 +828,17 @@ export function qualifyLead(
     /\b(software|backend|full[- ]?stack|api|web (?:app(?:lication)?|development|portal)|mobile (?:app(?:lication)?|development)|business (?:process )?automation|workflow automation|ai (?:integration|automation|solution|platform|agent)|artificial intelligence|machine learning|data (?:platform|engineering|pipeline|migration)|cloud[- ]?(?:infrastructure|migration|architecture|hosted|platform)|devops|saas|digital platform|booking system|management system|system integration|(?:application|software|platform) (?:development|moderni[sz]ation|transition|implementation))\b/i.test(
       `${lead.title} ${lead.requirements}`,
     );
+  const activeIntent = hasActiveBuyingIntent(lead);
   const accessibleBuyer = Boolean(
-    contact?.role &&
+    contact?.role && contact.verified_at && hasBuyerContactEvidence(company.website, contact) &&
     /\b(chief|ceo|cto|cio|coo|cfo|vp|vice president|head|director|founder|co-founder|owner|partner|procurement|purchasing|(?:engineering|product|project|program|it|technology|technical) (?:manager|lead))\b/i.test(contact.role),
   );
   const breakdown = {
     relevance: relevant ? 30 : 0,
     budget:
       lead.estimated_value_usd !== null &&
-      lead.estimated_value_usd >= cfg.minimum_deal_usd
+      lead.estimated_value_usd >= cfg.minimum_deal_usd &&
+      Array.isArray(lead.evidence) && lead.evidence.some(e => typeof e === "object" && e !== null && !Array.isArray(e) && typeof e.excerpt === "string" && supportedUsdBudget(lead.estimated_value_usd,e.excerpt))
         ? 25
         : 0,
     credibility:
@@ -1271,6 +867,7 @@ export function qualifyLead(
     );
   const qualified =
     relevant &&
+    activeIntent &&
     !expired &&
     targetCountry &&
     targetIndustry &&
@@ -1285,6 +882,8 @@ export function qualifyLead(
       ? "Opportunity expired"
       : !targetCountry || !targetIndustry
         ? "Company is outside configured targeting"
+        : !activeIntent
+          ? "No independently evidenced software-buying intent"
         : !relevant
           ? "Requirements do not match software services"
           : !breakdown.budget
@@ -1317,6 +916,14 @@ export async function researchLead(db: Store, task: Task, id: string) {
         })
         .eq("id", id),
     );
+    if (cfg.mode === "production" && hasActiveBuyingIntent(context.lead) &&
+        precheck.breakdown.relevance > 0 && precheck.reason !== "Opportunity expired" &&
+        precheck.reason !== "Company is outside configured targeting" &&
+        (context.lead.estimated_value_usd === null || context.lead.estimated_value_usd >= cfg.minimum_deal_usd)) {
+      await notify(db, "opportunity_review", "Potential software opportunity needs verification",
+        `${context.lead.title}\n${context.lead.source_url}\n${precheck.reason}. Review the buyer’s official submission channel; do not treat this as a qualified meeting.`,
+        `opportunity-review:${id}`);
+    }
     return { skipped_ai: true, qualified: false, reason: precheck.reason };
   }
   checked(
@@ -1410,7 +1017,13 @@ export async function qualify(db: Store, id: string) {
       })
       .eq("id", id),
   );
-  if (result.qualified)
-    await enqueue(db, "outreach", { opportunity_id: id }, `outreach:${id}`);
+  if (result.qualified) {
+    const cfg = await settings(db);
+    if (cfg.mode === "production" && context.contact?.lawful_basis !== "consent") {
+      await notify(db, "opportunity_review", "Qualified opportunity: use the buyer’s official channel",
+        `${context.lead.title}\n${context.lead.source_url}\nPublished project value: USD ${context.lead.estimated_value_usd}. Review the official procurement/inquiry submission process. No unsolicited email will be sent.`,
+        `official-channel:${id}`);
+    } else await enqueue(db, "outreach", { opportunity_id: id }, `outreach:${id}`);
+  }
   return result;
 }
