@@ -1808,13 +1808,13 @@ export const BRAG_PROJECTS: BragProject[] = [
     "role": "Full Stack Engineer (End-to-End Owner)",
     "timeline": "2026",
     "year": 2026,
-    "description": "Built a photography, videography and event services booking website from the ground up, combining a public portfolio and service catalogue with date availability, online deposits, event ticketing and administration.",
+    "description": "Built a live photography, videography and event services website from the ground up, combining a public portfolio and service catalogue with date availability and administration. Payment and ticket-checkout integration work is in progress; live payment processing has not been verified.",
     "seoDescription": "Bookuncleses engineering case study: Next.js and Supabase booking flows, Paystack and Flutterwave payment integration, QR-coded event tickets, and operational administration.",
     "liveUrl": "https://www.bookuncleses.com/",
     "caseStudySlug": "bookuncleses",
     "highlights": [
       "Full-stack Next.js and Supabase application for creative services",
-      "Date availability, booking deposit and dual payment-provider integration",
+      "Date availability, booking deposit workflow and dual-provider payment integration in development",
       "Ticket inventory, QR ticket creation, email confirmation and check-in tools",
       "Admin-managed service catalogue, rate card, events and gallery"
     ],
@@ -1824,7 +1824,7 @@ export const BRAG_PROJECTS: BragProject[] = [
         "slug": "booking-deposits-and-payment-verification",
         "index": "01",
         "title": "Booking Deposits & Payment Verification",
-        "shortSummary": "Turning a service enquiry into a paid booking with date availability, server-side checkout and payment verification.",
+        "shortSummary": "Building a service enquiry into a paid-booking workflow with date availability, server-side checkout and payment verification; the live payment flow remains in development.",
         "seoDescription": "Bookuncleses booking deposits and date availability, with Paystack and Flutterwave hosted checkout and server-side payment verification.",
         "readTimeMinutes": 4,
         "tags": [
@@ -1865,7 +1865,7 @@ export const BRAG_PROJECTS: BragProject[] = [
             "title": "Two Payment Providers",
             "paragraphs": [
               "The checkout layer supports Paystack as the primary provider and Flutterwave as an alternative. A shared payment interface separates provider-specific initialization and verification from booking fulfillment.",
-              "Payment confirmation uses server-side verification after hosted checkout redirects; it is a callback-based architecture, rather than a webhook-driven reconciliation service."
+              "The implemented payment-confirmation logic uses server-side verification after hosted checkout redirects rather than webhook-driven reconciliation. The live payment flow is currently being built, not a verified production payment service."
             ]
           },
           {
@@ -1941,7 +1941,7 @@ export const BRAG_PROJECTS: BragProject[] = [
             "index": "OUTCOME",
             "title": "Unified Customer and Operator Experience",
             "paragraphs": [
-              "The result is a single website for customers to explore creative services, request bookings and purchase event tickets, while the business has an interface for managing the associated content and operational workflows."
+              "The live public website allows customers to explore creative services and request bookings. Its operational tools and ticket purchase workflow are supported by the application code; live payments and paid-ticket fulfillment remain in development and have not been verified in production."
             ]
           }
         ],
