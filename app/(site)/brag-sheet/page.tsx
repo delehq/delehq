@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Brag Sheet — Engineering Wins & Architecture Specs",
   description:
-    "Engineering brag sheet of Ayodele Miracle John (DeleDev): deep-dive architecture specs, measurable production outcomes, multi-tenant SaaS, fintech billing ledgers, AI operations, and verified cloud certifications.",
+    "Engineering brag sheet of Ayodele Miracle John (DeleDev): architecture specs, production outcomes and project-stage evidence across .NET, TypeScript, Go, Python, SaaS, fintech, AI and cloud.",
   keywords: [
     "Ayodele John brag sheet",
     "DeleDev engineering brag sheet",
@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     "fintech payments architecture",
     "multi-tenant SaaS engineering",
     "backend systems portfolio",
+    "ASP.NET Core C# engineering",
+    "Go backend engineering",
+    "Angular business applications",
   ],
   alternates: {
     canonical: "/brag-sheet",
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Brag Sheet — Ayodele John (DeleDev)",
     description:
-      "Production systems architected, hardened, and shipped by Ayodele Miracle John — with technical decisions, measurable impact, and verified certifications.",
+      "Production systems and documented engineering projects by Ayodele Miracle John, with technical decisions, delivery-stage boundaries and measurable results where established.",
     url: `${SITE_URL}/brag-sheet`,
     type: "website",
   },
@@ -61,7 +64,7 @@ export default async function BragSheetPage() {
         url: `${SITE_URL}/brag-sheet`,
         name: "Brag Sheet — Engineering Wins & Architecture Specs",
         description:
-          "Engineering brag sheet documenting production architecture decisions, measurable outcomes, and verified certifications by Ayodele Miracle John (DeleDev).",
+          "Engineering brag sheet documenting architecture, project delivery stage, measurable outcomes and verified certifications by Ayodele Miracle John (DeleDev).",
         author: { "@id": `${SITE_URL}/#person` },
         hasPart: projects.map((project) => ({
           "@type": "CollectionPage",
@@ -105,9 +108,9 @@ export default async function BragSheetPage() {
             Brag Sheet<span className="text-[#d6dce6]">.</span>
           </h1>
           <p className="mt-6 max-w-[66ch] text-[16px] leading-[1.7] text-white/70">
-            A living technical record of the production systems I&apos;ve
-            architected, scaled, and hardened—broken down into engineering
-            decisions, security invariants, tradeoffs, and measurable outcomes.
+            A living technical record of production systems and documented software
+            projects across .NET, TypeScript, Go and Python. Case studies explain
+            engineering decisions, tradeoffs, evidence and delivery-stage boundaries.
           </p>
         </div>
 

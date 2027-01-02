@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getAllBragProjects } from "@/lib/brag-sheet";
 import { ArrowUpRight } from "lucide-react";
 import { getExperience } from "@/lib/data/experience";
 import { getEducation } from "@/lib/data/education";
@@ -11,14 +13,14 @@ import { SectionRule } from "@/components/site/SectionRule";
 export const metadata: Metadata = {
   title: "Resume",
   description:
-    "Explore Ayodele John's experience and skills in frontend, backend, mobile app development, and cloud engineering, plus education and certifications.",
+    "Explore Ayodele John's 5+ years of software development experience, including C#/.NET, TypeScript, Go, Python, cloud and AI projects.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "Resume — Ayodele John",
     description:
-      "Explore Ayodele John's experience and skills in frontend, backend, mobile app development, and cloud engineering, plus education and certifications.",
+      "Explore Ayodele John's 5+ years of software development experience, including C#/.NET, TypeScript, Go, Python, cloud and AI projects.",
     url: "/about",
     type: "profile",
   },
@@ -72,6 +74,9 @@ export default async function AboutPage() {
     ]);
 
   const resumeUrl = getMediaUrl(profile?.resume_path);
+  const projectExperience = getAllBragProjects().filter((project) =>
+    ["peopleflow-hrm", "hotel-property-management", "financial-ledger-service", "the99-web-modernization", "energy-monitoring-prototype", "aedion"].includes(project.slug),
+  );
 
   return (
     <section className="mx-auto max-w-[1640px] px-5 pt-32 pb-24 tablet:px-10 tablet:pt-40 desktop:px-12">
@@ -93,6 +98,14 @@ export default async function AboutPage() {
           </a>
         )}
       </div>
+
+      <p className="mt-7 max-w-[75ch] text-[17px] leading-[1.65] text-white/75">
+        Over five years of software development experience across backend systems,
+        web and mobile interfaces, cloud delivery, and AI integrations. My stack
+        includes C# and ASP.NET Core, TypeScript/NestJS, Go, Python/FastAPI,
+        Angular, React and Next.js. The career history below distinguishes
+        employment from engineering projects and prototypes.
+      </p>
 
       {experience.length > 0 && (
         <div className="mt-20">
@@ -126,6 +139,34 @@ export default async function AboutPage() {
                   <DescriptionList description={item.description} />
                 </div>
               </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {projectExperience.length > 0 && (
+        <div className="mt-20">
+          <SectionRule left="Project experience" right="Engineering evidence" />
+          <p className="mb-7 max-w-[75ch] text-[15px] leading-[1.6] text-white/70">
+            Selected engineering contributions, portfolio demonstrations and
+            release-candidate work are presented separately from employment;
+            each case study specifies its delivery stage.
+          </p>
+          <div className="grid grid-cols-1 gap-5 tablet:grid-cols-2 desktop:grid-cols-3">
+            {projectExperience.map((project) => (
+              <Link
+                key={project.slug}
+                href={`/brag-sheet/${project.slug}`}
+                className="group rounded-2xl border border-white/12 bg-cinema-surface p-6 transition-colors hover:border-cinema-sage"
+              >
+                <p className="font-mono-code text-[11px] tracking-[0.05em] text-cinema-sage uppercase">{project.timeline}</p>
+                <h2 className="mt-3 flex items-start justify-between gap-2 font-geist text-[22px] font-medium tracking-[-0.02em] text-white">
+                  <span>{project.name}</span>
+                  <ArrowUpRight size={17} aria-hidden="true" className="shrink-0 text-cinema-sage" />
+                </h2>
+                <p className="mt-3 text-[14px] leading-[1.6] text-white/75">{project.description}</p>
+                <p className="mt-4 text-[13px] text-white/60">{project.subtitle}</p>
+              </Link>
             ))}
           </div>
         </div>
@@ -201,7 +242,7 @@ export default async function AboutPage() {
 
       {skills.length > 0 && (
         <div className="mt-20">
-          <SectionRule left="Skills" right="Production technologies" />
+          <SectionRule left="Skills" right="Professional and project technologies" />
           <div className="grid grid-cols-1 gap-8 tablet:grid-cols-2 desktop:grid-cols-3">
             {skills.map((group) => (
               <div

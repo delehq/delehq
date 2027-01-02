@@ -23,28 +23,28 @@ const LAYERS: ArchitectureLayer[] = [
     headline: "What users touch.",
     layerTag: "LAYER 01 · CLIENT EXPERIENCE",
     detail:
-      "Fast, accessible web and mobile interfaces engineered in React, Next.js, and React Native with zero layout friction.",
+      "Accessible web and mobile interfaces engineered in React, Next.js, Angular and React Native.",
   },
   {
     id: "services",
     headline: "How services talk.",
     layerTag: "LAYER 02 · APIS & EVENT MESH",
     detail:
-      "Typed NestJS and Node.js services, webhook idempotency, authentication, and multi-currency payment state machines.",
+      "Typed APIs and services in NestJS, ASP.NET Core, Go and Python, with deliberate transaction, authentication and event boundaries.",
   },
   {
     id: "automation",
     headline: "How it thinks.",
     layerTag: "LAYER 03 · AI & AUTOMATION",
     detail:
-      "Production AI workflows, background job queues, and structured data pipelines that remove repetitive operational work.",
+      "AI workflows, retrieval and model integrations, recommendation systems, background queues and structured data pipelines.",
   },
   {
     id: "infrastructure",
     headline: "Where it scales.",
     layerTag: "LAYER 04 · CLOUD & OBSERVABILITY",
     detail:
-      "Containerized AWS and Azure environments, automated CI/CD pipelines, and real-time telemetry built for sustained uptime.",
+      "Cloud deployment, containers, CI/CD and observability across AWS, Azure and Cloudflare, with local-first patterns where needed.",
   },
 ];
 
@@ -200,7 +200,7 @@ function IsometricStack({
               </div>
             </div>
             <div className="font-mono-code text-[10px] tracking-[0.05em] text-white/70 uppercase">
-              NESTJS · POSTGRES · STRIPE / PAYSTACK
+              NESTJS · .NET · GO · POSTGRES
             </div>
           </div>
         </motion.div>
@@ -229,7 +229,7 @@ function IsometricStack({
                 <span className="h-2.5 w-2.5 rounded-full bg-cinema-deep/25" />
               </div>
               <span className="font-mono-code text-[10px] font-semibold tracking-[0.05em] text-cinema-deep/70 uppercase">
-                NEXT.JS / REACT NATIVE
+                NEXT.JS / ANGULAR / REACT NATIVE
               </span>
             </div>
 

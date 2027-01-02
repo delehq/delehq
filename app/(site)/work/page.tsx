@@ -9,7 +9,7 @@ const PAGE_SIZE = 6;
 
 const title = "Work";
 const description =
-  "Explore Ayodele John's software projects across frontend web development, backend systems, mobile applications, and cloud infrastructure.";
+  "Explore Ayodele John's software projects and case studies across C#/.NET, web and mobile, Go, Python AI integrations and cloud infrastructure.";
 
 export async function generateMetadata({
   searchParams,
@@ -58,11 +58,12 @@ export default async function WorkPage({
 
       <div className="flex flex-col gap-6 desktop:flex-row desktop:items-end desktop:justify-between">
         <h1 className="max-w-[780px] font-geist text-[clamp(42px,5.6vw,84px)] leading-[1.02] font-normal tracking-[-0.04em] text-white text-balance">
-          Production systems &amp; case studies.
+          Software systems &amp; case studies.
         </h1>
         <p className="max-w-[44ch] text-[16px] leading-[1.6] text-white/70">
-          Web applications, mobile platforms, backend APIs, and AI workflows
-          engineered from architecture to cloud deployment.
+          Production work, portfolio demonstrations and release-candidate projects
+          across backend, frontend, .NET, Go, AI and cloud. Each case study
+          identifies its scope and delivery stage.
         </p>
       </div>
 

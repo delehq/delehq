@@ -43,7 +43,7 @@ export type BragProject = {
   index: string;
   name: string;
   subtitle: string;
-  domain: "SaaS" | "FinTech" | "AI & Automation" | "Infrastructure" | "Healthcare";
+  domain: "SaaS" | "FinTech" | "AI & Automation" | "Infrastructure" | "Healthcare" | "Business Software";
   role: string;
   timeline: string;
   year: number;
@@ -1066,7 +1066,7 @@ export const BRAG_PROJECTS: BragProject[] = [
     slug: "aedion",
     index: "05",
     name: "AEDION Healthcare",
-    subtitle: "Secure Healthcare Backend & OpenAI Clinical Integration",
+    subtitle: "Healthcare Backend, AI Retrieval & Model Integration",
     domain: "Healthcare",
     role: "Lead Backend Engineer",
     timeline: "2025",
@@ -1074,15 +1074,16 @@ export const BRAG_PROJECTS: BragProject[] = [
     description:
       "Led backend architecture, cloud engineering, and DevOps for AEDION—a secure, scalable healthcare platform integrating OpenAI capabilities with strict data-handling boundaries and production cloud reliability.",
     seoDescription:
-      "Engineering brag sheet for AEDION Healthcare: secure healthcare backend architecture, OpenAI integration boundaries, cloud engineering, and DevOps delivery.",
+      "Engineering brag sheet for AEDION Healthcare: secure backend architecture, AI integration, retrieval and computer vision, cloud engineering and DevOps delivery.",
     liveUrl: "https://aedion.ai",
     caseStudySlug: "aedion",
     highlights: [
       "Security-first backend architecture for sensitive healthcare workflows",
       "Controlled OpenAI integration layer with schema validation & timeouts",
       "Production cloud infrastructure & automated DevOps delivery",
+      "Python AI service integration with retrieval and computer vision",
     ],
-    updatedAt: "2025-11-01",
+    updatedAt: "2027-01-02",
     topics: [
       {
         slug: "healthcare-backend-and-openai-integration",
@@ -1155,7 +1156,563 @@ export const BRAG_PROJECTS: BragProject[] = [
           "Security Engineering",
         ],
       },
+      {
+        "slug": "retrieval-and-ai-services",
+        "index": "02",
+        "title": "Python AI Services, Retrieval & Computer Vision",
+        "shortSummary": "Healthcare AI engineering with FastAPI, LangChain/FAISS retrieval and PyTorch computer-vision integration; scope is software integration, not clinical validation or model training.",
+        "seoDescription": "Healthcare AI engineering with FastAPI, LangChain/FAISS retrieval and PyTorch computer-vision integration; scope is software integration, not clinical validation or model training.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "Python",
+          "FastAPI",
+          "RAG",
+          "FAISS",
+          "PyTorch"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Service Separation",
+            "paragraphs": [
+              "The healthcare platform includes Python AI services alongside its application backend. Separating inference and retrieval integrations from the core application supports a clear boundary for model-facing requests and independent service evolution."
+            ],
+            "flowSteps": [
+              "Application Backend",
+              "Python Service",
+              "Retrieval / Model Integration",
+              "Structured Response"
+            ]
+          },
+          {
+            "id": "retrieval",
+            "index": "01",
+            "title": "Retrieval-augmented Generation",
+            "paragraphs": [
+              "The Python service uses LangChain and FAISS-based retrieval to select relevant information for a model interaction. Retrieval and application validation are distinct responsibilities: retrieved context does not itself guarantee factual or clinically sound output."
+            ]
+          },
+          {
+            "id": "vision",
+            "index": "02",
+            "title": "Computer-vision Integration",
+            "paragraphs": [
+              "A PyTorch-based computer-vision integration demonstrates the work required to expose model-driven capabilities as part of an application workflow. This describes model integration and service orchestration, not original model training, clinical accuracy claims or regulatory validation."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "Evidence Boundary",
+            "paragraphs": [
+              "The case study records software architecture and integration capabilities only. Model results, patient information, proprietary source and clinical performance data remain outside the public portfolio."
+            ]
+          }
+        ],
+        "stack": [
+          "Python",
+          "FastAPI",
+          "LangChain",
+          "FAISS",
+          "PyTorch",
+          "NestJS",
+          "TypeScript"
+        ],
+        "updatedAt": "2027-01-02"
+      },
     ],
+  },
+  {
+    "slug": "peopleflow-hrm",
+    "index": "06",
+    "name": "PeopleFlow HRM",
+    "subtitle": "C# and ASP.NET Core Business Application",
+    "domain": "Business Software",
+    "role": "Software Engineering / Portfolio Project",
+    "timeline": "Portfolio case study, January 2027",
+    "year": 2027,
+    "description": "Presentation-ready HR management application with ASP.NET Core 10, C#, SQLite and React/TypeScript, supporting employee records, attendance, leave, payroll and recruitment workflows.",
+    "seoDescription": "PeopleFlow HRM portfolio project: ASP.NET Core 10, C#, SQLite persistence, transactional HR workflows, React/TypeScript administration interface and verification.",
+    "repoUrl": "https://github.com/delehq/HRM",
+    "caseStudySlug": "peopleflow-hrm",
+    "highlights": [
+      "ASP.NET Core 10 REST API and React/TypeScript client",
+      "15 documented operational modules and a persistent SQLite backend",
+      "Server-side validation, leave and payroll state transitions, API and browser verification"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "aspnet-core-hr-workflows",
+        "index": "01",
+        "title": "ASP.NET Core API & Transactional HR Workflows",
+        "shortSummary": "A C# backend for HR records, leave approval, attendance and payroll calculations, with persistent SQLite storage and server-side validation.",
+        "seoDescription": "A C# backend for HR records, leave approval, attendance and payroll calculations, with persistent SQLite storage and server-side validation.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "C#",
+          "ASP.NET Core",
+          "SQLite",
+          "Business Workflows"
+        ],
+        "metrics": [
+          {
+            "value": "15",
+            "label": "Documented modules",
+            "context": "Operational navigation in the portfolio demonstration"
+          },
+          {
+            "value": ".NET 10",
+            "label": "API runtime",
+            "context": "ASP.NET Core with C# and SQLite"
+          },
+          {
+            "value": "Single host",
+            "label": "Presentation deployment",
+            "context": "Frontend served from the .NET application"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "System Scope",
+            "paragraphs": [
+              "PeopleFlow is a presentation-ready HR management application. Its REST API owns business state, while a schema-driven React/TypeScript client provides the administration workflows. The frontend build is served by the .NET host, simplifying local presentation deployment."
+            ],
+            "flowSteps": [
+              "React Admin UI",
+              "ASP.NET Core REST API",
+              "Validation & Workflow Rules",
+              "Transactional SQLite Store",
+              "Persisted Dashboard State"
+            ]
+          },
+          {
+            "id": "business-rules",
+            "index": "01",
+            "title": "Server-owned Business Rules",
+            "paragraphs": [
+              "Leave transitions and payroll status changes are explicit commands rather than arbitrary client edits. The backend validates required fields, reference relationships, uniqueness and payroll arithmetic before accepting writes. Attendance is unique per employee and date, and a payroll run avoids duplicate employee-month records."
+            ]
+          },
+          {
+            "id": "persistence",
+            "index": "02",
+            "title": "Persistence and Verification",
+            "paragraphs": [
+              "Operational records live in SQLite rather than browser-only state. Transactional writes protect related changes, and the included verification scripts exercise API workflows, browser navigation and persistence across server restart. These checks are part of the repository; no unverified performance metrics are claimed."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "Demonstration Boundary",
+            "paragraphs": [
+              "The application is a portfolio demonstration with one administrator role and test data. Payroll models gross/net calculations and printable payslips; the system is not a verified production payroll rollout and does not claim tax filing or real payment processing."
+            ]
+          }
+        ],
+        "stack": [
+          "C#",
+          ".NET 10",
+          "ASP.NET Core",
+          "SQLite",
+          "React",
+          "TypeScript",
+          "Playwright"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
+  {
+    "slug": "hotel-property-management",
+    "index": "07",
+    "name": "Hotel Property Management System",
+    "subtitle": "Local-first .NET Modular Monolith",
+    "domain": "Business Software",
+    "role": "Software Engineering Contributor",
+    "timeline": "2026 release candidate",
+    "year": 2026,
+    "description": "Engineering contribution to a local-first hotel property management release candidate, using C#, ASP.NET Core 10, EF Core, PostgreSQL and Angular for reliable operational workflows and separate reporting.",
+    "seoDescription": "An anonymized .NET hotel property management case study: C#, ASP.NET Core, EF Core, PostgreSQL, Angular and reliable local-first workflows.",
+    "caseStudySlug": "hotel-property-management",
+    "highlights": [
+      "ASP.NET Core 10 and Angular application",
+      "Modular-monolith boundaries with PostgreSQL transactions",
+      "Local operations and separate read-only reporting"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "local-first-modular-monolith",
+        "index": "01",
+        "title": "Local-first Architecture & Transactional Business State",
+        "shortSummary": "Engineering contribution to a local-first ASP.NET Core modular monolith with PostgreSQL, Angular, transaction-safe operations and a separate reporting path.",
+        "seoDescription": "Engineering contribution to a local-first ASP.NET Core modular monolith with PostgreSQL, Angular, transaction-safe operations and a separate reporting path.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "C#",
+          ".NET",
+          "Angular",
+          "Local-first",
+          "Modular Monolith"
+        ],
+        "metrics": [
+          {
+            "value": ".NET 10",
+            "label": "Backend runtime",
+            "context": "ASP.NET Core and EF Core"
+          },
+          {
+            "value": "Local-first",
+            "label": "Operational model",
+            "context": "Local path independent of remote reporting"
+          },
+          {
+            "value": "RC",
+            "label": "Delivery stage",
+            "context": "Release candidate, not a verified production rollout"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "System Scope",
+            "paragraphs": [
+              "This anonymized release-candidate case study covers a business application for property operations. The architecture keeps related operational modules together while maintaining clear domain boundaries, allowing local workflows to continue without tying each transaction to remote reporting availability."
+            ],
+            "flowSteps": [
+              "Angular Client",
+              "Local ASP.NET Core Host",
+              "Domain Modules",
+              "EF Core + PostgreSQL",
+              "Read-only Reporting"
+            ]
+          },
+          {
+            "id": "modules",
+            "index": "01",
+            "title": "Modular Design Without Distributed Writes",
+            "paragraphs": [
+              "Related business workflows benefit from a shared transactional boundary. A modular monolith provides explicit domain responsibilities without forcing a distributed transaction for every ordinary operation. This approach can simplify deployment and testing when there is not yet a demonstrated need to split services."
+            ]
+          },
+          {
+            "id": "state",
+            "index": "02",
+            "title": "Reliable Business State",
+            "paragraphs": [
+              "Server-side validation, transaction boundaries and idempotent operations protect state during failure and retries. Keeping a read-only reporting path separate reduces coupling with operational workflows. The discussion is intentionally general and does not disclose proprietary schema, credentials, code, or client-specific processes."
+            ]
+          },
+          {
+            "id": "release",
+            "index": "OUTCOME",
+            "title": "Release-candidate Boundary",
+            "paragraphs": [
+              "The contribution includes release packaging, recovery tooling and technical handover. This is a release-candidate case study rather than a claim about verified production rollout or measured uptime."
+            ]
+          }
+        ],
+        "stack": [
+          "C#",
+          ".NET 10",
+          "ASP.NET Core",
+          "EF Core",
+          "PostgreSQL",
+          "Angular",
+          "TypeScript"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
+  {
+    "slug": "financial-ledger-service",
+    "index": "08",
+    "name": "Financial Ledger Service",
+    "subtitle": "Go and PostgreSQL Transactional Backend",
+    "domain": "FinTech",
+    "role": "Backend Engineering / Pre-launch",
+    "timeline": "2026 engineering project",
+    "year": 2026,
+    "description": "Go-based financial backend project using PostgreSQL and a double-entry ledger, transaction-safe posting and durable asynchronous events. Pre-launch engineering work, not a live financial service.",
+    "seoDescription": "An anonymized Go financial backend case study covering double-entry accounting, PostgreSQL transaction boundaries, and durable event processing.",
+    "caseStudySlug": "financial-ledger-service",
+    "highlights": [
+      "Go services using chi and pgx",
+      "Double-entry ledger and transaction-safe posting",
+      "Outbox-based asynchronous processing"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "ledger-and-outbox",
+        "index": "01",
+        "title": "Double-entry Ledger & Durable Event Processing",
+        "shortSummary": "Go and PostgreSQL architecture for balanced financial posting and asynchronous events, documented as pre-launch engineering.",
+        "seoDescription": "Go and PostgreSQL architecture for balanced financial posting and asynchronous events, documented as pre-launch engineering.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "Go",
+          "PostgreSQL",
+          "Ledger",
+          "Outbox"
+        ],
+        "metrics": [
+          {
+            "value": "2-sided",
+            "label": "Ledger model",
+            "context": "Balanced debit and credit accounting"
+          },
+          {
+            "value": "ACID",
+            "label": "Posting boundary",
+            "context": "Related state changes within a database transaction"
+          },
+          {
+            "value": "Pre-launch",
+            "label": "Delivery stage",
+            "context": "No live-service performance claimed"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "System Scope",
+            "paragraphs": [
+              "The backend models financial account operations as ledger records rather than treating a mutable balance as the only source of truth. The Go service separates application APIs, core accounting and payment-provider boundaries."
+            ],
+            "flowSteps": [
+              "REST Request",
+              "Validation",
+              "PostgreSQL Transaction",
+              "Ledger Posting + Outbox",
+              "Async Delivery"
+            ]
+          },
+          {
+            "id": "ledger",
+            "index": "01",
+            "title": "Accounting Invariants",
+            "paragraphs": [
+              "A double-entry model balances debit and credit entries for each posting. A database transaction aligns related state changes, while append-only financial records support auditability. This is a general engineering pattern rather than disclosure of private implementation."
+            ]
+          },
+          {
+            "id": "async",
+            "index": "02",
+            "title": "Event Durability",
+            "paragraphs": [
+              "Writing an outbox record in the same transaction as business state preserves an event for later delivery. A background worker can retry independently, and downstream consumers must tolerate redelivery rather than assume exact-once transport."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "Pre-launch Boundary",
+            "paragraphs": [
+              "The case study concerns pre-launch backend engineering. It does not claim live payment volume, regulatory approval, customer funds or measured production reliability."
+            ]
+          }
+        ],
+        "stack": [
+          "Go",
+          "chi",
+          "PostgreSQL",
+          "pgx",
+          "REST",
+          "Double-entry Ledger",
+          "Transactional Outbox"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
+  {
+    "slug": "the99-web-modernization",
+    "index": "09",
+    "name": "The 99: Web Modernization",
+    "subtitle": "Next.js Content Migration & Cloudflare Architecture",
+    "domain": "Infrastructure",
+    "role": "Software Engineering / Web Modernization",
+    "timeline": "2026 migration implementation",
+    "year": 2026,
+    "description": "Next.js and TypeScript rebuild of a public website with a structured admin editor and Cloudflare Workers, D1 and R2 storage architecture.",
+    "seoDescription": "Next.js and Cloudflare website modernization case study covering managed content, migration, D1 and R2 media storage.",
+    "repoUrl": "https://github.com/delehq/the99",
+    "caseStudySlug": "the99-web-modernization",
+    "highlights": [
+      "Next.js App Router content modernization",
+      "Structured admin editor with revisions and audit records",
+      "Cloudflare Workers, D1 and R2 platform configuration"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "content-and-cloudflare-migration",
+        "index": "01",
+        "title": "Content Modernization & Cloudflare Runtime",
+        "shortSummary": "Rebuilding public site content on Next.js with a structured editor, revision controls and Cloudflare deployment architecture.",
+        "seoDescription": "Rebuilding public site content on Next.js with a structured editor, revision controls and Cloudflare deployment architecture.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "Next.js",
+          "Cloudflare",
+          "D1",
+          "R2",
+          "Migration"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "System Scope",
+            "paragraphs": [
+              "The migration retains existing public routes and content while introducing a typed Next.js runtime and structured administrative workflows. The approach separates migrated content from the public presentation and the management interface."
+            ],
+            "flowSteps": [
+              "Source Content",
+              "Sanitized Content Layer",
+              "Next.js Rendering",
+              "Cloudflare Workers",
+              "D1 + R2"
+            ]
+          },
+          {
+            "id": "migration",
+            "index": "01",
+            "title": "Content Integrity",
+            "paragraphs": [
+              "The repository includes an audit and migration process for existing pages and assets. The editor supports known content fields, revision checks and audit records, reducing accidental overwrites as the site evolves."
+            ]
+          },
+          {
+            "id": "runtime",
+            "index": "02",
+            "title": "Storage and Deployment Boundaries",
+            "paragraphs": [
+              "Cloudflare Workers provide the deployment runtime, D1 persists managed documents, and R2 handles media. Versioned migrations precede deployment; the repository supplies TypeScript and isolated HTTP smoke checks."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "What Is and Is Not Established",
+            "paragraphs": [
+              "The implementation and deployment architecture are documented in the public repository. Full visual fidelity, enterprise rollout and complete commerce processing are not claimed; checkout remains inquiry-only."
+            ]
+          }
+        ],
+        "stack": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "OpenNext",
+          "Cloudflare Workers",
+          "D1",
+          "R2"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
+  {
+    "slug": "energy-monitoring-prototype",
+    "index": "10",
+    "name": "Energy Monitoring Edge Prototype",
+    "subtitle": "Go Edge, NestJS API and Python Intelligence",
+    "domain": "Infrastructure",
+    "role": "Software Engineering / Prototype",
+    "timeline": "Prototype reviewed January 2027",
+    "year": 2027,
+    "description": "Early-stage multi-language energy monitoring software integrating a Go device-facing service, a NestJS API and Python forecasting services. Hardware integration and software validation remain in progress.",
+    "seoDescription": "An early-stage energy monitoring software architecture combining Go edge services, NestJS APIs and Python forecasting services.",
+    "caseStudySlug": "energy-monitoring-prototype",
+    "highlights": [
+      "Go device-facing service and local telemetry processing",
+      "NestJS application backend and Python intelligence layer",
+      "Hardware validation and end-to-end ingestion remain in progress"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "edge-and-cloud-separation",
+        "index": "01",
+        "title": "Edge Telemetry & Intelligence Boundaries",
+        "shortSummary": "Early prototype software architecture separating device-facing telemetry, API responsibilities and analytics.",
+        "seoDescription": "Early prototype software architecture separating device-facing telemetry, API responsibilities and analytics.",
+        "readTimeMinutes": 5,
+        "tags": [
+          "Go",
+          "IoT",
+          "NestJS",
+          "Python",
+          "Telemetry"
+        ],
+        "metrics": [
+          {
+            "value": "3",
+            "label": "Core languages",
+            "context": "Go, TypeScript and Python services"
+          },
+          {
+            "value": "Prototype",
+            "label": "Engineering stage",
+            "context": "Hardware and ingestion validation pending"
+          }
+        ],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "Prototype Scope",
+            "paragraphs": [
+              "The software architecture explores a distributed energy monitoring system. It separates continuous device-facing work from application-level data handling and forecasting, so each subsystem can be developed and tested independently."
+            ],
+            "flowSteps": [
+              "Device Interface",
+              "Go Edge Service",
+              "Telemetry Handoff",
+              "NestJS Application API",
+              "Python Analysis"
+            ]
+          },
+          {
+            "id": "edge",
+            "index": "01",
+            "title": "Edge and Application Responsibilities",
+            "paragraphs": [
+              "The edge layer is intended to collect readings and perform local processing. The application backend provides a place for registration and telemetry data, while the intelligence layer explores forecasting and recommendations."
+            ]
+          },
+          {
+            "id": "scope",
+            "index": "OUTCOME",
+            "title": "Validation Boundary",
+            "paragraphs": [
+              "This is an active prototype, not a deployed monitoring service. Hardware-specific register mapping, complete backend ingestion and an end-to-end field demonstration still need verification."
+            ]
+          }
+        ],
+        "stack": [
+          "Go",
+          "NestJS",
+          "TypeScript",
+          "Python",
+          "IoT",
+          "Telemetry"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
   },
 ];
 

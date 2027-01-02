@@ -29,7 +29,7 @@ const unbounded = Unbounded({
 
 const title = "Ayodele John — Software Engineer";
 const description =
-  "Ayodele John is a software engineer building frontend web apps, backend APIs, mobile apps, and cloud infrastructure for clients worldwide.";
+  "Ayodele John is a software engineer with 5+ years of development experience across .NET, TypeScript, Go, AI integrations, web, mobile and cloud.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,6 +49,11 @@ export const metadata: Metadata = {
     "cloud infrastructure engineer",
     "full stack developer",
     "NestJS developer",
+    "C# developer",
+    "ASP.NET Core developer",
+    ".NET software engineer",
+    "Go backend engineer",
+    "Angular developer",
     "Next.js developer",
     "DeleDev",
     "engineering brag sheet",
@@ -192,7 +197,7 @@ async function buildJsonLd() {
         // this project.
         image: headshotUrl ?? `${SITE_URL}/opengraph-image`,
         description:
-          "Software engineer delivering frontend web applications, backend systems and APIs, mobile apps, and cloud server infrastructure. Works across React, Next.js, React Native, Node.js, NestJS, AWS, and Azure, with experience in fintech, payments, and AI integration.",
+          "Software engineer with over five years of software development experience across C# and ASP.NET Core, TypeScript and NestJS, Go, Python, Angular, React, payments and AI integration. Work spans web, mobile, backend services and cloud deployment.",
         jobTitle: "Software Engineer",
         email: `mailto:${profile?.contact_email ?? "info@deledev.com"}`,
         worksFor: { "@id": "https://sonaroid.io/#organization" },
@@ -207,6 +212,13 @@ async function buildJsonLd() {
           "Full-Stack Development",
           "Mobile App Development",
           "Cloud Server Engineering",
+          "C#",
+          "ASP.NET Core",
+          "Entity Framework Core",
+          "Go",
+          "Python",
+          "FastAPI",
+          "Angular",
           "NestJS",
           "Node.js",
           "TypeScript",
@@ -220,6 +232,9 @@ async function buildJsonLd() {
           "Microservices Architecture",
           "AWS",
           "Azure",
+          "Cloudflare",
+          "Retrieval-augmented Generation",
+          "Computer Vision",
           "Docker",
           "Kubernetes",
           "CI/CD",
@@ -237,7 +252,7 @@ async function buildJsonLd() {
               name: "Frontend Web Development",
               serviceType: "Software Development",
               description:
-                "Responsive web applications and interfaces built with React, Next.js, and TypeScript.",
+                "Responsive web applications and interfaces built with React, Next.js, Angular and TypeScript.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -261,7 +276,7 @@ async function buildJsonLd() {
               name: "Backend & API Engineering",
               serviceType: "Software Development",
               description:
-                "NestJS, Node.js, and TypeScript backend systems, REST and GraphQL APIs, microservices architecture.",
+                "Backend systems in NestJS, C#/.NET, Go and Python, with REST and GraphQL APIs and modular architecture.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -285,7 +300,7 @@ async function buildJsonLd() {
               name: "Full-Stack Product Delivery",
               serviceType: "Software Development",
               description:
-                "End-to-end product builds spanning NestJS/Node backends and React, Next.js, and React Native frontends, including product and UX direction.",
+                "End-to-end product builds spanning .NET and NestJS backends and Angular, React, Next.js and React Native frontends.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -297,7 +312,7 @@ async function buildJsonLd() {
               name: "AI Engineering",
               serviceType: "Software Development",
               description:
-                "AI and LLM integration into production applications, recommendation systems, and AI-driven product features.",
+                "AI and LLM integrations, recommendation systems, retrieval-augmented generation and computer-vision integration.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -309,7 +324,7 @@ async function buildJsonLd() {
               name: "Cloud Infrastructure & DevOps",
               serviceType: "IT Consulting",
               description:
-                "Cloud server engineering and deployment on AWS and Azure, Docker, Kubernetes, and CI/CD pipeline design.",
+                "Cloud server engineering and deployment on AWS, Azure and Cloudflare, Docker, Kubernetes, and CI/CD pipeline design.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },

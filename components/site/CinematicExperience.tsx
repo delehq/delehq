@@ -70,7 +70,7 @@ type CapabilityMeta = {
 const CAPABILITY_FALLBACKS: CapabilityMeta[] = [
   {
     lead: "Architecture built to endure.",
-    tags: ["NESTJS & TYPESCRIPT", "REST & GRAPHQL", "MICROSERVICES", "EVENT SYSTEMS"],
+    tags: ["C# & ASP.NET CORE", "NESTJS & TYPESCRIPT", "GO & PYTHON", "REST & GRAPHQL"],
     image: "/images/capabilities/backend.webp",
     imageAlt: "Minimalist obsidian stone and steel-cobalt architectural totem representing backend systems",
   },
@@ -82,19 +82,19 @@ const CAPABILITY_FALLBACKS: CapabilityMeta[] = [
   },
   {
     lead: "Engineered for uptime.",
-    tags: ["AWS & AZURE", "DOCKER & K8S", "CI/CD PIPELINES", "CLOUD DEVOPS"],
+    tags: ["AWS & AZURE", "CLOUDFLARE", "DOCKER & K8S", "CI/CD PIPELINES"],
     image: "/images/capabilities/cloud.webp",
     imageAlt: "Minimalist interlocking dark slate blocks and frosted ice-blue glass prisms representing cloud infrastructure",
   },
   {
     lead: "End-to-end execution.",
-    tags: ["REACT & NEXT.JS", "REACT NATIVE", "DESIGN SYSTEMS", "FULL-STACK DELIVERY"],
+    tags: ["REACT & NEXT.JS", "ANGULAR", "REACT NATIVE", "FULL-STACK DELIVERY"],
     image: "/images/capabilities/fullstack.webp",
     imageAlt: "Minimalist steel-cobalt desk lamp, monochrome books, and geometric wall relief representing full-stack product delivery",
   },
   {
     lead: "Intelligence in production.",
-    tags: ["AI WORKFLOWS", "LLM INTEGRATIONS", "RECOMMENDATIONS", "DATA PIPELINES"],
+    tags: ["AI WORKFLOWS", "RAG & LLM INTEGRATION", "RECOMMENDATIONS", "COMPUTER VISION"],
     image: "/images/capabilities/ai.webp",
     imageAlt: "Minimalist polished chrome sphere framed by a matte black ribbon arc representing AI engineering",
   },
@@ -570,6 +570,24 @@ export function CinematicExperience({
                   </article>
                 );
               })}
+            </div>
+
+            <div className="mt-9 rounded-xl border border-white/14 bg-white/[0.035] p-6">
+              <p className="font-mono-code text-[12px] font-semibold tracking-[0.05em] text-cinema-sage uppercase">
+                Project experience · 5+ years overall software development
+              </p>
+              <p className="mt-3 text-[15px] leading-[1.65] text-white/75">
+                Beyond the employment history, my documented engineering work includes
+                C# and ASP.NET Core applications, Angular business workflows, Go financial
+                services, Python AI integrations, and a multi-language energy prototype.
+                Delivery-stage details are included in the case studies.
+              </p>
+              <Link href="/about" className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-cinema-sage hover:text-cinema-mint">
+                View project experience <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <Link href="/brag-sheet" className="ml-0 mt-4 flex w-fit items-center gap-2 text-[14px] font-medium text-cinema-sage hover:text-cinema-mint tablet:ml-6 tablet:inline-flex">
+                Read engineering brag sheet <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
             </div>
 
             {/* Mobile full-width Download résumé CTA positioned cleanly right above Tools */}

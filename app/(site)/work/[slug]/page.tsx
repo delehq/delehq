@@ -161,7 +161,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 Role
               </dt>
               <dd className="text-right font-medium text-white">
-                Software Architecture &amp; Engineering
+                {bragProject?.role ?? "Software Engineering"}
               </dd>
             </div>
           </dl>
@@ -192,8 +192,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 CASE STUDY BREAKDOWN
               </p>
               <p className="mt-3 max-w-[32ch] text-[15px] leading-[1.6] text-white/65">
-                Architecture choices, engineering tradeoffs, and shipped
-                outcomes.
+                Architecture choices, engineering tradeoffs, contributions and
+                delivery-stage context.
               </p>
             </div>
             <div className="desktop:col-span-8">
