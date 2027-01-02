@@ -27,9 +27,9 @@ const unbounded = Unbounded({
   weight: ["400", "600", "700", "800"],
 });
 
-const title = "Ayodele John — Software Engineer";
+const title = "Ayodele John — Software Engineer | Backend, Applied AI & Cloud";
 const description =
-  "Ayodele John is a software engineer with 5+ years of development experience across .NET, TypeScript, Go, AI integrations, web, mobile and cloud.";
+  "Ayodele John is a software engineer with 5+ years of experience in backend engineering, applied AI, cloud infrastructure and full-stack development.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,6 +43,11 @@ export const metadata: Metadata = {
     "software engineer",
     "frontend engineer",
     "backend engineer",
+    "applied AI engineer",
+    "RAG engineer",
+    "LLM integration",
+    "AI workflow automation",
+    "cloud and DevOps engineering",
     "mobile app developer",
     "React Native developer",
     "cloud engineer",
@@ -197,7 +202,7 @@ async function buildJsonLd() {
         // this project.
         image: headshotUrl ?? `${SITE_URL}/opengraph-image`,
         description:
-          "Software engineer with over five years of software development experience across C# and ASP.NET Core, TypeScript and NestJS, Go, Python, Angular, React, payments and AI integration. Work spans web, mobile, backend services and cloud deployment.",
+          "Software engineer with over five years of development experience, focused on backend systems, applied AI and cloud engineering. Work spans C# and ASP.NET Core, TypeScript/NestJS, Go, Python, APIs, grounded RAG and model integrations, recommendations, geospatial data, cloud infrastructure, web and mobile products.",
         jobTitle: "Software Engineer",
         email: `mailto:${profile?.contact_email ?? "info@deledev.com"}`,
         worksFor: { "@id": "https://sonaroid.io/#organization" },
@@ -207,8 +212,10 @@ async function buildJsonLd() {
         ],
         hasCredential,
         knowsAbout: [
-          "Frontend Engineering",
           "Backend Engineering",
+          "Applied AI Engineering",
+          "Cloud Engineering",
+          "Frontend Engineering",
           "Full-Stack Development",
           "Mobile App Development",
           "Cloud Server Engineering",
@@ -234,6 +241,11 @@ async function buildJsonLd() {
           "Azure",
           "Cloudflare",
           "Retrieval-augmented Generation",
+          "Hybrid Retrieval and Reranking",
+          "LLM Integration",
+          "Recommendation Systems",
+          "AI Workflow Automation",
+          "Geospatial Data Processing",
           "Computer Vision",
           "Docker",
           "Kubernetes",
@@ -309,10 +321,10 @@ async function buildJsonLd() {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "AI Engineering",
+              name: "Applied AI Engineering",
               serviceType: "Software Development",
               description:
-                "AI and LLM integrations, recommendation systems, retrieval-augmented generation and computer-vision integration.",
+                "Grounded AI assistants, retrieval-augmented generation, hybrid search and reranking, recommendation systems, AI workflows and computer-vision integration.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -321,10 +333,10 @@ async function buildJsonLd() {
             "@type": "Offer",
             itemOffered: {
               "@type": "Service",
-              name: "Cloud Infrastructure & DevOps",
+              name: "Cloud Engineering & DevOps",
               serviceType: "IT Consulting",
               description:
-                "Cloud server engineering and deployment on AWS, Azure and Cloudflare, Docker, Kubernetes, and CI/CD pipeline design.",
+                "Cloud infrastructure and deployment across AWS, Azure and Cloudflare, containerized services with Docker and Kubernetes, cloud storage and CI/CD delivery.",
               provider: { "@id": "https://www.deledev.com/#person" },
               areaServed: "Worldwide (Remote)",
             },
@@ -346,7 +358,7 @@ async function buildJsonLd() {
         url: "https://www.deledev.com/",
         name: "Ayodele John — Software Engineer",
         description:
-          "Portfolio of Ayodele John, a software engineer working across frontend, backend, mobile app development, and cloud infrastructure.",
+          "Portfolio of Ayodele John, a software engineer focused on backend systems, applied AI and cloud engineering, with full-stack web and mobile experience.",
         inLanguage: "en",
         publisher: { "@id": "https://www.deledev.com/#person" },
       },

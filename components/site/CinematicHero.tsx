@@ -75,7 +75,7 @@ export function CinematicHero({
   ).toUpperCase();
   const formattedTagline =
     tagline === tagline.toUpperCase()
-      ? "Software Engineer & Systems Architect"
+      ? "Software Engineer · Backend, Applied AI & Cloud"
       : tagline;
 
   return (
@@ -134,7 +134,7 @@ export function CinematicHero({
           </div>
 
           <div className="mt-4 flex justify-end tablet:mt-5">
-            <p className="shrink-0 font-geist text-[clamp(18px,1.7vw,26px)] leading-[1.15] font-semibold tracking-[-0.02em] text-cinema-mint text-right">
+            <p className="min-w-0 font-geist text-[clamp(18px,1.7vw,26px)] leading-[1.15] font-semibold tracking-[-0.02em] text-cinema-mint text-right">
               {formattedTagline}
             </p>
           </div>

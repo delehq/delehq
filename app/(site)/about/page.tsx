@@ -13,14 +13,14 @@ import { SectionRule } from "@/components/site/SectionRule";
 export const metadata: Metadata = {
   title: "Resume",
   description:
-    "Explore Ayodele John's 5+ years of software development experience, including C#/.NET, TypeScript, Go, Python, cloud and AI projects.",
+    "Ayodele John's 5+ years of software engineering experience in backend systems, applied AI, cloud engineering and full-stack products.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "Resume — Ayodele John",
     description:
-      "Explore Ayodele John's 5+ years of software development experience, including C#/.NET, TypeScript, Go, Python, cloud and AI projects.",
+      "Ayodele John's 5+ years of software engineering experience in backend systems, applied AI, cloud engineering and full-stack products.",
     url: "/about",
     type: "profile",
   },
@@ -75,7 +75,7 @@ export default async function AboutPage() {
 
   const resumeUrl = getMediaUrl(profile?.resume_path);
   const projectExperience = (await getAllBragProjects()).filter((project) =>
-    ["peopleflow-hrm", "hotel-property-management", "financial-ledger-service", "the99-web-modernization", "energy-monitoring-prototype", "aedion"].includes(project.slug),
+    ["sonaroid", "aedion", "bayflare", "appointless", "peopleflow-hrm", "hotel-property-management", "financial-ledger-service", "the99-web-modernization", "energy-monitoring-prototype"].includes(project.slug),
   );
 
   return (
@@ -100,11 +100,13 @@ export default async function AboutPage() {
       </div>
 
       <p className="mt-7 max-w-[75ch] text-[17px] leading-[1.65] text-white/75">
-        Over five years of software development experience across backend systems,
-        web and mobile interfaces, cloud delivery, and AI integrations. My stack
-        includes C# and ASP.NET Core, TypeScript/NestJS, Go, Python/FastAPI,
-        Angular, React and Next.js. The career history below distinguishes
-        employment from engineering projects and prototypes.
+        Over five years of software engineering experience, with a focus on backend
+        engineering, applied AI and cloud infrastructure. My work includes grounded
+        AI assistants and retrieval pipelines, recommendation systems, AI-assisted
+        news workflows and geospatial research services, alongside APIs, platforms
+        and cloud deployments. I work across C# and ASP.NET Core, TypeScript/NestJS,
+        Go, Python/FastAPI, Angular, React and Next.js. The career history below
+        distinguishes employment from engineering projects and prototypes.
       </p>
 
       {experience.length > 0 && (

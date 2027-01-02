@@ -81,7 +81,7 @@ const CAPABILITY_FALLBACKS: CapabilityMeta[] = [
     imageAlt: "Minimalist brushed aluminum slabs, obsidian cylinder, and cobalt ceramic disc representing fintech systems",
   },
   {
-    lead: "Engineered for uptime.",
+    lead: "Cloud engineering for dependable delivery.",
     tags: ["AWS & AZURE", "CLOUDFLARE", "DOCKER & K8S", "CI/CD PIPELINES"],
     image: "/images/capabilities/cloud.webp",
     imageAlt: "Minimalist interlocking dark slate blocks and frosted ice-blue glass prisms representing cloud infrastructure",
@@ -93,7 +93,7 @@ const CAPABILITY_FALLBACKS: CapabilityMeta[] = [
     imageAlt: "Minimalist steel-cobalt desk lamp, monochrome books, and geometric wall relief representing full-stack product delivery",
   },
   {
-    lead: "Intelligence in production.",
+    lead: "Applied AI for real workflows.",
     tags: ["AI WORKFLOWS", "RAG & LLM INTEGRATION", "RECOMMENDATIONS", "COMPUTER VISION"],
     image: "/images/capabilities/ai.webp",
     imageAlt: "Minimalist polished chrome sphere framed by a matte black ribbon arc representing AI engineering",
@@ -577,10 +577,11 @@ export function CinematicExperience({
                 Project experience · 5+ years overall software development
               </p>
               <p className="mt-3 text-[15px] leading-[1.65] text-white/75">
-                Beyond the employment history, my documented engineering work includes
-                C# and ASP.NET Core applications, Angular business workflows, Go financial
-                services, Python AI integrations, and a multi-language energy prototype.
-                Delivery-stage details are included in the case studies.
+                My documented engineering work spans backend architecture, applied AI and cloud delivery.
+                Sonaroid includes a grounded AI research assistant, automated news classification and
+                geospatial research services; AEDION includes retrieval and computer-vision integration.
+                Other projects include C#/.NET, Go financial services, Angular business workflows and an
+                energy-monitoring prototype. The case studies describe the scope of each contribution.
               </p>
               <Link href="/about" className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-cinema-sage hover:text-cinema-mint">
                 View project experience <ArrowUpRight size={15} aria-hidden="true" />
@@ -770,10 +771,11 @@ export function CinematicExperience({
         tone="sage"
         reverse
         items={[
+          "Backend Engineering",
+          "Applied AI Engineering",
+          "Cloud Engineering",
           "Full-Stack Engineering",
-          "AI Automation",
           "Mobile Applications",
-          "Cloud Architecture",
         ]}
       />
     </section>

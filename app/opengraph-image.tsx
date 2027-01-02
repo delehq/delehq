@@ -114,7 +114,7 @@ export default async function OpengraphImage() {
               display: "flex",
             }}
           >
-            Production Backend Systems · FinTech · Multi-Tenant SaaS · AI &amp; Cloud
+            Backend Systems · Applied AI · Cloud Engineering · Full-Stack Products
           </div>
         </div>
 

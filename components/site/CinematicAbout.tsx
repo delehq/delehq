@@ -37,7 +37,7 @@ export function CinematicAbout({
   const manifesto =
     cleanedBio.length > 40
       ? cleanedBio
-      : "I engineer production software from idea to scale — combining full-stack web apps, mobile platforms, custom backend APIs, and AI automation into reliable systems built for real business outcomes.";
+      : "I build software from architecture through delivery, with a focus on backend engineering, applied AI and cloud infrastructure. My work also includes full-stack web and mobile products.";
 
   const statNumber =
     experienceYears && experienceYears > 0
@@ -48,7 +48,7 @@ export function CinematicAbout({
 
   const statCaption =
     experienceYears && experienceYears > 0
-      ? "Years building full-stack products, APIs, mobile apps, and cloud infrastructure."
+      ? "Years building backend systems, applied AI, cloud infrastructure, and full-stack products."
       : `${projectCount} shipped systems across ${Math.max(1, serviceCount)} engineering disciplines.`;
 
   return (
@@ -98,7 +98,10 @@ export function CinematicAbout({
               range={[0, 1]}
               highlightColor="#7dd3fc"
               highlights={[
-                "production-grade backend systems",
+                "backend systems",
+                "applied AI",
+                "cloud engineering",
+                "grounded AI assistants",
                 "full-stack products end-to-end",
                 "fintech systems",
                 "multi-currency payments and payouts",
@@ -119,7 +122,8 @@ export function CinematicAbout({
           "Selected Work",
           "Production Systems",
           "Custom Software",
-          "AI Automation",
+          "Applied AI Engineering",
+          "Cloud Engineering",
         ]}
       />
     </section>

@@ -35,16 +35,16 @@ const LAYERS: ArchitectureLayer[] = [
   {
     id: "automation",
     headline: "How it thinks.",
-    layerTag: "LAYER 03 · AI & AUTOMATION",
+    layerTag: "LAYER 03 · APPLIED AI & AUTOMATION",
     detail:
-      "AI workflows, retrieval and model integrations, recommendation systems, background queues and structured data pipelines.",
+      "Applied AI engineering: grounded RAG assistants, hybrid retrieval, recommendation systems, generative AI integrations and automated data pipelines.",
   },
   {
     id: "infrastructure",
     headline: "Where it scales.",
-    layerTag: "LAYER 04 · CLOUD & OBSERVABILITY",
+    layerTag: "LAYER 04 · CLOUD ENGINEERING",
     detail:
-      "Cloud deployment, containers, CI/CD and observability across AWS, Azure and Cloudflare, with local-first patterns where needed.",
+      "Cloud engineering across AWS, Azure and Cloudflare: containerized delivery with Docker and Kubernetes, CI/CD pipelines, cloud storage and observability.",
   },
 ];
 
@@ -410,8 +410,8 @@ export function CinematicApproach() {
             </div>
 
             <p className="mt-6 border-t border-white/12 pt-5 text-[14px] leading-[1.6] text-white/65">
-              Every engagement treats interface, APIs, automation, and cloud
-              reliability as one unified system — never four disconnected handoffs.
+              Every engagement connects backend APIs, applied AI, cloud infrastructure
+              and client interfaces into one coherent system.
             </p>
           </div>
 

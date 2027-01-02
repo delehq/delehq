@@ -80,7 +80,7 @@ export default async function HomePage() {
       <CinematicHero
         headshotUrl={headshotUrl}
         fullName={profile?.full_name ?? "Ayodele John"}
-        tagline={profile?.tagline ?? "Software Engineer & Systems Architect"}
+        tagline={profile?.tagline ?? "Software Engineer · Backend, Applied AI & Cloud"}
         projects={heroProjects}
       />
 
@@ -88,7 +88,7 @@ export default async function HomePage() {
       <CinematicAbout
         bio={
           profile?.bio ??
-          "I'm a software engineer building production-grade platforms end-to-end across web, mobile, backend APIs, AI automation, and cloud infrastructure."
+          "I'm a software engineer focused on backend systems, applied AI and cloud engineering. I build APIs, intelligent application workflows and reliable infrastructure, alongside full-stack web and mobile products."
         }
         projectCount={allProjects.length}
         serviceCount={services.length}

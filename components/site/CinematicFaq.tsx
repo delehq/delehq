@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const FAQ_ITEMS = [
   {
     q: "What types of projects does DeleDev typically take on?",
-    a: "We focus on custom web applications, cross-platform mobile apps, scalable backend APIs, fintech & payment integrations, AI workflow automation, and cloud infrastructure modernization for growing businesses and funded teams.",
+    a: "I focus on scalable backend APIs, applied AI systems such as grounded assistants and workflow automation, and cloud infrastructure modernization. I also build custom web and mobile applications and integrate fintech and payment workflows for growing businesses.",
   },
   {
     q: "How does a typical project kick off?",
