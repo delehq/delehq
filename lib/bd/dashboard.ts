@@ -153,6 +153,8 @@ export async function dashboardData(
     activation: {
       productionEnabled: process.env.BD_PRODUCTION_ENABLED === "true",
       email: process.env.BD_EMAIL_PROVIDER || "gmail",
+      apolloConfigured: process.env.BD_APOLLO_ENABLED === "true" && Boolean(process.env.APOLLO_API_KEY),
+      hunterConfigured: process.env.BD_HUNTER_ENABLED === "true" && Boolean(process.env.HUNTER_API_KEY),
       inboxConfigured: Boolean(process.env.BD_GOOGLE_REFRESH_TOKEN),
       calendarConfigured: Boolean(
         process.env.BD_GOOGLE_REFRESH_TOKEN && process.env.BD_CALENDAR_ID,

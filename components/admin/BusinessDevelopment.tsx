@@ -480,6 +480,10 @@ export function BusinessDevelopment({
                     ? "OAuth configured"
                     : "Awaiting OAuth"}
                 </dd>
+                <dt>Apollo role research</dt>
+                <dd>{data.activation.apolloConfigured ? "Enabled" : "Awaiting API key / activation"}</dd>
+                <dt>Hunter mailbox verification</dt>
+                <dd>{data.activation.hunterConfigured ? "Enabled" : "Awaiting API key / activation"}</dd>
                 <dt>Calendar</dt>
                 <dd>
                   {data.activation.calendarConfigured

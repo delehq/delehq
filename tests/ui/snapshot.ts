@@ -137,6 +137,8 @@ export const snapshot: BdSnapshot = {
   page: 1,
   activation: {
     productionEnabled: false,
+    apolloConfigured: false,
+    hunterConfigured: false,
     email: "gmail",
     inboxConfigured: false,
     calendarConfigured: false,

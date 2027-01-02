@@ -5,6 +5,7 @@ import type { Store } from "./store";
 import { checked, enqueue, settings, notify, stopConversation } from "./store";
 import { DeferredError, PermanentError } from "./config";
 import { leadContext, qualifyLead, hasBuyerContactEvidence } from "./discovery";
+import { verifyEligibleEmail } from "./contact-providers";
 import { resolveMx } from "node:dns/promises";
 import { completeJson } from "./ai";
 import {
@@ -367,6 +368,14 @@ export async function deliver(db: Store, id: string) {
   if (!mx.some(r => Boolean(r.exchange) && r.exchange !== ".")) {
     await stopConversation(db, message.conversation_id, "Recipient mail domain could not be verified");
     return { skipped: "Recipient domain verification failed" };
+  }
+  if (message.kind !== "reply" && process.env.BD_HUNTER_ENABLED === "true") {
+    const verification = await verifyEligibleEmail(db, message.recipient, memory.contact!.id, memory.contact!.lawful_basis);
+    if (verification === "invalid") {
+      await stopConversation(db, message.conversation_id, "Individual recipient mailbox verification failed");
+      return { skipped: "Individual mailbox verification failed" };
+    }
+    if (verification !== "valid") throw new DeferredError("Individual mailbox verification unavailable; email held", 3600000);
   }
   validateDraft(message.subject, message.body);
   const reservation = checked(

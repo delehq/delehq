@@ -7,6 +7,8 @@ import { isTimezone, PermanentError, DeferredError } from "./config";
 import { publicUrl, publicAddress, fetchPermittedJson } from "./network";
 import type { Task, Company, Opportunity, Contact } from "./types";
 import { completeJson } from "./ai";
+import { TED_ENDPOINT, WB_ENDPOINT, fetchTedOpportunities, fetchWorldBankOpportunities } from "./public-procurement";
+import { apolloRoleHints } from "./contact-providers";
 
 const Https = z
   .string()
@@ -114,7 +116,7 @@ async function ingestOpportunityDetailed(
   const domain =
     hostDomain === "maps.google.com" ||
     hostDomain === "google.com" ||
-    hostDomain === "openstreetmap.org"
+    hostDomain === "openstreetmap.org" || hostDomain === "ted.europa.eu" || hostDomain === "projects.worldbank.org"
       ? `${hostDomain}/${createHash("sha256").update(input.company.name.toLowerCase()).digest("hex").slice(0, 12)}`
       : hostDomain;
   const fingerprint = opportunityFingerprint(domain, input.title);
@@ -638,7 +640,10 @@ export async function discover(db: Store, sourceId: string, task?: Task) {
   if (isOpenStreetMap || isGoogleMaps) {
     throw new PermanentError("Map listings do not establish buyer intent; use an authorized opportunity source");
   }
-  if (isUkOcds) {
+  if (url.origin + url.pathname === TED_ENDPOINT || url.origin + url.pathname === WB_ENDPOINT) {
+    const raw = url.origin + url.pathname === TED_ENDPOINT ? await fetchTedOpportunities() : await fetchWorldBankOpportunities();
+    feed = { opportunities: raw.flatMap(item => { const parsed = OpportunityInput.safeParse(item); return parsed.success ? [parsed.data] : []; }) };
+  } else if (isUkOcds) {
     feed = { opportunities: await fetchUkFindATender(url) };
   } else if (isBrave || isTavily) {
     let results: Array<{
@@ -808,7 +813,10 @@ export function hasBuyerContactEvidence(website: string, contact: Pick<Contact, 
     const source = new URL(contact.source_url).hostname.replace(/^www\./, "").toLowerCase();
     const emailDomain = contact.email.split("@")[1]?.toLowerCase();
     const sameDomain = (a: string, b: string) => a === b || a.endsWith("." + b) || b.endsWith("." + a);
-    const officialProcurement = ["find-tender.service.gov.uk","contractsfinder.service.gov.uk"].includes(source);
+    const path = new URL(contact.source_url).pathname;
+    const officialProcurement = ["find-tender.service.gov.uk","contractsfinder.service.gov.uk"].includes(source) ||
+      (source === "ted.europa.eu" && /^\/en\/notice\/-\/detail\/\d+-\d{4}$/.test(path)) ||
+      (source === "projects.worldbank.org" && /^\/en\/projects-operations\/procurement-detail\/OP\d+$/.test(path));
     return Boolean(emailDomain && (officialProcurement || (sameDomain(domain, source) && sameDomain(domain, emailDomain))));
   } catch { return false; }
 }
@@ -920,8 +928,9 @@ export async function researchLead(db: Store, task: Task, id: string) {
         precheck.breakdown.relevance > 0 && precheck.reason !== "Opportunity expired" &&
         precheck.reason !== "Company is outside configured targeting" &&
         (context.lead.estimated_value_usd === null || context.lead.estimated_value_usd >= cfg.minimum_deal_usd)) {
+      const hints = !context.contact && precheck.breakdown.accessibility === 0 ? await apolloRoleHints(db, context.company.website, id) : [];
       await notify(db, "opportunity_review", "Potential software opportunity needs verification",
-        `${context.lead.title}\n${context.lead.source_url}\n${precheck.reason}. Review the buyer’s official submission channel; do not treat this as a qualified meeting.`,
+        `${context.lead.title}\n${context.lead.source_url}\n${precheck.reason}. Review the buyer’s official submission channel; do not treat this as a qualified meeting.${hints.length ? "\nApollo role hints (not verified contacts or email permission): " + hints.join("; ") : ""}`,
         `opportunity-review:${id}`);
     }
     return { skipped_ai: true, qualified: false, reason: precheck.reason };
@@ -937,7 +946,7 @@ export async function researchLead(db: Store, task: Task, id: string) {
   if (
     !context.company.description &&
     context.company.website &&
-    !/(?:openstreetmap\.org|maps\.google\.com|find-tender\.service\.gov\.uk|contractsfinder\.service\.gov\.uk|example\.com)/i.test(
+    !/(?:openstreetmap\.org|maps\.google\.com|find-tender\.service\.gov\.uk|contractsfinder\.service\.gov\.uk|ted\.europa\.eu|projects\.worldbank\.org|example\.com)/i.test(
       context.company.website,
     )
   ) {
