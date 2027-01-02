@@ -1714,6 +1714,91 @@ export const BRAG_PROJECTS: BragProject[] = [
       }
     ]
   },
+  {
+    "slug": "bayflare",
+    "index": "11",
+    "name": "Bayflare",
+    "subtitle": "TravelTech Backend & AI Itinerary Generation",
+    "domain": "AI & Automation",
+    "role": "Backend & AI Engineer",
+    "timeline": "2026",
+    "year": 2026,
+    "description": "Owned the backend and AI itinerary generation engine for Bayflare, a travel and mobility platform supporting bookings, study and relocation, visa services, corporate travel, and personalized trip planning.",
+    "seoDescription": "Bayflare engineering case study covering backend ownership and AI-powered personalized travel itinerary generation.",
+    "liveUrl": "https://thebayflare.com/",
+    "caseStudySlug": "bayflare",
+    "highlights": [
+      "Owned backend engineering for the travel and mobility platform",
+      "Designed and built the AI itinerary generation engine",
+      "Connected AI-driven trip planning with the backend experience"
+    ],
+    "updatedAt": "2027-01-02",
+    "topics": [
+      {
+        "slug": "backend-and-ai-itinerary-generation",
+        "index": "01",
+        "title": "Backend Engineering & AI Itinerary Generation",
+        "shortSummary": "Building the backend and AI engine that transforms a traveler’s request into a personalized itinerary.",
+        "seoDescription": "Bayflare backend engineering and AI itinerary generation: ownership, travel planning workflow and integration scope.",
+        "readTimeMinutes": 3,
+        "tags": [
+          "Backend Engineering",
+          "AI Engineering",
+          "TravelTech",
+          "Itinerary Generation"
+        ],
+        "metrics": [],
+        "sections": [
+          {
+            "id": "overview",
+            "index": "OVERVIEW",
+            "title": "System Scope",
+            "paragraphs": [
+              "Bayflare brings travel services and mobility planning into one platform. The travel-planning experience lets a user describe a desired trip and receive an AI-generated itinerary.",
+              "My engineering responsibility was the backend and the AI itinerary generation engine, from server-side functionality to the AI planning capability."
+            ],
+            "flowSteps": [
+              "Travel Request",
+              "Backend",
+              "AI Itinerary Engine",
+              "Generated Travel Plan"
+            ]
+          },
+          {
+            "id": "backend",
+            "index": "01",
+            "title": "Backend Ownership",
+            "paragraphs": [
+              "I was responsible for the platform’s backend development. This work included building the server-side capability that makes AI itinerary generation available as part of the travel planning experience."
+            ]
+          },
+          {
+            "id": "itinerary-generation",
+            "index": "02",
+            "title": "AI-Powered Itinerary Generation",
+            "paragraphs": [
+              "I built the AI engine that generates personalized travel plans from travelers’ requests. The feature turns a trip-planning prompt into an itinerary that users can use as a starting point for planning their journey."
+            ]
+          },
+          {
+            "id": "outcome",
+            "index": "OUTCOME",
+            "title": "Engineering Outcome",
+            "paragraphs": [
+              "The project demonstrates backend ownership combined with applied AI engineering in a real travel product."
+            ]
+          }
+        ],
+        "stack": [
+          "Backend Engineering",
+          "Generative AI",
+          "Itinerary Generation",
+          "TravelTech"
+        ],
+        "updatedAt": "2027-01-02"
+      }
+    ]
+  },
 ];
 
 export function getAllBragProjects(): BragProject[] {
