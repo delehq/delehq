@@ -97,7 +97,7 @@ export default async function HomePage() {
 
       {/* 3. Full-Viewport Stacking Project Showcases */}
       <CinematicWorkStack
-        projects={heroProjects.slice(0, 6)}
+        projects={heroProjects}
         totalCount={allProjects.length}
       />
 
