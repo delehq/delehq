@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getBragProject } from "@/lib/brag-sheet";
+import { getBragProject } from "@/lib/data/brag-sheet";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -11,7 +11,7 @@ export default async function BragProjectOpengraphImage({
   params: Promise<{ project: string }>;
 }) {
   const { project: projectSlug } = await params;
-  const project = getBragProject(projectSlug);
+  const project = await getBragProject(projectSlug);
 
   const title = project?.name ?? "Engineering Brag Sheet";
   const subtitle =

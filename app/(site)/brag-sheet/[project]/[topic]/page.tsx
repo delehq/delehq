@@ -5,9 +5,8 @@ import { Fragment } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock } from "lucide-react";
 import {
   getAdjacentBragTopics,
-  getAllBragTopicParams,
   getBragTopic,
-} from "@/lib/brag-sheet";
+} from "@/lib/data/brag-sheet";
 import { BragSheetScrollBar } from "@/components/site/BragSheetScrollBar";
 import { SITE_URL } from "@/lib/constants";
 
@@ -15,13 +14,9 @@ type PageProps = {
   params: Promise<{ project: string; topic: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllBragTopicParams();
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { project: projectSlug, topic: topicSlug } = await params;
-  const match = getBragTopic(projectSlug, topicSlug);
+  const match = await getBragTopic(projectSlug, topicSlug);
   if (!match) {
     return { title: "Spec not found", robots: { index: false, follow: true } };
   }
@@ -76,11 +71,11 @@ function RichInlineText({ text }: { text: string }) {
 
 export default async function BragSheetTopicPage({ params }: PageProps) {
   const { project: projectSlug, topic: topicSlug } = await params;
-  const match = getBragTopic(projectSlug, topicSlug);
+  const match = await getBragTopic(projectSlug, topicSlug);
   if (!match) notFound();
 
   const { project, topic } = match;
-  const { prev, next } = getAdjacentBragTopics(project.slug, topic.slug);
+  const { prev, next } = await getAdjacentBragTopics(project.slug, topic.slug);
   const canonicalUrl = `${SITE_URL}/brag-sheet/${project.slug}/${topic.slug}`;
 
   const jsonLd = {

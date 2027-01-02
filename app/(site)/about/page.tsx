@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllBragProjects } from "@/lib/brag-sheet";
+import { getAllBragProjects } from "@/lib/data/brag-sheet";
 import { ArrowUpRight } from "lucide-react";
 import { getExperience } from "@/lib/data/experience";
 import { getEducation } from "@/lib/data/education";
@@ -74,7 +74,7 @@ export default async function AboutPage() {
     ]);
 
   const resumeUrl = getMediaUrl(profile?.resume_path);
-  const projectExperience = getAllBragProjects().filter((project) =>
+  const projectExperience = (await getAllBragProjects()).filter((project) =>
     ["peopleflow-hrm", "hotel-property-management", "financial-ledger-service", "the99-web-modernization", "energy-monitoring-prototype", "aedion"].includes(project.slug),
   );
 

@@ -1,17 +1,18 @@
 import { ImageResponse } from "next/og";
 import {
-  BRAG_SHEET_SUMMARY_METRICS,
+  getBragSummaryMetrics,
   getAllBragProjects,
   getTotalBragTopicCount,
-} from "@/lib/brag-sheet";
+} from "@/lib/data/brag-sheet";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "DeleDev — Engineering Brag Sheet & Architecture Specs";
 
-export default function BragSheetOpengraphImage() {
-  const projectCount = getAllBragProjects().length;
-  const specCount = getTotalBragTopicCount();
+export default async function BragSheetOpengraphImage() {
+  const projectCount = (await getAllBragProjects()).length;
+  const specCount = await getTotalBragTopicCount();
+  const summaryMetrics = await getBragSummaryMetrics();
 
   return new ImageResponse(
     (
@@ -124,7 +125,7 @@ export default function BragSheetOpengraphImage() {
 
         {/* Bottom 4 KPI telemetry cards */}
         <div style={{ display: "flex", gap: 16, width: "100%" }}>
-          {BRAG_SHEET_SUMMARY_METRICS.map((m) => (
+          {summaryMetrics.map((m) => (
             <div
               key={m.label}
               style={{

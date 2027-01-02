@@ -7,20 +7,39 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth.actions";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/business-development", label: "Business Development" },
-  { href: "/arena", label: "Income Arena" },
-  { href: "/admin/profile", label: "Profile" },
-  { href: "/admin/experience", label: "Experience" },
-  { href: "/admin/education", label: "Education" },
-  { href: "/admin/certifications", label: "Certifications" },
-  { href: "/admin/skills", label: "Skills" },
-  { href: "/admin/services", label: "Services" },
-  { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/blog", label: "Blog" },
-  { href: "/admin/testimonials", label: "Testimonials" },
-  { href: "/admin/submissions", label: "Submissions" },
+const NAV_GROUPS = [
+  {
+    label: "Overview",
+    items: [{ href: "/admin", label: "Dashboard" }],
+  },
+  {
+    label: "Portfolio",
+    items: [
+      { href: "/admin/profile", label: "Profile" },
+      { href: "/admin/projects", label: "Projects" },
+      { href: "/admin/brag-sheet", label: "Brag Sheet" },
+      { href: "/admin/experience", label: "Experience" },
+      { href: "/admin/education", label: "Education" },
+      { href: "/admin/certifications", label: "Certifications" },
+      { href: "/admin/skills", label: "Skills" },
+    ],
+  },
+  {
+    label: "Content",
+    items: [
+      { href: "/admin/blog", label: "Blog" },
+      { href: "/admin/testimonials", label: "Testimonials" },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { href: "/admin/services", label: "Services" },
+      { href: "/admin/business-development", label: "Business Development" },
+      { href: "/arena", label: "Income Arena" },
+      { href: "/admin/submissions", label: "Submissions" },
+    ],
+  },
 ];
 
 function Brand() {
@@ -49,7 +68,9 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+    href === "/admin"
+      ? pathname === "/admin"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>
@@ -69,6 +90,7 @@ export function AdminSidebar() {
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="admin-sidebar"
           className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/14 bg-white/[0.04] text-white"
         >
           {open ? <X size={18} /> : <Menu size={18} />}
@@ -83,6 +105,7 @@ export function AdminSidebar() {
       )}
 
       <aside
+        id="admin-sidebar"
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-[260px] -translate-x-full flex-col justify-between overflow-y-auto border-r border-white/10 bg-[#12141a] p-4 transition-transform duration-300",
           "tablet:sticky tablet:top-0 tablet:h-screen tablet:w-[228px] tablet:shrink-0 tablet:translate-x-0",
@@ -100,25 +123,35 @@ export function AdminSidebar() {
               DELE
             </span>
           </Link>
-          <nav className="flex flex-col gap-1">
-            {NAV.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
-                    active
-                      ? "bg-[#1c2028] text-white"
-                      : "text-white/65 hover:bg-white/[0.05] hover:text-white",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+          <nav aria-label="Admin navigation" className="flex flex-col gap-4">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label} role="group" aria-label={group.label}>
+                <p className="mb-1 px-3 text-[10px] font-semibold tracking-[0.12em] text-white/45 uppercase">
+                  {group.label}
+                </p>
+                <div className="flex flex-col gap-1">
+                  {group.items.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
+                          active
+                            ? "bg-[#1c2028] text-white"
+                            : "text-white/65 hover:bg-white/[0.05] hover:text-white",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </div>
 

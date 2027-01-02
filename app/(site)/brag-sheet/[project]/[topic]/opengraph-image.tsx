@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getBragTopic } from "@/lib/brag-sheet";
+import { getBragTopic } from "@/lib/data/brag-sheet";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -11,7 +11,7 @@ export default async function BragTopicOpengraphImage({
   params: Promise<{ project: string; topic: string }>;
 }) {
   const { project: projectSlug, topic: topicSlug } = await params;
-  const match = getBragTopic(projectSlug, topicSlug);
+  const match = await getBragTopic(projectSlug, topicSlug);
 
   const projectName = match?.project.name ?? "DeleDev";
   const specIndex = match?.topic.index ?? "01";

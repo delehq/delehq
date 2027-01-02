@@ -2,20 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { getAllBragProjects, getBragProject } from "@/lib/brag-sheet";
+import { getBragProject } from "@/lib/data/brag-sheet";
 import { SITE_URL } from "@/lib/constants";
 
 type PageProps = {
   params: Promise<{ project: string }>;
 };
 
-export function generateStaticParams() {
-  return getAllBragProjects().map((project) => ({ project: project.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { project: projectSlug } = await params;
-  const project = getBragProject(projectSlug);
+  const project = await getBragProject(projectSlug);
   if (!project) {
     return { title: "Project not found", robots: { index: false, follow: true } };
   }
@@ -41,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BragSheetProjectPage({ params }: PageProps) {
   const { project: projectSlug } = await params;
-  const project = getBragProject(projectSlug);
+  const project = await getBragProject(projectSlug);
   if (!project) notFound();
 
   const jsonLd = {

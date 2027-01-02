@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
 import { getProjectBySlug, getRelatedProjects } from "@/lib/data/projects";
-import { getBragProject } from "@/lib/brag-sheet";
+import { getBragProject } from "@/lib/data/brag-sheet";
 import { getMediaUrl } from "@/lib/supabase/storage";
 import { GradientPlaceholder } from "@/components/site/GradientPlaceholder";
 import { ProjectCard } from "@/components/site/ProjectCard";
@@ -21,7 +21,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   const related = await getRelatedProjects(project.id, 2);
   const imageUrl = getMediaUrl(project.cover_image_path);
-  const bragProject = getBragProject(project.slug);
+  const bragProject = await getBragProject(project.slug);
 
   const projectJsonLd = {
     "@context": "https://schema.org",

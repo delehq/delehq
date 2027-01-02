@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { useLenis } from "lenis/react";
 import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { RollingText } from "@/components/ui/RollingText";
-import { getTotalBragTopicCount } from "@/lib/brag-sheet";
 import { cn } from "@/lib/utils";
 
 type NavbarProps = {
@@ -16,6 +15,7 @@ type NavbarProps = {
   showBlog: boolean;
   projectCount: number;
   postCount: number;
+  bragSpecCount?: number;
   resumeUrl?: string | null;
   headshotUrl?: string | null;
   contactEmail?: string | null;
@@ -132,6 +132,7 @@ export function Navbar({
   showBlog,
   projectCount,
   postCount,
+  bragSpecCount = 0,
   resumeUrl,
   headshotUrl,
   contactEmail,
@@ -149,7 +150,6 @@ export function Navbar({
   const [hoveredId, setHoveredId] = useState<string>("work");
 
   const padCount = (n: number) => String(n).padStart(2, "0");
-  const bragSpecCount = getTotalBragTopicCount();
 
   const drawerItems: DrawerItem[] = [
     {

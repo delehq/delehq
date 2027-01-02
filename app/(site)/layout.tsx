@@ -5,6 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { FixedCtaButtons } from "@/components/site/FixedCtaButtons";
 import { DifferenceCursor } from "@/components/site/DifferenceCursor";
 import { SitePreloader } from "@/components/site/SitePreloader";
+import { getTotalBragTopicCount } from "@/lib/data/brag-sheet";
 import { getProfile } from "@/lib/data/profile";
 import { getPublishedPosts } from "@/lib/data/blog";
 import { getPublishedProjects } from "@/lib/data/projects";
@@ -15,10 +16,11 @@ export default async function SiteLayout({
 }: {
   children: ReactNode;
 }) {
-  const [profile, projects, posts] = await Promise.all([
+  const [profile, projects, posts, bragSpecCount] = await Promise.all([
     getProfile(),
     getPublishedProjects(),
     getPublishedPosts(),
+    getTotalBragTopicCount().catch(() => 0),
   ]);
 
   const fullName = profile?.full_name ?? "Ayodele John";
@@ -37,6 +39,7 @@ export default async function SiteLayout({
           showBlog={showBlog}
           projectCount={projects.length}
           postCount={posts.length}
+          bragSpecCount={bragSpecCount}
           resumeUrl={resumeUrl}
           headshotUrl={headshotUrl}
           contactEmail={profile?.contact_email ?? null}

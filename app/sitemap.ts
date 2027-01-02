@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 import { getPublishedProjects } from "@/lib/data/projects";
 import { getPublishedPosts } from "@/lib/data/blog";
-import { getAllBragProjects } from "@/lib/brag-sheet";
+import { getAllBragProjects } from "@/lib/data/brag-sheet";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, posts] = await Promise.all([
     getPublishedProjects(),
     getPublishedPosts(),
   ]);
-  const bragProjects = getAllBragProjects();
+  const bragProjects = await getAllBragProjects();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "monthly", priority: 1 },

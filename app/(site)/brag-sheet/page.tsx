@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
 import {
-  BRAG_SHEET_SUMMARY_METRICS,
+  getBragSummaryMetrics,
   getAllBragProjects,
   getTotalBragTopicCount,
-} from "@/lib/brag-sheet";
+} from "@/lib/data/brag-sheet";
 import { getCertifications } from "@/lib/data/certifications";
 import { BragSheetIndexClient } from "@/components/site/BragSheetIndexClient";
 import { SITE_URL } from "@/lib/constants";
@@ -51,8 +51,9 @@ function formatCertYear(dateStr: string | null) {
 }
 
 export default async function BragSheetPage() {
-  const projects = getAllBragProjects();
-  const totalSpecs = getTotalBragTopicCount();
+  const projects = await getAllBragProjects();
+  const totalSpecs = await getTotalBragTopicCount();
+  const summaryMetrics = await getBragSummaryMetrics();
   const certifications = await getCertifications();
 
   const jsonLd = {
@@ -116,7 +117,7 @@ export default async function BragSheetPage() {
 
         {/* Measured Impact Telemetry Strip */}
         <div className="mb-16 grid grid-cols-1 gap-3 tablet:grid-cols-2 desktop:grid-cols-4">
-          {BRAG_SHEET_SUMMARY_METRICS.map((metric) => (
+          {summaryMetrics.map((metric) => (
             <div
               key={metric.label}
               className="rounded-xl border border-white/10 bg-[#15171c] p-5"

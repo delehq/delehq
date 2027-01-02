@@ -20,6 +20,16 @@ type NoRelationships = { Relationships: [] };
 export interface Database {
   public: {
     Tables: {
+      brag_sheet_projects: {
+        Row: { slug: string; sort_order: number; is_published: boolean; content: Json; topic_count: number; updated_at: string };
+        Insert: { slug: string; sort_order?: number; is_published?: boolean; content: Json; updated_at?: string };
+        Update: Partial<Omit<Database["public"]["Tables"]["brag_sheet_projects"]["Row"], "topic_count">>;
+      } & NoRelationships;
+      brag_sheet_settings: {
+        Row: { id: number; summary_metrics: Json; updated_at: string };
+        Insert: { id: number; summary_metrics: Json; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["brag_sheet_settings"]["Row"]>;
+      } & NoRelationships;
       profile: {
         Row: {
           id: string;
